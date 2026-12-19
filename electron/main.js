@@ -9,7 +9,7 @@ const { spawn } = require('child_process');
 const GITHUB_OWNER = 'XiaoZi-Shao';
 const GITHUB_REPO = 'K230Blockly-Studio';
 const GITHUB_BRANCH = 'main';
-const ENGINE_VERSION = '3.5.0';
+const ENGINE_VERSION = '3.8.0';
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -87,11 +87,22 @@ function fetchBuffer(urlStr, timeoutMs = 10000, redirects = 0) {
   });
 }
 
+async function purgeJsDelivr(relPath) {
+  try {
+    const url = `https://purge.jsdelivr.net/gh/${GITHUB_OWNER}/${GITHUB_REPO}@${GITHUB_BRANCH}/${relPath}`;
+    await fetchBuffer(url, 2500);
+  } catch (_) {}
+}
+
 async function fetchFromMirrors(relPath, customBase) {
+  // 点击更新检查清单时，自动在后台刷新 jsDelivr CDN 缓存，无需人工打开浏览器
+  if (!customBase && relPath === 'update_manifest.json') {
+    await purgeJsDelivr(relPath);
+  }
   const bases = customBase ? [customBase] : [
-    `https://cdn.jsdelivr.net/gh/${GITHUB_OWNER}/${GITHUB_REPO}@${GITHUB_BRANCH}/`,
     `https://raw.githubusercontent.com/${GITHUB_OWNER}/${GITHUB_REPO}/${GITHUB_BRANCH}/`,
-    `https://ghfast.top/https://raw.githubusercontent.com/${GITHUB_OWNER}/${GITHUB_REPO}/${GITHUB_BRANCH}/`
+    `https://ghfast.top/https://raw.githubusercontent.com/${GITHUB_OWNER}/${GITHUB_REPO}/${GITHUB_BRANCH}/`,
+    `https://cdn.jsdelivr.net/gh/${GITHUB_OWNER}/${GITHUB_REPO}@${GITHUB_BRANCH}/`
   ];
   let lastErr = null;
   for (const base of bases) {

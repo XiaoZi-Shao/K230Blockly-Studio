@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>K230Blockly Studio v3.7 — 01Studio CanMV K230 图形化编程软件</title>
+  <title>K230Blockly Studio v3.8 — CanMV K230 桌面编程环境</title>
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
@@ -13,46 +13,73 @@
       <div class="brand-logo">K230</div>
       <div class="brand-text">
         <h1>K230Blockly</h1>
-        <span class="badge">v3.7 · 独立桌面离线版</span>
+        <span class="badge">v3.8 · 桌面版</span>
       </div>
     </div>
 
     <div class="toolbar-group">
-      <button id="btnTutorial" class="tb-btn tb-btn-tutorial" title="打开面向中小学生的积木中文图文教程">📖 积木教程</button>
-      <button id="btnPinoutModal" class="tb-btn tb-btn-pinout" title="查看 CanMV K230 40-Pin 物理排针序号与功能说明">📌 40Pin 引脚图</button>
-      <button id="btnCheckCode" class="tb-btn tb-btn-check check-ok" title="运行前严谨积木体检：检查漏配固定搭配与引脚冲突">🛡️ 体检通过</button>
-
       <div class="tb-dropdown" id="fileMenuDropdown">
-        <button id="btnFileMenu" class="tb-btn tb-btn-filemenu" title="文件操作：新建、打开、保存、导出 .py">📁 文件 ▾</button>
+        <button id="btnFileMenu" class="tb-btn" title="文件操作：新建、打开、保存、导出 .py"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg><span>文件</span><svg class="ui-ico-sm" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
         <div class="tb-dropdown-menu" id="fileDropdownMenu">
-          <button id="btnNew" class="tb-menu-item">📄 新建空白画布</button>
-          <button id="btnOpen" class="tb-menu-item">📂 打开工程 (.k230)</button>
-          <button id="btnSave" class="tb-menu-item">💾 保存工程 (.k230)</button>
+          <button id="btnNew" class="tb-menu-item">新建空白工程</button>
+          <button id="btnOpen" class="tb-menu-item">打开工程 (.k230 / .py)</button>
+          <button id="btnSave" class="tb-menu-item">保存工程 (.k230)</button>
           <div class="tb-menu-divider"></div>
-          <button id="btnExportPy" class="tb-menu-item">⬇️ 导出 MicroPython (.py)</button>
+          <button id="btnExportPy" class="tb-menu-item">导出 MicroPython (.py)</button>
         </div>
       </div>
-      <input id="fileInput" type="file" accept=".k230,.json" hidden />
+      <input id="fileInput" type="file" accept=".k230,.json,.py" hidden />
 
-      <div class="tb-flyout-ctrl" title="控制左侧积木抽屉区常驻显示或一键隐藏">
-        <button id="btnPinFlyout" class="tb-btn tb-btn-pin" title="钉住左侧积木抽屉区常驻显示，拖拽积木不自动收起">📌 钉住积木区</button>
-        <button id="btnHideFlyout" class="tb-btn tb-btn-hide" title="一键收起积木抽屉区，获得更大编程画布">👁️ 隐藏</button>
+      <div class="mode-switch" role="tablist" aria-label="编程模式切换">
+        <button id="btnModeBlocks" class="mode-btn active" title="图形化积木编程模式"><svg class="ui-ico" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg><span>积木</span></button>
+        <button id="btnModeCode" class="mode-btn" title="MicroPython 代码编写模式"><svg class="ui-ico" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg><span>代码</span></button>
       </div>
+
+      <span class="tb-sep"></span>
+
+      <button id="btnTutorial" class="tb-btn" title="积木使用教程"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>教程</span></button>
+      <button id="btnPinoutModal" class="tb-btn" title="CanMV K230 40-Pin 物理引脚图"><svg class="ui-ico" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg><span>引脚图</span></button>
+      <button id="btnCheckCode" class="tb-btn tb-btn-check check-ok" title="运行前检查积木配对与引脚冲突"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg><span>体检通过</span></button>
     </div>
 
     <div class="toolbar-group">
-      <button id="btnConnect" class="tb-btn tb-btn-connect" title="通过 Type-C 串口连接 CanMV K230">🔌 连接主板</button>
-      <button id="btnRunBoard" class="tb-btn tb-btn-run" title="通过 Raw REPL 在主板内存临时运行（不覆盖 main.py）">▶ 临时运行</button>
-      <button id="btnFlashMain" class="tb-btn tb-btn-flash" title="分块校验写入 /sdcard/main.py，断电重上电长期自动运行">⚡ 下载自启</button>
-      <button id="btnCheckUpdate" class="tb-btn" title="从 GitHub (XiaoZi-Shao) 检查新版本（支持热更新与大版本升级）">🔄 更新</button>
-      <button id="btnTheme" class="tb-btn tb-icon-btn" title="切换亮色 / 护眼暗色模式">🌙</button>
+      <button id="btnConnect" class="tb-btn tb-btn-connect" title="通过 Type-C 串口连接 CanMV K230"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg><span>连接主板</span></button>
+      <button id="btnRunBoard" class="tb-btn tb-btn-run" title="在主板内存临时运行当前程序"><svg class="ui-ico" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg><span>运行</span></button>
+      <button id="btnFlashMain" class="tb-btn tb-btn-flash" title="写入 /sdcard/main.py 上电自启"><svg class="ui-ico" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span>下载自启</span></button>
+      <button id="btnCheckUpdate" class="tb-btn" title="检查 GitHub 新版本"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg><span>更新</span></button>
+      <button id="btnTheme" class="tb-btn tb-icon-btn" title="切换亮色 / 暗色主题"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
     </div>
   </header>
 
-  <!-- 主工作区：左侧 Apple 液态玻璃圆润积木画布 + 右侧（上：真实感 3D 主板舞台 / 下：代码、串口中英排错、40Pin 图） -->
   <main class="workspace-shell">
-    <section class="blockly-pane">
+    <section class="blockly-pane" id="mainEditorPane">
       <div id="blocklyDiv"></div>
+
+      <!-- 悬浮于积木抽屉右上角的钉住/隐藏图标（类似 Mind+/Mixly 设计） -->
+      <div id="flyoutPinDock" class="flyout-pin-dock" aria-hidden="true">
+        <button id="btnPinFlyout" class="flyout-icon-btn" title="钉住积木区常驻显示"><svg class="ui-ico pin-ico" viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg></button>
+        <button id="btnHideFlyout" class="flyout-icon-btn" title="收起积木区"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      </div>
+
+      <!-- MicroPython 代码编写模式编辑器 -->
+      <div id="codeEditorPane" class="code-editor-pane" hidden>
+        <div class="code-editor-bar">
+          <div class="code-editor-title">
+            <span class="ce-dot"></span>
+            <strong>main.py</strong>
+            <span id="ceSyncBadge" class="ce-badge">已与积木同步</span>
+          </div>
+          <div class="code-editor-actions">
+            <button id="btnSyncFromBlocks" class="mini-btn" title="用当前图形化积木重新生成代码并覆盖编辑器">从积木同步</button>
+            <button id="btnFormatIndent" class="mini-btn" title="将制表符统一转换为 4 空格">规范缩进</button>
+            <button id="btnClearEditor" class="mini-btn" title="清空代码编辑器">清空</button>
+          </div>
+        </div>
+        <div class="code-editor-body">
+          <pre id="codeEditorLines" class="ce-lines" aria-hidden="true">1</pre>
+          <textarea id="codeEditorTextarea" class="ce-textarea" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="# 在此直接编写 CanMV K230 MicroPython 代码..."></textarea>
+        </div>
+      </div>
     </section>
 
     <div id="resizer" class="resizer" title="左右拖动调整面板宽度"></div>
@@ -63,27 +90,27 @@
         <div class="stage-header">
           <div class="stage-title">
             <span class="stage-dot" id="stageDot"></span>
-            <strong>CanMV K230 主板舞台</strong>
+            <strong>CanMV K230 主板</strong>
           </div>
           <div class="stage-actions">
             <span id="serialStatus" class="stage-pill pill-off">未连接电脑</span>
-            <button id="btnDemoConnect" class="stage-mini-btn" title="弹出动图小窗口观看连接、运行与文件管理全流程动画">🎬 动画演示</button>
+            <button id="btnDemoConnect" class="stage-mini-btn" title="查看连接与烧录流程演示"><svg class="ui-ico" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg><span>演示</span></button>
           </div>
         </div>
 
         <div class="stage-canvas">
           <div id="board3dContainer" class="board-3d-container"></div>
-          <div id="boardTip" class="board-tip">💡 鼠标悬停主板接口或 40 根排针即可认识硬件，点击顶部「🔌 连接主板」点亮 Type-C！</div>
+          <div id="boardTip" class="board-tip">悬停主板器件或排针查看引脚定义</div>
         </div>
       </div>
 
       <!-- 右下角：Python 代码 / 串口与中英排错 / 40-Pin 引脚速查 -->
       <div class="bottom-card">
         <div class="side-tabs">
-          <button class="side-tab active" data-tab="code">🐍 代码</button>
-          <button class="side-tab" data-tab="serial">🖥️ 串口排错</button>
-          <button class="side-tab" data-tab="files">📂 主板文件</button>
-          <button class="side-tab" data-tab="pinout">📌 40Pin</button>
+          <button class="side-tab active" data-tab="code"><svg class="ui-ico" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg><span>代码</span></button>
+          <button class="side-tab" data-tab="serial"><svg class="ui-ico" viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>串口</span></button>
+          <button class="side-tab" data-tab="files"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg><span>文件</span></button>
+          <button class="side-tab" data-tab="pinout"><svg class="ui-ico" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg><span>40Pin</span></button>
         </div>
 
         <!-- Tab 1: 实时代码 -->
@@ -91,8 +118,8 @@
           <div class="panel-actions">
             <span class="meta-label" id="codeStats">0 行 · MicroPython</span>
             <div>
-              <button id="btnCopyCode" class="mini-btn">📋 复制</button>
-              <button id="btnDownloadPy2" class="mini-btn">⬇️ 下载 .py</button>
+              <button id="btnCopyCode" class="mini-btn">复制</button>
+              <button id="btnDownloadPy2" class="mini-btn">导出 .py</button>
             </div>
           </div>
           <pre class="code-viewer"><code id="codeOutput"></code></pre>
@@ -101,11 +128,11 @@
         <!-- Tab 2: Web Serial 串口终端 + 中英对照报错诊断医生 -->
         <div class="tab-panel" id="panel-serial">
           <div class="panel-actions">
-            <span class="meta-label">115200 bps · 智能中英排错已开启</span>
+            <span class="meta-label">115200 bps · REPL 终端</span>
             <div>
-              <button id="btnCtrlC" class="mini-btn" title="中断正在运行的脚本">⏹ 停止</button>
-              <button id="btnCtrlD" class="mini-btn" title="软复位 K230">🔄 复位</button>
-              <button id="btnClearLog" class="mini-btn">🧹 清屏</button>
+              <button id="btnCtrlC" class="mini-btn" title="中断脚本 (Ctrl+C)">停止</button>
+              <button id="btnCtrlD" class="mini-btn" title="软复位 (Ctrl+D)">复位</button>
+              <button id="btnClearLog" class="mini-btn">清屏</button>
             </div>
           </div>
           <div id="errorDoctorBox" class="error-doctor-box" hidden></div>
@@ -160,7 +187,7 @@
             </div>
           </div>
           <div class="pinout-scroll">
-            <button id="btnOpenPinoutFromPanel" type="button" class="pinout-mini-diagram-btn">📌 点击放大查看「结合主板实物」40-Pin 完整彩色引脚图</button>
+            <button id="btnOpenPinoutFromPanel" type="button" class="pinout-mini-diagram-btn">放大查看 40-Pin 完整引脚图</button>
             <div id="pinoutVisualGrid" class="pinout-visual-grid"></div>
             <div id="pinoutDetailCard" class="pinout-detail-card">
               👆 点击或悬停上方任意 1~40 号排针，即可查看详细功能，并在上方 3D 主板中脉冲高亮定位！
@@ -171,6 +198,19 @@
       </div>
     </aside>
   </main>
+
+  <footer class="ide-statusbar">
+    <div class="sb-left">
+      <span class="sb-item">CanMV K230 · MicroPython</span>
+      <span class="sb-sep">|</span>
+      <span class="sb-item" id="statusModeLabel">图形化模式</span>
+    </div>
+    <div class="sb-right">
+      <span class="sb-brand">Powered by <strong>Shawn &amp; Neom</strong></span>
+      <span class="sb-sep">|</span>
+      <span class="sb-item">v3.8</span>
+    </div>
+  </footer>
 
   <!-- 📖 面向中小学生的积木中文图文教程中心弹窗 -->
   <div id="tutorialModal" class="modal-backdrop" aria-hidden="true">

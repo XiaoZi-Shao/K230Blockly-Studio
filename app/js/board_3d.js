@@ -141,7 +141,7 @@ window.K230Board3D = (function () {
         </g>
 
         <!-- Kendryte K230 BGA AI 主控 -->
-        <g class="rf-hotspot" data-tip="Kendryte K230 双核 RISC-V AI 视觉主控芯片：支持 MicroPython 编程、物联网与实时视觉识别">
+        <g class="rf-hotspot" data-tip="K230 主控 · 双核 RISC-V / MicroPython">
           <rect x="182" y="74" width="76" height="76" rx="7" fill="url(#rfChipGrad)" stroke="#64748b" stroke-width="1.3" />
           <rect x="189" y="81" width="62" height="62" rx="4.5" fill="#0f172a" stroke="rgba(56,189,248,0.45)" stroke-width="0.9" />
           <circle cx="195" cy="87" r="2.2" fill="#94a3b8" />
@@ -151,14 +151,14 @@ window.K230Board3D = (function () {
         </g>
 
         <!-- LPDDR4 内存 -->
-        <g class="rf-hotspot" data-tip="512MB 高速 LPDDR4 运行内存：保障摄像头视觉算法与多任务程序流畅运行">
+        <g class="rf-hotspot" data-tip="LPDDR4 512MB · 系统内存">
           <rect x="268" y="75" width="32" height="44" rx="4" fill="#181f2c" stroke="#475569" stroke-width="1" />
           <text x="284" y="95" fill="#cbd5e1" font-size="6.8" font-weight="700" text-anchor="middle" font-family="monospace">DDR4</text>
           <text x="284" y="105" fill="#64748b" font-size="6" text-anchor="middle" font-family="monospace">512M</text>
         </g>
 
         <!-- Wi-Fi 2.4GHz 模块 -->
-        <g class="rf-hotspot" data-tip="板载 2.4GHz Wi-Fi 无线模块：支持联网、NTP 对时、MQTT 通信与云端平台数据上传">
+        <g class="rf-hotspot" data-tip="Wi-Fi 2.4GHz · 无线通信模块">
           <rect x="308" y="75" width="38" height="34" rx="4" fill="url(#rfMetalGrad)" stroke="#64748b" stroke-width="1" />
           <text x="327" y="91" fill="#0f172a" font-size="8" font-weight="800" text-anchor="middle">WiFi</text>
           <text x="327" y="101" fill="#334155" font-size="6.4" font-weight="700" text-anchor="middle" font-family="monospace">2.4G</text>
@@ -166,14 +166,14 @@ window.K230Board3D = (function () {
         </g>
 
         <!-- CSI 摄像头接口 -->
-        <g class="rf-hotspot" data-tip="MIPI CSI 摄像头接口：直连高清摄像头进行拍照、颜色识别与扫码视觉实验">
+        <g class="rf-hotspot" data-tip="MIPI CSI · 摄像头接口">
           <rect x="364" y="71" width="20" height="62" rx="3" fill="#f1f5f9" stroke="#475569" stroke-width="1.1" />
           <rect x="368" y="76" width="6" height="52" rx="1.2" fill="#1e293b" />
           <text x="360" y="105" fill="#94a3b8" font-size="7" font-weight="700" text-anchor="end" font-family="monospace">CSI</text>
         </g>
 
         <!-- TF / SD 卡槽 -->
-        <g class="rf-hotspot" data-tip="TF / SD 卡槽 (/sdcard)：存放 main.py 自启程序与 data.csv 实验数据，可在下方「主板文件」增删改查">
+        <g class="rf-hotspot" data-tip="SD 卡槽 · /sdcard/main.py">
           <rect x="304" y="137" width="52" height="44" rx="4.5" fill="url(#rfMetalGrad)" stroke="#64748b" stroke-width="1.1" />
           <line x1="308" y1="145" x2="352" y2="145" stroke="rgba(15,23,42,0.18)" stroke-width="1" />
           <text x="330" y="163" fill="#0f172a" font-size="8.5" font-weight="800" text-anchor="middle">SD 卡槽</text>
@@ -181,7 +181,7 @@ window.K230Board3D = (function () {
         </g>
 
         <!-- USB Type-C 接口 -->
-        <g class="rf-hotspot" data-tip="USB Type-C 供电与 MicroPython REPL 串口：接入电脑后绿灯点亮，支持临时运行、下载自启和文件管理">
+        <g class="rf-hotspot" data-tip="USB Type-C · 供电与串口调试">
           <circle cx="76" cy="116" r="28" fill="url(#rfTypecGlow)" class="rf-typec-halo" />
           <rect x="59" y="99" width="30" height="34" rx="5.5" fill="url(#rfMetalGrad)" stroke="#475569" stroke-width="1.4" />
           <rect x="64" y="106" width="17" height="20" rx="3" fill="#0f172a" />
@@ -190,7 +190,7 @@ window.K230Board3D = (function () {
         </g>
 
         <!-- PWR 红灯 & IO52 蓝灯 -->
-        <g class="rf-hotspot" data-tip="板载电源红灯 PWR 与用户蓝灯 LED (GPIO52)：连接供电后红灯常亮，蓝灯可由积木控制">
+        <g class="rf-hotspot" data-tip="状态灯 · PWR 电源 / LED (GPIO52)">
           <circle cx="114" cy="148" r="10" fill="url(#rfRedGlow)" class="rf-pwr-halo" />
           <circle cx="114" cy="148" r="4" class="rf-pwr-core" stroke="#64748b" stroke-width="0.8" />
           <text x="123" y="151" fill="#cbd5e1" font-size="7.2" font-weight="700" font-family="monospace">PWR</text>
@@ -201,7 +201,7 @@ window.K230Board3D = (function () {
         </g>
 
         <!-- RST / KEY 按键 -->
-        <g class="rf-hotspot" data-tip="物理按键：按 RST 重启主板运行 /sdcard/main.py；KEY 连接 GPIO21">
+        <g class="rf-hotspot" data-tip="按键 · RST 复位 / KEY (GPIO21)">
           <rect x="190" y="171" width="26" height="17" rx="4" fill="#334155" stroke="#94a3b8" stroke-width="1" />
           <circle cx="203" cy="179.5" r="4.2" fill="#f8fafc" />
           <text x="203" y="198" fill="#94a3b8" font-size="7.2" font-weight="700" text-anchor="middle" font-family="monospace">RST</text>

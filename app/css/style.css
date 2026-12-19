@@ -1665,3 +1665,437 @@ html[data-theme="dark"] .k230-example-flyout-btn > text.blocklyText {
   stroke: rgba(255, 255, 255, 0.28) !important;
   stroke-width: 1.3px !important;
 }
+
+/* ==================== v3.8 去AI化专业桌面IDE视觉精修 + 双模式编辑器 + 悬浮图钉 + 底部状态栏 ==================== */
+:root {
+  --radius-xl: 10px;
+  --radius-pill: 8px;
+}
+
+body {
+  background: #eef2f6 !important;
+  padding: 8px 8px 0 8px !important;
+  gap: 8px !important;
+}
+html[data-theme="dark"] body {
+  background: #0b1120 !important;
+}
+
+.topbar {
+  height: 50px !important;
+  padding: 0 12px !important;
+  border-radius: 10px !important;
+  background: #ffffff !important;
+  border: 1px solid #dbe2ea !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05) !important;
+  backdrop-filter: none !important;
+}
+html[data-theme="dark"] .topbar {
+  background: #111827 !important;
+  border-color: #1f2937 !important;
+}
+
+.brand-logo {
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 8px !important;
+  font-size: 12px !important;
+  background: #1e293b !important;
+  box-shadow: none !important;
+}
+.brand-text h1 {
+  font-size: 14.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.2px !important;
+}
+.brand-text .badge {
+  font-size: 11px !important;
+  color: #64748b !important;
+}
+
+/* 统一克制的单色线性图标 */
+.ui-ico {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+.ui-ico-sm {
+  width: 13px;
+  height: 13px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* 去掉花哨糖果渐变胶囊，改为专业桌面软件克制按钮 */
+.tb-btn {
+  height: 32px !important;
+  padding: 0 10px !important;
+  border-radius: 7px !important;
+  border: 1px solid #d5dde6 !important;
+  background: #ffffff !important;
+  color: #1e293b !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  gap: 5px !important;
+  box-shadow: 0 1px 1px rgba(15, 23, 42, 0.03) !important;
+}
+.tb-btn:hover {
+  background: #f1f5f9 !important;
+  border-color: #94a3b8 !important;
+  transform: none !important;
+}
+html[data-theme="dark"] .tb-btn {
+  background: #1e293b !important;
+  border-color: #334155 !important;
+  color: #e2e8f0 !important;
+}
+html[data-theme="dark"] .tb-btn:hover {
+  background: #273549 !important;
+}
+
+.tb-btn-check.check-ok {
+  background: #f0fdf4 !important;
+  border-color: #bbf7d0 !important;
+  color: #15803d !important;
+}
+html[data-theme="dark"] .tb-btn-check.check-ok {
+  background: rgba(22, 163, 74, 0.16) !important;
+  border-color: rgba(34, 197, 94, 0.35) !important;
+  color: #86efac !important;
+}
+
+.tb-btn-connect {
+  background: #2563eb !important;
+  border-color: #1d4ed8 !important;
+  color: #ffffff !important;
+}
+.tb-btn-connect:hover {
+  background: #1d4ed8 !important;
+}
+.tb-btn-run {
+  background: #16a34a !important;
+  border-color: #15803d !important;
+  color: #ffffff !important;
+}
+.tb-btn-run:hover {
+  background: #15803d !important;
+}
+.tb-btn-flash {
+  background: #d97706 !important;
+  border-color: #b45309 !important;
+  color: #ffffff !important;
+}
+.tb-btn-flash:hover {
+  background: #b45309 !important;
+}
+
+.tb-sep {
+  width: 1px;
+  height: 18px;
+  background: #dbe2ea;
+  margin: 0 2px;
+}
+html[data-theme="dark"] .tb-sep {
+  background: #334155;
+}
+
+/* 积木 / 代码双模式分段切换器 */
+.mode-switch {
+  display: inline-flex;
+  align-items: center;
+  background: #eef2f6;
+  border: 1px solid #d5dde6;
+  border-radius: 8px;
+  padding: 2px;
+  gap: 2px;
+}
+html[data-theme="dark"] .mode-switch {
+  background: #0f172a;
+  border-color: #334155;
+}
+.mode-btn {
+  height: 26px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: background 0.14s, color 0.14s;
+}
+.mode-btn.active {
+  background: #ffffff;
+  color: #0f172a;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.1);
+}
+html[data-theme="dark"] .mode-btn {
+  color: #94a3b8;
+}
+html[data-theme="dark"] .mode-btn.active {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+/* 悬浮于积木抽屉右上角的图钉/收起小图标 */
+.blockly-pane {
+  position: relative;
+  border-radius: 10px !important;
+  border: 1px solid #dbe2ea !important;
+  box-shadow: none !important;
+}
+html[data-theme="dark"] .blockly-pane {
+  border-color: #1f2937 !important;
+}
+
+.flyout-pin-dock {
+  position: absolute;
+  top: 10px;
+  left: 420px;
+  z-index: 80;
+  display: none;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid #cbd5e1;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.1);
+}
+.flyout-pin-dock.visible {
+  display: inline-flex;
+}
+html[data-theme="dark"] .flyout-pin-dock {
+  background: rgba(30, 41, 59, 0.94);
+  border-color: #475569;
+}
+.flyout-icon-btn {
+  width: 26px;
+  height: 26px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #475569;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.12s, color 0.12s, transform 0.14s;
+}
+.flyout-icon-btn:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+html[data-theme="dark"] .flyout-icon-btn {
+  color: #cbd5e1;
+}
+html[data-theme="dark"] .flyout-icon-btn:hover {
+  background: #334155;
+  color: #ffffff;
+}
+.flyout-icon-btn .pin-ico {
+  transform: rotate(45deg);
+  transition: transform 0.16s ease;
+}
+.flyout-icon-btn.pinned {
+  background: #2563eb;
+  color: #ffffff;
+}
+.flyout-icon-btn.pinned:hover {
+  background: #1d4ed8;
+  color: #ffffff;
+}
+.flyout-icon-btn.pinned .pin-ico {
+  transform: rotate(0deg);
+}
+
+/* MicroPython 代码编写模式编辑器 */
+.code-editor-pane {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  background: #0f172a;
+  color: #e2e8f0;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.code-editor-pane[hidden] {
+  display: none !important;
+}
+.code-editor-bar {
+  height: 40px;
+  padding: 0 12px;
+  background: #1e293b;
+  border-bottom: 1px solid #334155;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+.code-editor-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #f8fafc;
+}
+.ce-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #38bdf8;
+}
+.ce-badge {
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: rgba(16, 185, 129, 0.18);
+  color: #6ee7b7;
+  font-weight: 600;
+}
+.ce-badge.modified {
+  background: rgba(245, 158, 11, 0.22);
+  color: #fcd34d;
+}
+.code-editor-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.code-editor-bar .mini-btn {
+  background: #0f172a;
+  border-color: #475569;
+  color: #e2e8f0;
+  border-radius: 6px;
+}
+.code-editor-bar .mini-btn:hover {
+  background: #334155;
+  border-color: #64748b;
+}
+.code-editor-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  font-family: "Cascadia Code", "JetBrains Mono", Consolas, "Courier New", monospace;
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+.ce-lines {
+  width: 48px;
+  margin: 0;
+  padding: 14px 8px 14px 0;
+  text-align: right;
+  background: #0b1220;
+  color: #64748b;
+  border-right: 1px solid #1e293b;
+  user-select: none;
+  overflow: hidden;
+  flex-shrink: 0;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+.ce-textarea {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 14px 16px;
+  border: none;
+  outline: none;
+  resize: none;
+  background: #0f172a;
+  color: #e2e8f0;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  tab-size: 4;
+  white-space: pre;
+  overflow: auto;
+}
+
+/* 右侧卡片去玻璃拟态浮夸阴影，更像专业工程 IDE */
+.board-stage, .bottom-card {
+  border-radius: 10px !important;
+  background: #ffffff !important;
+  border: 1px solid #dbe2ea !important;
+  box-shadow: none !important;
+}
+html[data-theme="dark"] .board-stage,
+html[data-theme="dark"] .bottom-card {
+  background: #111827 !important;
+  border-color: #1f2937 !important;
+}
+.side-tab {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  border-radius: 6px !important;
+}
+.stage-mini-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  border-radius: 6px !important;
+}
+.board-tip {
+  font-size: 11.5px !important;
+  color: #475569 !important;
+  background: #f8fafc !important;
+}
+html[data-theme="dark"] .board-tip {
+  color: #94a3b8 !important;
+  background: #0f172a !important;
+}
+
+/* 底部专业 IDE 状态栏（含 Powered by Shawn & Neom） */
+.ide-statusbar {
+  height: 24px;
+  margin: 0 -8px;
+  padding: 0 14px;
+  background: #ffffff;
+  border-top: 1px solid #dbe2ea;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: #64748b;
+  flex-shrink: 0;
+  user-select: none;
+}
+html[data-theme="dark"] .ide-statusbar {
+  background: #111827;
+  border-top-color: #1f2937;
+  color: #94a3b8;
+}
+.sb-left, .sb-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sb-sep {
+  opacity: 0.4;
+}
+.sb-brand strong {
+  color: #0f172a;
+  font-weight: 700;
+}
+html[data-theme="dark"] .sb-brand strong {
+  color: #e2e8f0;
+}

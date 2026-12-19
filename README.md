@@ -1,44 +1,41 @@
-# K230Blockly Studio (01Studio CanMV K230 独立离线图形化编程软件)
+# K230Blockly Studio
 
-面向中小学人工智能与创客教育的 01Studio CanMV K230 离线图形化编程软件，内置独立桌面引擎（不依赖 Edge/Chrome）、173+ 块中文圆润积木、40-Pin 可视化选针脚、10 个离线传感器驱动库、12 套教学例程与 **GitHub 双轨自动更新**。
+面向 **01Studio CanMV K230** 开发板的图形化与 MicroPython 双模式桌面编程 IDE。
 
-## 🚀 仓库配置说明（XiaoZi-Shao）
+> **Powered by Shawn & Neom**
 
-软件已默认绑定仓库：`https://github.com/XiaoZi-Shao/K230Blockly-Studio`（分支 `main`）。
+## 主要特性
 
-### 1. 首次上传到 GitHub
-在 GitHub 上新建一个名为 **`K230Blockly-Studio`** 的公开仓库（Public，便于所有学生电脑免登录直接拉取更新），然后在本目录执行：
-```bash
-git init
-git add .
-git commit -m "Initial release v3.5.0"
-git branch -M main
-git remote add origin https://github.com/XiaoZi-Shao/K230Blockly-Studio.git
-git push -u origin main
+- **双模式编程**：支持 **图形化积木** 与 **MicroPython 代码** 一键切换，既适合入门教学，也支持直接编写和调试 Python 脚本。
+- **完整硬件生态**：内置 18 大积木分类（共 200 个常用积木），覆盖 GPIO / PWM / ADC / I2C / UART、温湿度与环境传感器、OLED / RGB / 语音播报、电机与舵机、Wi-Fi / MQTT / HTTP 物联网、AI 视觉以及 SD 卡文件系统。
+- **交互式主板与 40-Pin 引脚图**：实时查看 CanMV K230 物理排针定义、悬停定位引脚功能，支持串口直连临时运行、下载 `/sdcard/main.py` 开机自启及板载文件管理。
+- **12 套分级教学案例**：涵盖点灯、红绿灯、超声波垃圾桶、红外夜灯、OLED 气象站、语音门铃、避障小车、MQTT 物联网、二维码/颜色识别及智慧农业综合案例。
+- **内嵌一键在线更新**：点击软件顶部「更新」自动刷新云端清单并支持常规秒级热更新与大版本安装包升级。
+
+## 安装与使用
+
+1. 前往本仓库 [Releases](https://github.com/XiaoZi-Shao/K230Blockly-Studio/releases) 下载最新版 `K230Blockly_Studio_v3.8_Win64_Setup.exe`。
+2. 双击安装后启动桌面快捷方式，通过 Type-C 数据线连接 CanMV K230 即可开始编程。
+
+## 目录结构
+
+```text
+├── app/                  # 前端核心（Blockly 积木定义、MicroPython 代码生成、代码编辑器、UI）
+├── electron/             # Windows 桌面端外壳与内嵌自动更新服务
+├── scripts/              # 发版清单生成工具 (gen_manifest.py)
+├── 离线教学案例库/       # 12 套 .k230 教学工程文件
+├── .github/workflows/    # GitHub Actions 自动打包工作流
+└── update_manifest.json  # 在线热更新版本清单
 ```
 
-### 2. 日常发版：3 秒轻量热更新（推荐，适用于新增积木、修 Bug、加教程/例程/驱动）
-只要你修改的是 `app/` 目录下的积木、界面、教程或驱动代码：
-```bash
-python scripts/gen_manifest.py 3.5.1 "新增某某传感器积木" "优化界面体验"
-git add .
-git commit -m "hot update v3.5.1"
-git push
-```
-所有已经安装软件的电脑，点击顶栏 **「🔄 更新」** 即可在 3 秒内自动下载新代码并重载生效，无需重装 EXE！
+## 维护与发布新版本
 
-### 3. 大版本发版：整包 EXE 自动覆盖升级（适用于修改 `electron/main.js` 或升级底层内核）
-1. 修改 `electron/main.js` 中的 `ENGINE_VERSION` 与 `electron/package.json` 的 `version`（例如改为 `4.0.0`）；
-2. 运行清单生成命令并提高最低内核要求：
-   ```bash
-   python scripts/gen_manifest.py 4.0.0 --min-engine 4.0.0 "升级底层桌面内核与串口引擎"
-   ```
-3. 提交代码并打标签推送，**GitHub Actions 会自动在云端编译好新版 Windows 64 位 Setup.exe 并挂到 Releases**：
-   ```bash
-   git add .
-   git commit -m "release v4.0.0"
-   git push
-   git tag v4.0.0
-   git push --tags
-   ```
-4. 老用户点击顶栏 **「🔄 更新」** 时，软件会自动识别 `minEngineVersion > 本地内核版本`，自动切换为 **「⬇️ 一键下载新版 EXE 并安装」**，完美兜底大版本覆盖！
+```bash
+# 常规更新（修改 app/ 内积木、界面、驱动或例程）
+python scripts/gen_manifest.py 3.8.1 "更新说明"
+git add . && git commit -m "v3.8.1" && git push
+```
+
+---
+
+*Powered by Shawn & Neom*

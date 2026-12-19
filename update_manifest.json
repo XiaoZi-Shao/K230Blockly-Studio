@@ -1,13 +1,11 @@
 {
-  "appVersion": "3.9.0",
-  "minEngineVersion": "3.8.0",
+  "appVersion": "3.9.1",
+  "minEngineVersion": "3.9.1",
   "releaseDate": "2026-12-19",
   "notes": [
-    "彻底修复7800X3D/老旧CPU黑块与图标异常：禁用GPU硬件加速+SVG内联尺寸+防缓存",
-    "新增01Studio官方AI视觉(KPU)积木与6套官方案例(人脸/跌倒/手掌/车牌/YOLOv8n/WAV音频)",
-    "主板升级为实拍级CanMV K230正反面可翻转硬件视图与精准40Pin热区",
-    "顶栏重构为文件/资料库/工具二级菜单，新增软件配置弹窗与设计主视觉",
-    "修复宽积木抽屉溢出截断并强化悬浮钉住按钮"
+    "修复代理环境下刷不出更新：底层切换至 Electron 原生 net.fetch 自动遵循 Windows 系统代理 + GitHub API 实时零缓存",
+    "修复左上角/标题栏/状态栏版本号不随热更新动态变化的问题",
+    "补充 .jpg MIME 类型与重启强制清缓存 reloadIgnoringCache()"
   ],
   "hotUpdateFiles": [
     "app/index.html",
@@ -48,5 +46,5 @@
     "app/k230_libs/tts_gravity.py",
     "app/k230_libs/umqtt_simple.py"
   ],
-  "fullInstallerUrl": "https://github.com/XiaoZi-Shao/K230Blockly-Studio/releases/download/v3.9.0/K230Blockly_Studio_v3.9.0_Win64_Setup.exe"
+  "fullInstallerUrl": "https://github.com/XiaoZi-Shao/K230Blockly-Studio/releases/download/v3.9.1/K230Blockly_Studio_v3.9.1_Win64_Setup.exe"
 }

@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Menu, dialog, shell } = require('electron');
+const { app, BrowserWindow, Menu, dialog, shell, net, session } = require('electron');
 const path = require('path');
 const http = require('http');
 const https = require('https');
@@ -9,7 +9,7 @@ const { spawn } = require('child_process');
 const GITHUB_OWNER = 'XiaoZi-Shao';
 const GITHUB_REPO = 'K230Blockly-Studio';
 const GITHUB_BRANCH = 'main';
-const ENGINE_VERSION = '3.9.0';
+const ENGINE_VERSION = '3.9.1';
 
 // 极致兼容性开关：禁用 GPU 硬件加速与混合显卡合成（彻底消除 AMD 7800X3D 核显/独显切换、老旧 20 年 CPU 核显驱动导致的黑块/白屏/闪烁）
 app.disableHardwareAcceleration();
@@ -23,6 +23,9 @@ const MIME_TYPES = {
   '.json': 'application/json; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
   '.gif': 'image/gif',
   '.mp3': 'audio/mpeg',
   '.py': 'text/plain; charset=utf-8',
@@ -66,30 +69,30 @@ function getLocalVersionInfo() {
   };
 }
 
-function fetchBuffer(urlStr, timeoutMs = 10000, redirects = 0) {
-  return new Promise((resolve, reject) => {
-    if (redirects > 5) return reject(new Error('Too many redirects'));
-    const mod = urlStr.startsWith('https:') ? https : http;
-    const req = mod.get(urlStr, {
-      headers: { 'User-Agent': `K230BlocklyStudio/${ENGINE_VERSION}` },
-      timeout: timeoutMs
-    }, (res) => {
-      if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
-        const next = new URL(res.headers.location, urlStr).toString();
-        res.resume();
-        return resolve(fetchBuffer(next, timeoutMs, redirects + 1));
-      }
-      if (res.statusCode !== 200) {
-        res.resume();
-        return reject(new Error(`HTTP ${res.statusCode}`));
-      }
-      const chunks = [];
-      res.on('data', (c) => chunks.push(c));
-      res.on('end', () => resolve(Buffer.concat(chunks)));
+async function fetchBuffer(urlStr, timeoutMs = 10000, extraHeaders = {}) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    // 使用 Electron 原生 net.fetch：100% 自动遵循 Windows 系统代理 / Clash / v2ray / PAC 与系统证书
+    const resp = await net.fetch(urlStr, {
+      method: 'GET',
+      cache: 'no-store',
+      signal: controller.signal,
+      headers: Object.assign({
+        'User-Agent': `K230BlocklyStudio/${ENGINE_VERSION}`,
+        'Cache-Control': 'no-cache, no-store, must-revalidate',
+        'Pragma': 'no-cache'
+      }, extraHeaders)
     });
-    req.on('error', reject);
-    req.on('timeout', () => { req.destroy(); reject(new Error('Request timeout')); });
-  });
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const ab = await resp.arrayBuffer();
+    return Buffer.from(ab);
+  } catch (err) {
+    if (err && err.name === 'AbortError') throw new Error('请求超时');
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 async function purgeJsDelivr(relPath) {
@@ -99,9 +102,32 @@ async function purgeJsDelivr(relPath) {
   } catch (_) {}
 }
 
+async function fetchManifestViaGitHubApi() {
+  // GitHub Contents API 为 100% 实时零缓存（不受 raw.githubusercontent.com 5分钟缓存延迟影响）
+  const apiUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/update_manifest.json?ref=${GITHUB_BRANCH}&t=${Date.now()}`;
+  const buf = await fetchBuffer(apiUrl, 9000, { 'Accept': 'application/vnd.github.v3+json' });
+  const data = JSON.parse(buf.toString('utf8'));
+  if (data && data.content) {
+    const decoded = Buffer.from(String(data.content).replace(/\s+/g, ''), 'base64');
+    return {
+      buf: decoded,
+      usedBase: `https://raw.githubusercontent.com/${GITHUB_OWNER}/${GITHUB_REPO}/${GITHUB_BRANCH}/`,
+      channelLabel: 'GitHub API (实时直连/系统代理)'
+    };
+  }
+  throw new Error('GitHub API 返回内容为空');
+}
+
 async function fetchFromMirrors(relPath, customBase) {
-  // 点击更新检查清单时，自动在后台刷新 jsDelivr CDN 缓存，无需人工打开浏览器
+  const errs = [];
   if (!customBase && relPath === 'update_manifest.json') {
+    // 线路 0：优先走 GitHub Contents API（秒级实时、零 CDN 缓存、自动走系统代理）
+    try {
+      return await fetchManifestViaGitHubApi();
+    } catch (e) {
+      errs.push(`GitHub API: ${e.message}`);
+    }
+    // 后台顺手刷新 jsDelivr 缓存备用
     await purgeJsDelivr(relPath);
   }
   const bases = customBase ? [customBase] : [
@@ -109,16 +135,15 @@ async function fetchFromMirrors(relPath, customBase) {
     `https://ghfast.top/https://raw.githubusercontent.com/${GITHUB_OWNER}/${GITHUB_REPO}/${GITHUB_BRANCH}/`,
     `https://cdn.jsdelivr.net/gh/${GITHUB_OWNER}/${GITHUB_REPO}@${GITHUB_BRANCH}/`
   ];
-  let lastErr = null;
   for (const base of bases) {
     try {
       const buf = await fetchBuffer(base + relPath + `?t=${Date.now()}`, 9000);
-      return { buf, usedBase: base };
+      return { buf, usedBase: base, channelLabel: base };
     } catch (e) {
-      lastErr = e;
+      errs.push(`${new URL(base).hostname}: ${e.message}`);
     }
   }
-  throw lastErr || new Error('无法连接更新服务器');
+  throw new Error('所有更新线路均连接失败（' + errs.join(' | ') + '）');
 }
 
 function copyDirRecursive(src, dst) {
@@ -256,7 +281,7 @@ async function handleApiRequest(req, res, urlPath) {
 
   if (urlPath === '/api/update/reload' && req.method === 'POST') {
     sendJson(200, { ok: true });
-    setTimeout(() => { if (mainWin && !mainWin.isDestroyed()) mainWin.reload(); }, 120);
+    setTimeout(async () => { try { await session.defaultSession.clearCache(); } catch (_) {} if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.reloadIgnoringCache(); }, 120);
     return;
   }
 
@@ -326,7 +351,7 @@ async function createWindow() {
     minWidth: 1080,
     minHeight: 700,
     backgroundColor: '#eef2f6',
-    title: `K230Blockly Studio v${getLocalVersionInfo().appVersion} — 01Studio CanMV K230 独立离线图形化编程软件`,
+    title: `K230Blockly Studio v${getLocalVersionInfo().appVersion} — CanMV K230 桌面编程环境`,
     autoHideMenuBar: true,
     webPreferences: {
       contextIsolation: true,
@@ -372,7 +397,7 @@ async function createWindow() {
   mainWin.loadURL(`http://127.0.0.1:${port}/`);
 }
 
-app.whenReady().then(createWindow);
+app.whenReady().then(async () => { try { await session.defaultSession.clearCache(); } catch (_) {} await createWindow(); });
 app.on('window-all-closed', () => {
   if (localServer) { try { localServer.close(); } catch (_) {} }
   if (process.platform !== 'darwin') app.quit();

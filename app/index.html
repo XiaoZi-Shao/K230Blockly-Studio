@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>K230Blockly Studio v3.9 — CanMV K230 桌面编程环境</title>
-  <link rel="stylesheet" href="css/style.css?v=3.9.0" />
+  <title>K230Blockly Studio v3.9.1 — CanMV K230 桌面编程环境</title>
+  <link rel="stylesheet" href="css/style.css?v=3.9.1" />
 </head>
 <body>
   <!-- Apple 2026 Liquid Glass 悬浮毛玻璃顶栏 -->
@@ -13,7 +13,7 @@
       <div class="brand-logo">K230</div>
       <div class="brand-text">
         <h1>K230Blockly</h1>
-        <span class="badge">v3.9 · 桌面版</span>
+        <span class="badge" id="appVersionBadge">v3.9.1 · 桌面版</span>
       </div>
     </div>
 
@@ -230,7 +230,7 @@
     <div class="sb-right">
       <span class="sb-brand">Powered by <strong>Shawn &amp; Neom</strong></span>
       <span class="sb-sep">|</span>
-      <span class="sb-item">v3.9</span>
+      <span class="sb-item" id="statusVersionLabel">v3.9.1</span>
     </div>
   </footer>
 
@@ -360,7 +360,7 @@
           <span class="checker-icon">🔄</span>
           <div>
             <h2>检查软件更新 (GitHub)</h2>
-            <p id="updateVersionMeta">当前版本 v3.9.0 · XiaoZi-Shao/K230Blockly-Studio</p>
+            <p id="updateVersionMeta">当前版本 v3.9.1 · XiaoZi-Shao/K230Blockly-Studio</p>
           </div>
         </div>
         <button id="btnCloseUpdate" class="close-modal-btn" title="关闭">✕</button>
@@ -383,7 +383,7 @@
           <svg class="ui-ico" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;color:var(--accent);" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           <div>
             <h2>软件配置与关于</h2>
-            <p>K230Blockly Studio v3.9 · 桌面版 · Powered by Shawn &amp; Neom</p>
+            <p id="settingsVersionSub">K230Blockly Studio v3.9.1 · 桌面版 · Powered by Shawn &amp; Neom</p>
           </div>
         </div>
         <button id="btnCloseSettings" class="close-modal-btn" title="关闭">✕</button>
@@ -393,7 +393,7 @@
           <img src="assets/hero_banner.jpg" alt="K230Blockly Studio 设计主视觉" class="settings-hero-img" />
           <div class="settings-hero-overlay">
             <span class="settings-hero-tag">CanMV K230 · RISC-V + KPU</span>
-            <strong>K230Blockly Studio v3.9</strong>
+            <strong id="settingsHeroVer">K230Blockly Studio v3.9.1</strong>
             <span>Powered by Shawn &amp; Neom</span>
           </div>
         </div>
@@ -482,28 +482,28 @@
   <script src="vendor/blockly/msg/zh-hans.js"></script>
 
   <!-- v2.0 核心引擎：40Pin 数据 + Apple 液态玻璃渲染器/滑动器/选针脚 + 3D主板 + 排错医生 -->
-  <script src="js/k230_pinout_data.js?v=3.9.0"></script>
-  <script src="js/pinout_diagram.js?v=3.9.0"></script>
-  <script src="js/fields_apple.js?v=3.9.0"></script>
-  <script src="js/board_3d.js?v=3.9.0"></script>
-  <script src="js/demo_animator.js?v=3.9.0"></script>
-  <script src="js/k230_checker.js?v=3.9.0"></script>
+  <script src="js/k230_pinout_data.js?v=3.9.1"></script>
+  <script src="js/pinout_diagram.js?v=3.9.1"></script>
+  <script src="js/fields_apple.js?v=3.9.1"></script>
+  <script src="js/board_3d.js?v=3.9.1"></script>
+  <script src="js/demo_animator.js?v=3.9.1"></script>
+  <script src="js/k230_checker.js?v=3.9.1"></script>
 
   <!-- K230 积木、生态传感器积木、代码生成器、例程、教程、串口与应用逻辑 -->
-  <script src="js/blocks_k230.js?v=3.9.0"></script>
-  <script src="js/blocks_mp_basic.js?v=3.9.0"></script>
-  <script src="js/blocks_k230_modules.js?v=3.9.0"></script>
-  <script src="js/blocks_ecosystem.js?v=3.9.0"></script>
-  <script src="js/generator_k230.js?v=3.9.0"></script>
-  <script src="js/generator_mp_basic.js?v=3.9.0"></script>
-  <script src="js/generator_k230_modules.js?v=3.9.0"></script>
-  <script src="js/generator_ecosystem.js?v=3.9.0"></script>
-  <script src="js/examples.js?v=3.9.0"></script>
-  <script src="js/tutorial_data.js?v=3.9.0"></script>
-  <script src="js/k230_libs_bundle.js?v=3.9.0"></script>
-  <script src="js/serial_k230.js?v=3.9.0"></script>
-  <script src="js/option_tooltips.js?v=3.9.0"></script>
-  <script src="js/updater_ui.js?v=3.9.0"></script>
-  <script src="js/app.js?v=3.9.0"></script>
+  <script src="js/blocks_k230.js?v=3.9.1"></script>
+  <script src="js/blocks_mp_basic.js?v=3.9.1"></script>
+  <script src="js/blocks_k230_modules.js?v=3.9.1"></script>
+  <script src="js/blocks_ecosystem.js?v=3.9.1"></script>
+  <script src="js/generator_k230.js?v=3.9.1"></script>
+  <script src="js/generator_mp_basic.js?v=3.9.1"></script>
+  <script src="js/generator_k230_modules.js?v=3.9.1"></script>
+  <script src="js/generator_ecosystem.js?v=3.9.1"></script>
+  <script src="js/examples.js?v=3.9.1"></script>
+  <script src="js/tutorial_data.js?v=3.9.1"></script>
+  <script src="js/k230_libs_bundle.js?v=3.9.1"></script>
+  <script src="js/serial_k230.js?v=3.9.1"></script>
+  <script src="js/option_tooltips.js?v=3.9.1"></script>
+  <script src="js/updater_ui.js?v=3.9.1"></script>
+  <script src="js/app.js?v=3.9.1"></script>
 </body>
 </html>

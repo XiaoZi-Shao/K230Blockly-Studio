@@ -20,6 +20,31 @@
 
   let lastCheckResult = null;
 
+  function applyVersionToUI(ver) {
+    if (!ver) return;
+    const clean = String(ver).replace(/^v/i, '');
+    const badge = document.getElementById('appVersionBadge');
+    if (badge) badge.textContent = `v${clean} · 桌面版`;
+    const sbVer = document.getElementById('statusVersionLabel');
+    if (sbVer) sbVer.textContent = `v${clean}`;
+    const setSub = document.getElementById('settingsVersionSub');
+    if (setSub) setSub.textContent = `K230Blockly Studio v${clean} · 桌面版 · Powered by Shawn & Neom`;
+    const heroVer = document.getElementById('settingsHeroVer');
+    if (heroVer) heroVer.textContent = `K230Blockly Studio v${clean}`;
+    document.title = `K230Blockly Studio v${clean} — CanMV K230 桌面编程环境`;
+  }
+
+  // 启动时主动向主进程查询真实运行版本（热更新后左上角徽章、标题栏与状态栏自动同步变化）
+  (async function syncLiveVersionOnBoot() {
+    try {
+      const resp = await fetch('/api/update/status?t=' + Date.now(), { cache: 'no-store' });
+      if (!resp.ok) return;
+      const st = await resp.json();
+      if (st && st.appVersion) applyVersionToUI(st.appVersion);
+    } catch (_) {}
+  })();
+
+
   function openModal() {
     updateModal.classList.add('open');
     updateModal.setAttribute('aria-hidden', 'false');
@@ -49,6 +74,7 @@
       lastCheckResult = data;
 
       const loc = data.local || { appVersion: '3.5.0', engineVersion: '3.5.0', isHotUpdated: false, repo: 'XiaoZi-Shao/K230Blockly-Studio' };
+      applyVersionToUI(loc.appVersion);
       updateVersionMeta.textContent = `当前软件版本 v${loc.appVersion} · 内核 v${loc.engineVersion}${loc.isHotUpdated ? '（已热更新）' : '（出厂内置）'} · 仓库：${loc.repo}`;
       updateResetBtn.hidden = !loc.isHotUpdated;
 

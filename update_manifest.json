@@ -1,14 +1,13 @@
 {
-  "appVersion": "3.6.0",
+  "appVersion": "3.7.0",
   "minEngineVersion": "3.5.0",
   "releaseDate": "2026-12-19",
   "notes": [
-    "修复积木不显示崩溃（blocks_k230/blocks_ecosystem未定义颜色常量）",
-    "彻底消除全量199个积木在亮色/暗色模式下的白底白字",
-    "统一18大分类全部199个积木与分类主题色一致",
-    "重构左侧分类栏为苹果风圆点+柔光胶囊，移除左弯曲色条",
-    "移除舞台与SD卡体验模式按钮",
-    "修复7套内置教学例程加载，12/12例程全部通过Python编译验证"
+    "瘦身主程序启动积木并将定时任务移至循环分类，消除同色混叠",
+    "将全部12套教学案例整合进左侧「🌱 专题与案例」分类",
+    "将新建/打开/保存/导出收拢为顶部「📁 文件 ▾」二级菜单",
+    "新增左侧积木抽屉区「📌 钉住常驻 / 👁️ 一键隐藏」控制",
+    "优化左侧分类选中高亮为对应分类同色柔光且高对比度不盖字"
   ],
   "hotUpdateFiles": [
     "app/index.html",
@@ -46,5 +45,5 @@
     "app/k230_libs/tts_gravity.py",
     "app/k230_libs/umqtt_simple.py"
   ],
-  "fullInstallerUrl": "https://github.com/XiaoZi-Shao/K230Blockly-Studio/releases/download/v3.6.0/K230Blockly_Studio_v3.6.0_Win64_Setup.exe"
+  "fullInstallerUrl": "https://github.com/XiaoZi-Shao/K230Blockly-Studio/releases/download/v3.7.0/K230Blockly_Studio_v3.7.0_Win64_Setup.exe"
 }

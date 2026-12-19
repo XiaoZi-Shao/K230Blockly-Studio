@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>K230Blockly Studio v3.6 — 01Studio CanMV K230 图形化编程软件</title>
+  <title>K230Blockly Studio v3.7 — 01Studio CanMV K230 图形化编程软件</title>
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
@@ -13,7 +13,7 @@
       <div class="brand-logo">K230</div>
       <div class="brand-text">
         <h1>K230Blockly</h1>
-        <span class="badge">v3.6 · 独立桌面离线版</span>
+        <span class="badge">v3.7 · 独立桌面离线版</span>
       </div>
     </div>
 
@@ -22,27 +22,22 @@
       <button id="btnPinoutModal" class="tb-btn tb-btn-pinout" title="查看 CanMV K230 40-Pin 物理排针序号与功能说明">📌 40Pin 引脚图</button>
       <button id="btnCheckCode" class="tb-btn tb-btn-check check-ok" title="运行前严谨积木体检：检查漏配固定搭配与引脚冲突">🛡️ 体检通过</button>
 
-      <select id="exampleSelect" class="tb-select" title="一键加载 12 套离线分级教学案例">
-        <option value="">📂 教学例程 (12套)...</option>
-        <option value="blink_led">① 入门：板载蓝灯闪烁 (GPIO52)</option>
-        <option value="traffic_light">② 入门：十字路口红绿灯</option>
-        <option value="neopixel_buzzer">③ 声光：按键控制蜂鸣器与彩灯</option>
-        <option value="smart_trashbin">④ 传感：超声波感应垃圾桶 (舵机)</option>
-        <option value="pir_nightlight">⑤ 传感：人体红外感应夜灯 (RGB)</option>
-        <option value="oled_weather">⑥ 传感：OLED 桌面温湿度气象站</option>
-        <option value="voice_doorbell">⑦ 语音：智能中文播报电子门铃</option>
-        <option value="smart_car">⑧ 小车：超声波智能避障四驱车</option>
-        <option value="mqtt_iot">⑨ 物联网：WiFi + MQTT 远程上报</option>
-        <option value="vision_qrcode">⑩ AI视觉：摄像头识别二维码</option>
-        <option value="vision_color">⑪ AI视觉：摄像头红色追踪报警</option>
-        <option value="smart_farm">⑫ 综合专题：智慧农业全自动监测</option>
-      </select>
-
-      <button id="btnNew" class="tb-btn" title="新建空白画布">📄 新建</button>
-      <button id="btnOpen" class="tb-btn" title="打开 .k230 工程文件">📂 打开</button>
+      <div class="tb-dropdown" id="fileMenuDropdown">
+        <button id="btnFileMenu" class="tb-btn tb-btn-filemenu" title="文件操作：新建、打开、保存、导出 .py">📁 文件 ▾</button>
+        <div class="tb-dropdown-menu" id="fileDropdownMenu">
+          <button id="btnNew" class="tb-menu-item">📄 新建空白画布</button>
+          <button id="btnOpen" class="tb-menu-item">📂 打开工程 (.k230)</button>
+          <button id="btnSave" class="tb-menu-item">💾 保存工程 (.k230)</button>
+          <div class="tb-menu-divider"></div>
+          <button id="btnExportPy" class="tb-menu-item">⬇️ 导出 MicroPython (.py)</button>
+        </div>
+      </div>
       <input id="fileInput" type="file" accept=".k230,.json" hidden />
-      <button id="btnSave" class="tb-btn" title="保存 .k230 图形化工程">💾 保存</button>
-      <button id="btnExportPy" class="tb-btn" title="导出 MicroPython .py 脚本">⬇️ 导出 .py</button>
+
+      <div class="tb-flyout-ctrl" title="控制左侧积木抽屉区常驻显示或一键隐藏">
+        <button id="btnPinFlyout" class="tb-btn tb-btn-pin" title="钉住左侧积木抽屉区常驻显示，拖拽积木不自动收起">📌 钉住积木区</button>
+        <button id="btnHideFlyout" class="tb-btn tb-btn-hide" title="一键收起积木抽屉区，获得更大编程画布">👁️ 隐藏</button>
+      </div>
     </div>
 
     <div class="toolbar-group">
@@ -303,7 +298,7 @@
           <span class="checker-icon">🔄</span>
           <div>
             <h2>检查软件更新 (GitHub)</h2>
-            <p id="updateVersionMeta">当前版本 v3.6.0 · XiaoZi-Shao/K230Blockly-Studio</p>
+            <p id="updateVersionMeta">当前版本 v3.7.0 · XiaoZi-Shao/K230Blockly-Studio</p>
           </div>
         </div>
         <button id="btnCloseUpdate" class="close-modal-btn" title="关闭">✕</button>

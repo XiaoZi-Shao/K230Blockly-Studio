@@ -55,14 +55,14 @@
     // ==================== 1. 系统与程序结构 ====================
     {
       type: 'k230_program_start',
-      message0: '🚀 CanMV K230 主程序启动 %1 初始化配置 (仅运行一次) %2 主循环 while True (持续运行) %3 退出时安全清理 (KeyboardInterrupt) %4',
+      message0: '🚀 主程序启动 %1 初始化 %2 主循环 %3 退出清理 %4',
       args0: [
         { type: 'input_dummy' },
         { type: 'input_statement', name: 'SETUP' },
         { type: 'input_statement', name: 'LOOP' },
         { type: 'input_statement', name: 'CLEANUP' }
       ],
-      colour: '#475569',
+      colour: '#334155',
       tooltip: 'CanMV K230 标准程序结构：上电先执行初始化区，随后进入主循环，按 Ctrl+C 退出时自动执行安全清理。'
     },
     {
@@ -106,7 +106,7 @@
       inputsInline: true,
       previousStatement: null,
       nextStatement: null,
-      colour: '#475569',
+      colour: '#FFAB19',
       tooltip: '无需 sleep 阻塞主循环，每隔指定秒数自动触发一次内部积木（如数据上传、指令轮询、NTP 对时）。'
     },
     {

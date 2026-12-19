@@ -74,7 +74,9 @@ body {
   justify-content: space-between;
   gap: 10px;
   flex-shrink: 0;
-  z-index: 20;
+  position: relative;
+  z-index: 500;
+  overflow: visible;
 }
 
 .brand {
@@ -118,8 +120,7 @@ body {
   align-items: center;
   gap: 6px;
   flex-wrap: nowrap;
-  overflow-x: auto;
-  scrollbar-width: none;
+  overflow: visible;
 }
 .toolbar-group::-webkit-scrollbar { display: none; }
 
@@ -1293,19 +1294,27 @@ html[data-theme="dark"] .pinout-diagram-wrap {
 
 .blocklyToolboxCategory:hover,
 .blocklyTreeRow:hover {
-  background: color-mix(in srgb, var(--cat-color, #007aff) 11%, transparent) !important;
+  background: var(--cat-bg-hover, rgba(0, 122, 255, 0.12)) !important;
+  background-color: var(--cat-bg-hover, rgba(0, 122, 255, 0.12)) !important;
   transform: translateX(2px);
 }
 
 .blocklyToolboxSelected,
-.blocklyTreeSelected {
-  background: color-mix(in srgb, var(--cat-color, #007aff) 17%, transparent) !important;
-  border-color: color-mix(in srgb, var(--cat-color, #007aff) 42%, transparent) !important;
-  box-shadow: 0 2px 8px color-mix(in srgb, var(--cat-color, #007aff) 16%, transparent) !important;
+.blocklyTreeSelected,
+.blocklyToolboxCategory.blocklyToolboxSelected {
+  background: var(--cat-bg-active, rgba(0, 122, 255, 0.22)) !important;
+  background-color: var(--cat-bg-active, rgba(0, 122, 255, 0.22)) !important;
+  border-color: var(--cat-border-active, rgba(0, 122, 255, 0.6)) !important;
+  box-shadow: inset 3px 0 0 var(--cat-color, #007aff), 0 2px 8px var(--cat-dot-glow, rgba(0, 122, 255, 0.18)) !important;
+}
+html[data-theme="dark"] .blocklyToolboxSelected,
+html[data-theme="dark"] .blocklyToolboxCategory.blocklyToolboxSelected {
+  background: var(--cat-bg-active-dark, rgba(56, 189, 248, 0.28)) !important;
+  background-color: var(--cat-bg-active-dark, rgba(56, 189, 248, 0.28)) !important;
 }
 .blocklyToolboxSelected .k230-cat-dot {
-  transform: scale(1.18);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--cat-color, #3b82f6) 28%, transparent) !important;
+  transform: scale(1.22);
+  box-shadow: 0 0 0 4px var(--cat-dot-glow, rgba(59, 130, 246, 0.28)) !important;
 }
 
 .blocklyToolboxCategoryLabel,
@@ -1320,11 +1329,13 @@ html[data-theme="dark"] .pinout-diagram-wrap {
 
 .blocklyToolboxSelected .blocklyToolboxCategoryLabel,
 .blocklyTreeSelected .blocklyTreeLabel {
-  color: var(--cat-color, #0056d6) !important;
+  color: #0f172a !important;
+  font-weight: 800 !important;
 }
 html[data-theme="dark"] .blocklyToolboxSelected .blocklyToolboxCategoryLabel,
 html[data-theme="dark"] .blocklyTreeSelected .blocklyTreeLabel {
-  color: #7dd3fc !important;
+  color: #f8fafc !important;
+  font-weight: 800 !important;
 }
 
 /* 彻底修复 Blockly 13 下拉菜单白底白字不可读问题 */
@@ -1530,4 +1541,127 @@ html body .apple_glass-renderer .blocklyNonEditableField > rect ~ text {
   fill: #0f172a !important;
   color: #0f172a !important;
   font-weight: 700 !important;
+}
+
+/* ==================== v3.7 顶部二级文件菜单 + 积木区钉住/隐藏 + 专题案例按钮 + 积木边缘立体分隔 ==================== */
+.tb-dropdown {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.tb-btn-filemenu {
+  font-weight: 700 !important;
+  padding: 0 13px !important;
+}
+.tb-dropdown-menu {
+  position: fixed;
+  top: 64px;
+  left: 0;
+  min-width: 196px;
+  padding: 6px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.18);
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 9999;
+}
+.tb-dropdown.open .tb-dropdown-menu {
+  display: flex;
+}
+html[data-theme="dark"] .tb-dropdown-menu {
+  background: rgba(30, 41, 59, 0.96);
+  border-color: rgba(148, 163, 184, 0.22);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+}
+.tb-menu-item {
+  width: 100%;
+  text-align: left;
+  padding: 9px 12px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: background 0.14s, color 0.14s;
+}
+.tb-menu-item:hover {
+  background: rgba(0, 122, 255, 0.12);
+  color: #0066dc;
+}
+html[data-theme="dark"] .tb-menu-item:hover {
+  background: rgba(56, 189, 248, 0.16);
+  color: #7dd3fc;
+}
+.tb-menu-divider {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--stroke-soft);
+}
+
+/* 积木区钉住/隐藏组合按钮 */
+.tb-flyout-ctrl {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px;
+  border-radius: 11px;
+  background: rgba(15, 23, 42, 0.05);
+  border: 1px solid var(--stroke-soft);
+}
+html[data-theme="dark"] .tb-flyout-ctrl {
+  background: rgba(255, 255, 255, 0.06);
+}
+.tb-btn-pin.pinned {
+  background: linear-gradient(135deg, #007aff, #0a84ff) !important;
+  color: #ffffff !important;
+  border-color: #007aff !important;
+  box-shadow: 0 2px 8px rgba(0, 122, 255, 0.32);
+}
+
+/* 「🌱 专题与案例」抽屉内的一键案例按钮样式 */
+.k230-flyout-section-label > .blocklyFlyoutLabelText {
+  fill: #059669 !important;
+  font-size: 14px !important;
+  font-weight: 800 !important;
+}
+html[data-theme="dark"] .k230-flyout-section-label > .blocklyFlyoutLabelText {
+  fill: #34d399 !important;
+}
+.k230-example-flyout-btn > rect.blocklyFlyoutButtonBackground {
+  fill: #ecfdf5 !important;
+  stroke: #10b981 !important;
+  stroke-width: 1.4px !important;
+  rx: 10px !important;
+  ry: 10px !important;
+}
+.k230-example-flyout-btn:hover > rect.blocklyFlyoutButtonBackground {
+  fill: #d1fae5 !important;
+}
+.k230-example-flyout-btn > text.blocklyText {
+  fill: #065f46 !important;
+  font-size: 13.5px !important;
+  font-weight: 700 !important;
+}
+html[data-theme="dark"] .k230-example-flyout-btn > rect.blocklyFlyoutButtonBackground {
+  fill: #064e3b !important;
+  stroke: #34d399 !important;
+}
+html[data-theme="dark"] .k230-example-flyout-btn > text.blocklyText {
+  fill: #ecfdf5 !important;
+}
+
+/* 积木边缘高光分隔线（防止相邻深色积木视觉融合） */
+.blocklyDraggable > .blocklyPath {
+  stroke: rgba(255, 255, 255, 0.28) !important;
+  stroke-width: 1.3px !important;
 }

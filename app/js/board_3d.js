@@ -1,8 +1,8 @@
 /**
- * 01Studio CanMV K230 精雕高清矢量主板舞台（商业级稳定零屏闪版）
- * - 零 WebGL、零常驻 requestAnimationFrame、零滤镜重绘闪烁
- * - 100% 锐利正视图矢量硬件工艺：深蓝哑光 PCB、铜箔走线、贴片阻容、晶振、镀金定位孔、40根独立可交互排针
- * - 接入电脑 Type-C 后平稳滑入插头并点亮翡翠绿指示光环与 PWR/IO52 指示灯
+ * 01Studio CanMV K230 实拍级正反面交互式硬件舞台 (v3.9)
+ * - 基于真实 01Studio CanMV K230 正面/背面高清硬件渲染图 + 精准交互热区叠加
+ * - 支持一键翻转正面/背面视图，悬停任意接口、芯片或 40-Pin 物理排针即时显示引脚定义
+ * - 接入 Type-C 后自动点亮电源红灯、GPIO52 蓝灯与 Type-C 翡翠绿连接光环
  */
 window.K230Board3D = (function () {
   'use strict';
@@ -13,6 +13,7 @@ window.K230Board3D = (function () {
     constructor(containerEl) {
       this.container = containerEl;
       this.connected = false;
+      this.side = 'front';
       this.highlightedPin = null;
       this.pinNodes = {};
 
@@ -22,8 +23,10 @@ window.K230Board3D = (function () {
 
     _init() {
       if (!this.container) return;
-      this.container.innerHTML = this._buildSvgMarkup();
-      this.svg = this.container.querySelector('#k230RefinedSvg');
+      this.container.innerHTML = this._buildMarkup();
+      this.svg = this.container.querySelector('#k230PhotoSvg');
+      this.frontLayer = this.svg.querySelector('#layerFront');
+      this.backLayer = this.svg.querySelector('#layerBack');
       this.pinLayer = this.svg.querySelector('#pinInteractiveLayer');
       this.pinHighlightGroup = this.svg.querySelector('#pinHighlightGroup');
       this.pinHaloCircle = this.svg.querySelector('#pinHaloCircle');
@@ -34,233 +37,125 @@ window.K230Board3D = (function () {
       this._bindHotspots();
     }
 
-    _buildSvgMarkup() {
+    _buildMarkup() {
       return `
-      <svg id="k230RefinedSvg" class="k230-refined-svg" viewBox="0 0 440 232" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;display:block;user-select:none;">
+      <svg id="k230PhotoSvg" class="k230-photo-svg" viewBox="84 96 732 488" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;display:block;user-select:none;">
         <defs>
-          <linearGradient id="rfPcbGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#17335c" />
-            <stop offset="50%" stop-color="#0f2342" />
-            <stop offset="100%" stop-color="#09172e" />
-          </linearGradient>
-          <linearGradient id="rfChipGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#293445" />
-            <stop offset="100%" stop-color="#111827" />
-          </linearGradient>
-          <linearGradient id="rfMetalGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#f1f5f9" />
-            <stop offset="40%" stop-color="#cbd5e1" />
-            <stop offset="70%" stop-color="#94a3b8" />
-            <stop offset="100%" stop-color="#e2e8f0" />
-          </linearGradient>
-          <linearGradient id="rfGoldGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#fde047" />
-            <stop offset="60%" stop-color="#f59e0b" />
-            <stop offset="100%" stop-color="#b45309" />
-          </linearGradient>
-          <radialGradient id="rfTypecGlow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#34d399" stop-opacity="0.9" />
-            <stop offset="60%" stop-color="#10b981" stop-opacity="0.35" />
+          <radialGradient id="phTypecGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#34d399" stop-opacity="0.95" />
+            <stop offset="55%" stop-color="#10b981" stop-opacity="0.4" />
             <stop offset="100%" stop-color="#10b981" stop-opacity="0" />
           </radialGradient>
-          <radialGradient id="rfBlueGlow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#60a5fa" stop-opacity="0.95" />
+          <radialGradient id="phBlueGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#60a5fa" stop-opacity="0.98" />
             <stop offset="100%" stop-color="#3b82f6" stop-opacity="0" />
           </radialGradient>
-          <radialGradient id="rfRedGlow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#f87171" stop-opacity="0.9" />
+          <radialGradient id="phRedGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#f87171" stop-opacity="0.95" />
             <stop offset="100%" stop-color="#ef4444" stop-opacity="0" />
           </radialGradient>
         </defs>
 
         <style>
-          .rf-cable { transform: translateX(-60px); opacity: 0; transition: transform 0.4s ease-out, opacity 0.3s; }
-          .rf-connected .rf-cable { transform: translateX(0); opacity: 1; }
-          .rf-typec-halo { opacity: 0; transition: opacity 0.35s; }
-          .rf-connected .rf-typec-halo { opacity: 1; }
-          .rf-pwr-halo { opacity: 0; transition: opacity 0.3s; }
-          .rf-connected .rf-pwr-halo { opacity: 1; }
-          .rf-pwr-core { fill: #475569; transition: fill 0.3s; }
-          .rf-connected .rf-pwr-core { fill: #ef4444; }
-          .rf-blue-halo { opacity: 0; transition: opacity 0.3s; }
-          .rf-connected .rf-blue-halo { opacity: 0.9; }
-          .rf-blue-core { fill: #334155; transition: fill 0.3s; }
-          .rf-connected .rf-blue-core { fill: #38bdf8; }
-          .rf-hotspot { cursor: pointer; }
-          .rf-pin-hit { cursor: pointer; }
-          .rf-pin-hit:hover .rf-pin-sq { stroke: #38bdf8; stroke-width: 1.3; }
+          .ph-hotspot { fill: transparent; stroke: transparent; stroke-width: 2.2; cursor: pointer; transition: fill 0.15s, stroke 0.15s; rx: 8; }
+          .ph-hotspot:hover { fill: rgba(56, 189, 248, 0.18); stroke: rgba(56, 189, 248, 0.92); }
+          .ph-pin-hit { cursor: pointer; }
+          .ph-pin-sq { fill: transparent; stroke: transparent; stroke-width: 1.8; transition: stroke 0.12s, fill 0.12s; }
+          .ph-pin-hit:hover .ph-pin-sq { fill: rgba(56, 189, 248, 0.35); stroke: #38bdf8; }
+          .ph-led-halo { opacity: 0; transition: opacity 0.35s ease; pointer-events: none; }
+          .rf-connected .ph-led-halo { opacity: 1; }
+          .ph-side-layer { transition: opacity 0.22s ease; }
         </style>
 
-        <!-- 接入电脑时滑入的白色 Type-C 插头与数据线 -->
-        <g class="rf-cable">
-          <path d="M 0 116 L 46 116" stroke="#e2e8f0" stroke-width="9" stroke-linecap="round" />
-          <path d="M 0 116 L 46 116" stroke="#34d399" stroke-width="2.2" stroke-dasharray="6 4" />
-          <rect x="38" y="103" width="28" height="26" rx="6" fill="#f8fafc" stroke="#10b981" stroke-width="1.6" />
-          <rect x="46" y="112" width="12" height="8" rx="3" fill="#10b981" />
-        </g>
+        <!-- ==================== 正面视图 ==================== -->
+        <g id="layerFront" class="ph-side-layer">
+          <image href="assets/k230_front.jpg" x="0" y="0" width="900" height="675" preserveAspectRatio="xMidYMid meet" />
 
-        <!-- PCB 底板（无 SVG filter，杜绝核显重绘屏闪） -->
-        <rect x="68" y="21" width="332" height="196" rx="15" fill="rgba(15,23,42,0.22)" />
-        <rect x="66" y="17" width="332" height="194" rx="15" fill="url(#rfPcbGrad)" stroke="#334155" stroke-width="1.6" />
-        <rect x="74" y="25" width="316" height="178" rx="10" fill="none" stroke="rgba(226,232,240,0.18)" stroke-width="1" />
+          <!-- 连接电脑后亮起的真实状态指示光环 -->
+          <g class="ph-led-halo">
+            <!-- Type-C 接入绿光 -->
+            <circle cx="766" cy="326" r="46" fill="url(#phTypecGlow)" />
+            <!-- PWR 电源红灯 -->
+            <circle cx="754" cy="274" r="14" fill="url(#phRedGlow)" />
+            <circle cx="754" cy="274" r="4" fill="#ef4444" />
+            <!-- LED (GPIO52) 板载蓝灯 -->
+            <circle cx="619" cy="465" r="18" fill="url(#phBlueGlow)" />
+            <circle cx="619" cy="465" r="4.5" fill="#60a5fa" />
+          </g>
 
-        <!-- 精细铜箔走线 -->
-        <g stroke="rgba(56, 189, 248, 0.14)" stroke-width="1.15" fill="none">
-          <path d="M 110 73 L 155 73 L 166 84 L 188 84" />
-          <path d="M 110 81 L 150 81 L 161 92 L 188 92" />
-          <path d="M 110 89 L 145 89 L 156 100 L 188 100" />
-          <path d="M 264 94 L 288 94 L 298 84 L 348 84" />
-          <path d="M 264 104 L 292 104 L 302 94 L 348 94" />
-          <path d="M 264 127 L 284 127 L 294 137 L 304 137" />
-        </g>
+          <!-- 正面真实硬件交互热区 -->
+          <rect class="ph-hotspot" x="174" y="114" width="68" height="42" data-tip="KEY 用户按键：默认低电平有效（板载可编程按键）" />
+          <rect class="ph-hotspot" x="262" y="116" width="136" height="66" data-tip="MIPI CSI1 接口：2-Lane 高速摄像头扩展排线座" />
+          <rect class="ph-hotspot" x="412" y="116" width="82" height="142" data-tip="MIPI CSI2 (GC2093)：板载 200 万像素高清摄像头，支持机器视觉与 KPU AI 推理" />
+          <rect class="ph-hotspot" x="506" y="116" width="136" height="66" data-tip="MIPI CSI0 接口：2-Lane 摄像头扩展排线座" />
+          <rect class="ph-hotspot" x="660" y="114" width="68" height="42" data-tip="RST 硬件复位按键：按下立即重启 CanMV K230 系统" />
 
-        <!-- 四角镀金安装孔 -->
-        <g>
-          <circle cx="84" cy="35" r="6.8" fill="url(#rfGoldGrad)" /><circle cx="84" cy="35" r="3.6" fill="#0b1528" />
-          <circle cx="380" cy="35" r="6.8" fill="url(#rfGoldGrad)" /><circle cx="380" cy="35" r="3.6" fill="#0b1528" />
-          <circle cx="84" cy="193" r="6.8" fill="url(#rfGoldGrad)" /><circle cx="84" cy="193" r="3.6" fill="#0b1528" />
-          <circle cx="380" cy="193" r="6.8" fill="url(#rfGoldGrad)" /><circle cx="380" cy="193" r="3.6" fill="#0b1528" />
-        </g>
+          <rect class="ph-hotspot" x="103" y="172" width="106" height="128" data-tip="HDMI 高清视频输出：最高支持 1080P@60fps 实时画面与 AI 识别框输出" />
+          <rect class="ph-hotspot" x="106" y="314" width="122" height="122" data-tip="USB 2.0 HOST 接口：可外接 U 盘、键盘、鼠标或 USB 摄像头" />
+          <rect class="ph-hotspot" x="108" y="450" width="128" height="62" data-tip="3.5mm 音频接口：支持 WAV 语音播报输出与麦克风音频采集" />
+          <rect class="ph-hotspot" x="168" y="520" width="42" height="42" data-tip="板载麦克风 (Mic)：支持 16kHz 语音录制与声学实验" />
 
-        <!-- 顶部 40-Pin (2×20) 排针底座 -->
-        <g>
-          <rect x="108" y="24" width="248" height="28" rx="4.5" fill="#090e18" stroke="#475569" stroke-width="1.1" />
-          <text x="114" y="61" fill="#94a3b8" font-size="7.5" font-weight="700" font-family="monospace">1</text>
-          <text x="232" y="61" fill="#94a3b8" font-size="7.5" font-weight="700" text-anchor="middle" font-family="monospace">40-PIN GPIO / PWM / I2C / UART / ADC</text>
-          <text x="348" y="61" fill="#94a3b8" font-size="7.5" font-weight="700" text-anchor="end" font-family="monospace">39/40</text>
+          <rect class="ph-hotspot" x="630" y="172" width="110" height="106" data-tip="Fn-Link 2.4G Wi-Fi 模块：支持 STA/AP 模式、HTTP、MQTT 与云端同步" />
+          <rect class="ph-hotspot" x="762" y="190" width="38" height="68" data-tip="2.4G 陶瓷天线：提供稳定的 2.4GHz Wi-Fi 无线连接" />
+          <rect class="ph-hotspot" x="722" y="286" width="76" height="82" data-tip="Type-C 接口：5V 供电 + USB 虚拟串口 (115200 bps) 连接电脑运行与烧录" />
+          <rect class="ph-hotspot" x="656" y="380" width="128" height="128" data-tip="MicroSD 卡槽：存放 CanMV 固件、main.py 自启程序、.kmodel AI 模型与 WAV 音频" />
+
+          <rect class="ph-hotspot" x="342" y="288" width="88" height="124" data-tip="1GB LPDDR4 高速内存：保障多路摄像头与 AI 神经网络流畅推理" />
+          <rect class="ph-hotspot" x="472" y="294" width="112" height="114" data-tip="Canaan Kendryte K230：双核 RISC-V (1.6GHz + 800MHz) + 第三代 KPU AI 加速器" />
+          <rect class="ph-hotspot" x="488" y="460" width="94" height="40" data-tip="BOOT 启动模式按键：按住上电可进入固件刷机模式" />
+          <rect class="ph-hotspot" x="598" y="454" width="44" height="48" data-tip="板载蓝灯 LED (GPIO52)：支持积木直接点亮、闪烁或指示 Wi-Fi 状态" />
+          <rect class="ph-hotspot" x="246" y="518" width="70" height="48" data-tip="UART Debug 6-Pin：CPU0 / CPU1 底层调试串口" />
+
+          <!-- 40-Pin 物理排针交互层 -->
           <g id="pinInteractiveLayer"></g>
+
+          <!-- 选中排针高亮光环与浮动标签 -->
+          <g id="pinHighlightGroup" style="display:none;pointer-events:none;">
+            <circle id="pinHaloCircle" cx="0" cy="0" r="14" fill="rgba(56, 189, 248, 0.35)" stroke="#38bdf8" stroke-width="2.5" />
+            <rect id="pinBadgeRect" x="0" y="484" width="68" height="24" rx="12" fill="#0ea5e9" stroke="#ffffff" stroke-width="1.5" />
+            <text id="pinBadgeText" x="0" y="500" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700" font-family="system-ui, sans-serif">Pin 1</text>
+          </g>
         </g>
 
-        <!-- SMD 贴片阻容与晶振 -->
-        <g fill="#b45309" stroke="#cbd5e1" stroke-width="0.6">
-          <rect x="164" y="83" width="6" height="3" rx="0.6" />
-          <rect x="164" y="91" width="6" height="3" rx="0.6" />
-          <rect x="164" y="99" width="6" height="3" rx="0.6" />
-          <rect x="164" y="107" width="6" height="3" rx="0.6" />
-          <rect x="158" y="127" width="14" height="9" rx="1.5" fill="url(#rfMetalGrad)" stroke="#64748b" stroke-width="0.8" />
-        </g>
+        <!-- ==================== 背面视图 ==================== -->
+        <g id="layerBack" class="ph-side-layer" style="display:none;">
+          <image href="assets/k230_back.jpg" x="0" y="0" width="900" height="675" preserveAspectRatio="xMidYMid meet" />
 
-        <!-- Kendryte K230 BGA AI 主控 -->
-        <g class="rf-hotspot" data-tip="K230 主控 · 双核 RISC-V / MicroPython">
-          <rect x="182" y="74" width="76" height="76" rx="7" fill="url(#rfChipGrad)" stroke="#64748b" stroke-width="1.3" />
-          <rect x="189" y="81" width="62" height="62" rx="4.5" fill="#0f172a" stroke="rgba(56,189,248,0.45)" stroke-width="0.9" />
-          <circle cx="195" cy="87" r="2.2" fill="#94a3b8" />
-          <text x="220" y="108" fill="#f8fafc" font-size="13.5" font-weight="800" text-anchor="middle" font-family="monospace">K230</text>
-          <text x="220" y="122" fill="#38bdf8" font-size="8" font-weight="700" text-anchor="middle" font-family="monospace">CanMV AI</text>
-          <text x="220" y="134" fill="#64748b" font-size="6.8" font-weight="600" text-anchor="middle">01Studio</text>
-        </g>
-
-        <!-- LPDDR4 内存 -->
-        <g class="rf-hotspot" data-tip="LPDDR4 512MB · 系统内存">
-          <rect x="268" y="75" width="32" height="44" rx="4" fill="#181f2c" stroke="#475569" stroke-width="1" />
-          <text x="284" y="95" fill="#cbd5e1" font-size="6.8" font-weight="700" text-anchor="middle" font-family="monospace">DDR4</text>
-          <text x="284" y="105" fill="#64748b" font-size="6" text-anchor="middle" font-family="monospace">512M</text>
-        </g>
-
-        <!-- Wi-Fi 2.4GHz 模块 -->
-        <g class="rf-hotspot" data-tip="Wi-Fi 2.4GHz · 无线通信模块">
-          <rect x="308" y="75" width="38" height="34" rx="4" fill="url(#rfMetalGrad)" stroke="#64748b" stroke-width="1" />
-          <text x="327" y="91" fill="#0f172a" font-size="8" font-weight="800" text-anchor="middle">WiFi</text>
-          <text x="327" y="101" fill="#334155" font-size="6.4" font-weight="700" text-anchor="middle" font-family="monospace">2.4G</text>
-          <rect x="314" y="112" width="26" height="7" rx="1.8" fill="#f8fafc" stroke="#f59e0b" stroke-width="1" />
-        </g>
-
-        <!-- CSI 摄像头接口 -->
-        <g class="rf-hotspot" data-tip="MIPI CSI · 摄像头接口">
-          <rect x="364" y="71" width="20" height="62" rx="3" fill="#f1f5f9" stroke="#475569" stroke-width="1.1" />
-          <rect x="368" y="76" width="6" height="52" rx="1.2" fill="#1e293b" />
-          <text x="360" y="105" fill="#94a3b8" font-size="7" font-weight="700" text-anchor="end" font-family="monospace">CSI</text>
-        </g>
-
-        <!-- TF / SD 卡槽 -->
-        <g class="rf-hotspot" data-tip="SD 卡槽 · /sdcard/main.py">
-          <rect x="304" y="137" width="52" height="44" rx="4.5" fill="url(#rfMetalGrad)" stroke="#64748b" stroke-width="1.1" />
-          <line x1="308" y1="145" x2="352" y2="145" stroke="rgba(15,23,42,0.18)" stroke-width="1" />
-          <text x="330" y="163" fill="#0f172a" font-size="8.5" font-weight="800" text-anchor="middle">SD 卡槽</text>
-          <text x="330" y="174" fill="#475569" font-size="6.2" font-weight="700" text-anchor="middle" font-family="monospace">/sdcard</text>
-        </g>
-
-        <!-- USB Type-C 接口 -->
-        <g class="rf-hotspot" data-tip="USB Type-C · 供电与串口调试">
-          <circle cx="76" cy="116" r="28" fill="url(#rfTypecGlow)" class="rf-typec-halo" />
-          <rect x="59" y="99" width="30" height="34" rx="5.5" fill="url(#rfMetalGrad)" stroke="#475569" stroke-width="1.4" />
-          <rect x="64" y="106" width="17" height="20" rx="3" fill="#0f172a" />
-          <rect x="69" y="113" width="8" height="6" rx="1.8" fill="#94a3b8" />
-          <text x="95" y="119" fill="#e2e8f0" font-size="8" font-weight="800" font-family="monospace">TYPE-C</text>
-        </g>
-
-        <!-- PWR 红灯 & IO52 蓝灯 -->
-        <g class="rf-hotspot" data-tip="状态灯 · PWR 电源 / LED (GPIO52)">
-          <circle cx="114" cy="148" r="10" fill="url(#rfRedGlow)" class="rf-pwr-halo" />
-          <circle cx="114" cy="148" r="4" class="rf-pwr-core" stroke="#64748b" stroke-width="0.8" />
-          <text x="123" y="151" fill="#cbd5e1" font-size="7.2" font-weight="700" font-family="monospace">PWR</text>
-
-          <circle cx="114" cy="167" r="11" fill="url(#rfBlueGlow)" class="rf-blue-halo" />
-          <circle cx="114" cy="167" r="4.2" class="rf-blue-core" stroke="#60a5fa" stroke-width="0.9" />
-          <text x="123" y="170" fill="#93c5fd" font-size="7.2" font-weight="700" font-family="monospace">LED(IO52)</text>
-        </g>
-
-        <!-- RST / KEY 按键 -->
-        <g class="rf-hotspot" data-tip="按键 · RST 复位 / KEY (GPIO21)">
-          <rect x="190" y="171" width="26" height="17" rx="4" fill="#334155" stroke="#94a3b8" stroke-width="1" />
-          <circle cx="203" cy="179.5" r="4.2" fill="#f8fafc" />
-          <text x="203" y="198" fill="#94a3b8" font-size="7.2" font-weight="700" text-anchor="middle" font-family="monospace">RST</text>
-
-          <rect x="230" y="171" width="26" height="17" rx="4" fill="#334155" stroke="#94a3b8" stroke-width="1" />
-          <circle cx="243" cy="179.5" r="4.2" fill="#fbbf24" />
-          <text x="243" y="198" fill="#94a3b8" font-size="7.2" font-weight="700" text-anchor="middle" font-family="monospace">KEY</text>
-        </g>
-
-        <text x="104" y="197" fill="#94a3b8" font-size="8.2" font-weight="800" font-family="-apple-system, sans-serif">01Studio CanMV-K230</text>
-
-        <!-- 针脚高亮指示层 -->
-        <g id="pinHighlightGroup" style="display:none;pointer-events:none;">
-          <circle id="pinHaloCircle" cx="0" cy="0" r="7" fill="rgba(56,189,248,0.28)" stroke="#38bdf8" stroke-width="2" />
-          <rect id="pinBadgeRect" x="0" y="0" width="46" height="15" rx="7.5" fill="#0284c7" stroke="#e0f2fe" stroke-width="0.9" />
-          <text id="pinBadgeText" x="0" y="0" fill="#ffffff" font-size="8.2" font-weight="800" text-anchor="middle" font-family="-apple-system, sans-serif">Pin 1</text>
+          <rect class="ph-hotspot" x="684" y="182" width="62" height="112" data-tip="MIPI DSI (4-Lane) + 电容触摸接口：直连 01Studio 2.4寸 / 3.5寸 触摸屏" />
+          <rect class="ph-hotspot" x="106" y="404" width="66" height="94" data-tip="UART / I2C XH-1.25-4P 接口：含 GND、3V3、GPIO12(RX2/SDA)、GPIO11(TX2/SCL)" />
+          <rect class="ph-hotspot" x="166" y="514" width="420" height="48" data-tip="40-Pin 背面焊盘阵列：对应正面 1~40 号标准双排针" />
+          <rect class="ph-hotspot" x="580" y="482" width="84" height="36" data-tip="UART Debug 背面丝印：TX3/RX3/GND 与 TX0/RX0/GND" />
         </g>
       </svg>`;
     }
 
     _populate40Pins() {
       if (!this.pinLayer) return;
-      const startX = 117.5;
-      const stepX = 12.05;
-      const rowEvenY = 32.5;
-      const rowOddY = 43.5;
+      // 真实 CanMV K230 正面底部 40-Pin 排针：右侧为 Pin 1(上)/Pin 2(下)，向左依次到 Pin 39(上)/Pin 40(下)
+      const rightStartX = 729;
+      const stepX = 20.65;
+      const rowOddY = 531;  // 上排：1, 3, 5 ... 39
+      const rowEvenY = 553; // 下排：2, 4, 6 ... 40
 
       for (let col = 0; col < 20; col++) {
-        const px = startX + col * stepX;
+        const px = rightStartX - col * stepX;
         [
-          { num: col * 2 + 2, py: rowEvenY },
-          { num: col * 2 + 1, py: rowOddY }
+          { num: col * 2 + 1, py: rowOddY },
+          { num: col * 2 + 2, py: rowEvenY }
         ].forEach(({ num, py }) => {
           const info = window.K230_PINOUT ? window.K230_PINOUT.byPin(num) : null;
-          let fill = '#fbbf24';
-          if (info && (info.type === 'PWR5' || info.type === 'PWR33')) fill = '#f87171';
-          else if (info && info.type === 'GND') fill = '#94a3b8';
-
           const g = document.createElementNS(SVG_NS, 'g');
-          g.setAttribute('class', 'rf-pin-hit');
-
-          const hit = document.createElementNS(SVG_NS, 'circle');
-          hit.setAttribute('cx', px);
-          hit.setAttribute('cy', py);
-          hit.setAttribute('r', '5.5');
-          hit.setAttribute('fill', 'transparent');
+          g.setAttribute('class', 'ph-pin-hit');
 
           const sq = document.createElementNS(SVG_NS, 'rect');
-          sq.setAttribute('class', 'rf-pin-sq');
-          sq.setAttribute('x', px - 2.6);
-          sq.setAttribute('y', py - 2.6);
-          sq.setAttribute('width', '5.2');
-          sq.setAttribute('height', '5.2');
-          sq.setAttribute('rx', '1.1');
-          sq.setAttribute('fill', fill);
+          sq.setAttribute('class', 'ph-pin-sq');
+          sq.setAttribute('x', (px - 9.2).toFixed(1));
+          sq.setAttribute('y', (py - 9.2).toFixed(1));
+          sq.setAttribute('width', '18.4');
+          sq.setAttribute('height', '18.4');
+          sq.setAttribute('rx', '3');
 
-          g.appendChild(hit);
           g.appendChild(sq);
-
           g.addEventListener('mouseenter', () => {
             this.highlightPin(num);
             const tip = document.getElementById('boardTip');
@@ -276,17 +171,34 @@ window.K230Board3D = (function () {
 
     _bindHotspots() {
       const tip = document.getElementById('boardTip');
-      this.svg.querySelectorAll('.rf-hotspot').forEach((el) => {
+      this.svg.querySelectorAll('.ph-hotspot').forEach((el) => {
         el.addEventListener('mouseenter', () => {
           if (tip) tip.textContent = el.getAttribute('data-tip');
         });
         el.addEventListener('mouseleave', () => {
           if (!tip) return;
           tip.textContent = this.connected
-            ? 'CanMV K230 已通过 Type-C 接入，可直接临时运行、下载自启或管理板载文件'
-            : '悬停主板接口或 40 根排针可查看硬件说明，点击顶部「连接主板」接入设备';
+            ? 'CanMV K230 已接入 Type-C，支持临时运行、下载自启与文件管理'
+            : '悬停主板接口或 40-Pin 排针查看引脚定义，可点击右上角翻转背面';
         });
       });
+    }
+
+    setSide(side) {
+      this.side = side === 'back' ? 'back' : 'front';
+      if (this.frontLayer) this.frontLayer.style.display = this.side === 'front' ? 'block' : 'none';
+      if (this.backLayer) this.backLayer.style.display = this.side === 'back' ? 'block' : 'none';
+      const tip = document.getElementById('boardTip');
+      if (tip) {
+        tip.textContent = this.side === 'back'
+          ? '背面视图：可查看 MIPI DSI 触摸屏接口与 UART/I2C XH-1.25-4P 接口'
+          : '正面视图：悬停任意接口、主控芯片或底部 40-Pin 排针查看定义';
+      }
+    }
+
+    toggleSide() {
+      this.setSide(this.side === 'front' ? 'back' : 'front');
+      return this.side;
     }
 
     setConnected(isConnected) {
@@ -299,21 +211,25 @@ window.K230Board3D = (function () {
     highlightPin(pinNum) {
       this.highlightedPin = pinNum ? parseInt(pinNum, 10) : null;
       if (!this.pinHighlightGroup) return;
+      if (this.highlightedPin && this.side !== 'front') {
+        this.setSide('front');
+        const flipBtn = document.getElementById('btnBoardFlip');
+        if (flipBtn) flipBtn.querySelector('span').textContent = '翻背面';
+      }
       const node = this.highlightedPin ? this.pinNodes[this.highlightedPin] : null;
       if (!node) {
         this.pinHighlightGroup.style.display = 'none';
         return;
       }
       this.pinHighlightGroup.style.display = 'block';
-      this.pinHaloCircle.setAttribute('cx', node.x);
-      this.pinHaloCircle.setAttribute('cy', node.y);
-      const bw = 46;
-      const bx = Math.max(72, Math.min(392 - bw, node.x - bw / 2));
-      this.pinBadgeRect.setAttribute('x', bx);
-      this.pinBadgeRect.setAttribute('y', 55);
-      this.pinBadgeRect.setAttribute('width', bw);
-      this.pinBadgeText.setAttribute('x', bx + bw / 2);
-      this.pinBadgeText.setAttribute('y', 65.5);
+      this.pinHaloCircle.setAttribute('cx', node.x.toFixed(1));
+      this.pinHaloCircle.setAttribute('cy', node.y.toFixed(1));
+      const bw = 68;
+      const bx = Math.max(120, Math.min(760 - bw, node.x - bw / 2));
+      this.pinBadgeRect.setAttribute('x', bx.toFixed(1));
+      this.pinBadgeRect.setAttribute('y', '484');
+      this.pinBadgeText.setAttribute('x', (bx + bw / 2).toFixed(1));
+      this.pinBadgeText.setAttribute('y', '500');
       this.pinBadgeText.textContent = `Pin ${this.highlightedPin}`;
     }
 

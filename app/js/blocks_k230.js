@@ -353,8 +353,9 @@
     // ==================== 4. 执行器与 TB6612 电机驱动 ====================
     {
       type: 'k230_motor6612_init',
-      message0: '⚙️ 初始化 TB6612 双路驱动：水泵默认功率 %1 % | 风扇默认功率 %2 %',
-      args0: [
+      message0: '⚙️ 初始化 TB6612 双路电机驱动',
+      message1: '水泵功率 %1 | 风扇功率 %2',
+      args1: [
         { type: 'field_slider', name: 'PUMP_PWR', value: 80, min: 0, max: 100, precision: 5, unit: '%' },
         { type: 'field_slider', name: 'FAN_PWR', value: 100, min: 0, max: 100, precision: 5, unit: '%' }
       ],

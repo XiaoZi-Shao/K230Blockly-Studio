@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>K230Blockly Studio v3.8 — CanMV K230 桌面编程环境</title>
-  <link rel="stylesheet" href="css/style.css" />
+  <title>K230Blockly Studio v3.9 — CanMV K230 桌面编程环境</title>
+  <link rel="stylesheet" href="css/style.css?v=3.9.0" />
 </head>
 <body>
   <!-- Apple 2026 Liquid Glass 悬浮毛玻璃顶栏 -->
@@ -13,13 +13,14 @@
       <div class="brand-logo">K230</div>
       <div class="brand-text">
         <h1>K230Blockly</h1>
-        <span class="badge">v3.8 · 桌面版</span>
+        <span class="badge">v3.9 · 桌面版</span>
       </div>
     </div>
 
     <div class="toolbar-group">
+      <!-- ① 文件 ▾（始终位于最左侧首位） -->
       <div class="tb-dropdown" id="fileMenuDropdown">
-        <button id="btnFileMenu" class="tb-btn" title="文件操作：新建、打开、保存、导出 .py"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg><span>文件</span><svg class="ui-ico-sm" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+        <button id="btnFileMenu" class="tb-btn" title="文件：新建、打开、保存、导出 .py"><svg class="ui-ico" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg><span>文件</span><svg class="ui-ico-sm" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
         <div class="tb-dropdown-menu" id="fileDropdownMenu">
           <button id="btnNew" class="tb-menu-item">新建空白工程</button>
           <button id="btnOpen" class="tb-menu-item">打开工程 (.k230 / .py)</button>
@@ -30,24 +31,44 @@
       </div>
       <input id="fileInput" type="file" accept=".k230,.json,.py" hidden />
 
+      <!-- ② 积木 / 代码 双模式切换 -->
       <div class="mode-switch" role="tablist" aria-label="编程模式切换">
-        <button id="btnModeBlocks" class="mode-btn active" title="图形化积木编程模式"><svg class="ui-ico" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg><span>积木</span></button>
-        <button id="btnModeCode" class="mode-btn" title="MicroPython 代码编写模式"><svg class="ui-ico" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg><span>代码</span></button>
+        <button id="btnModeBlocks" class="mode-btn active" title="图形化积木编程模式"><svg class="ui-ico" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg><span>积木</span></button>
+        <button id="btnModeCode" class="mode-btn" title="MicroPython 代码编写模式"><svg class="ui-ico" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg><span>代码</span></button>
       </div>
 
-      <span class="tb-sep"></span>
+      <!-- ③ 资料库 ▾（二级收纳：教程、40-Pin 引脚图、实操动画、官方文档） -->
+      <div class="tb-dropdown" id="docsMenuDropdown">
+        <button id="btnDocsMenu" class="tb-btn" title="资料库：积木教程、40-Pin 引脚图、硬件演示"><svg class="ui-ico" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>资料库</span><svg class="ui-ico-sm" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+        <div class="tb-dropdown-menu" id="docsDropdownMenu">
+          <button id="btnTutorial" class="tb-menu-item">积木图文教程</button>
+          <button id="btnPinoutModal" class="tb-menu-item">CanMV K230 40-Pin 引脚图</button>
+          <button id="btnDemoConnectMenu" class="tb-menu-item">硬件接线与烧录演示动画</button>
+          <div class="tb-menu-divider"></div>
+          <a class="tb-menu-item tb-menu-link" href="https://wiki.01studio.cc/docs/canmv_k230" target="_blank" rel="noopener">01Studio 官方 CanMV 文档 ↗</a>
+        </div>
+      </div>
 
-      <button id="btnTutorial" class="tb-btn" title="积木使用教程"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>教程</span></button>
-      <button id="btnPinoutModal" class="tb-btn" title="CanMV K230 40-Pin 物理引脚图"><svg class="ui-ico" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg><span>引脚图</span></button>
-      <button id="btnCheckCode" class="tb-btn tb-btn-check check-ok" title="运行前检查积木配对与引脚冲突"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg><span>体检通过</span></button>
+      <!-- ④ 工具 ▾（二级收纳：积木体检、驱动库部署、软件配置、检查更新） -->
+      <div class="tb-dropdown" id="toolsMenuDropdown">
+        <button id="btnToolsMenu" class="tb-btn" title="工具与配置：体检、驱动库、软件设置、检查更新"><svg class="ui-ico" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>工具</span><svg class="ui-ico-sm" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+        <div class="tb-dropdown-menu" id="toolsDropdownMenu">
+          <button id="btnCheckCodeMenu" class="tb-menu-item">积木体检与引脚检查</button>
+          <button id="btnDeployLibsMenu" class="tb-menu-item">一键部署 10 个传感器驱动库</button>
+          <div class="tb-menu-divider"></div>
+          <button id="btnSettingsModal" class="tb-menu-item">软件配置与关于</button>
+          <button id="btnCheckUpdate" class="tb-menu-item">检查软件更新 (GitHub)</button>
+        </div>
+      </div>
+
+      <button id="btnCheckCode" class="tb-btn tb-btn-check check-ok" title="运行前检查积木配对与引脚冲突"><svg class="ui-ico" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg><span>体检通过</span></button>
     </div>
 
     <div class="toolbar-group">
-      <button id="btnConnect" class="tb-btn tb-btn-connect" title="通过 Type-C 串口连接 CanMV K230"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg><span>连接主板</span></button>
-      <button id="btnRunBoard" class="tb-btn tb-btn-run" title="在主板内存临时运行当前程序"><svg class="ui-ico" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg><span>运行</span></button>
-      <button id="btnFlashMain" class="tb-btn tb-btn-flash" title="写入 /sdcard/main.py 上电自启"><svg class="ui-ico" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span>下载自启</span></button>
-      <button id="btnCheckUpdate" class="tb-btn" title="检查 GitHub 新版本"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg><span>更新</span></button>
-      <button id="btnTheme" class="tb-btn tb-icon-btn" title="切换亮色 / 暗色主题"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+      <button id="btnConnect" class="tb-btn tb-btn-connect" title="通过 Type-C 串口连接 CanMV K230"><svg class="ui-ico" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg><span>连接主板</span></button>
+      <button id="btnRunBoard" class="tb-btn tb-btn-run" title="在主板内存临时运行当前程序"><svg class="ui-ico" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg><span>运行</span></button>
+      <button id="btnFlashMain" class="tb-btn tb-btn-flash" title="写入 /sdcard/main.py 上电自启"><svg class="ui-ico" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span>下载自启</span></button>
+      <button id="btnTheme" class="tb-btn tb-icon-btn" title="切换亮色 / 暗色主题"><svg class="ui-ico" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
     </div>
   </header>
 
@@ -57,8 +78,8 @@
 
       <!-- 悬浮于积木抽屉右上角的钉住/隐藏图标（类似 Mind+/Mixly 设计） -->
       <div id="flyoutPinDock" class="flyout-pin-dock" aria-hidden="true">
-        <button id="btnPinFlyout" class="flyout-icon-btn" title="钉住积木区常驻显示"><svg class="ui-ico pin-ico" viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg></button>
-        <button id="btnHideFlyout" class="flyout-icon-btn" title="收起积木区"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+        <button id="btnPinFlyout" class="flyout-icon-btn flyout-pin-btn" title="钉住积木区常驻显示"><svg class="ui-ico pin-ico" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg><span id="pinFlyoutText">钉住</span></button>
+        <button id="btnHideFlyout" class="flyout-icon-btn" title="收起积木区"><svg class="ui-ico" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
       </div>
 
       <!-- MicroPython 代码编写模式编辑器 -->
@@ -94,7 +115,8 @@
           </div>
           <div class="stage-actions">
             <span id="serialStatus" class="stage-pill pill-off">未连接电脑</span>
-            <button id="btnDemoConnect" class="stage-mini-btn" title="查看连接与烧录流程演示"><svg class="ui-ico" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg><span>演示</span></button>
+            <button id="btnBoardFlip" class="stage-mini-btn" title="翻转查看 CanMV K230 背面接口 (DSI/XH-1.25)"><svg class="ui-ico" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg><span>翻背面</span></button>
+            <button id="btnDemoConnect" class="stage-mini-btn" title="查看连接与烧录流程演示"><svg class="ui-ico" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg><span>演示</span></button>
           </div>
         </div>
 
@@ -107,10 +129,10 @@
       <!-- 右下角：Python 代码 / 串口与中英排错 / 40-Pin 引脚速查 -->
       <div class="bottom-card">
         <div class="side-tabs">
-          <button class="side-tab active" data-tab="code"><svg class="ui-ico" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg><span>代码</span></button>
-          <button class="side-tab" data-tab="serial"><svg class="ui-ico" viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>串口</span></button>
-          <button class="side-tab" data-tab="files"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg><span>文件</span></button>
-          <button class="side-tab" data-tab="pinout"><svg class="ui-ico" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg><span>40Pin</span></button>
+          <button class="side-tab active" data-tab="code"><svg class="ui-ico" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg><span>代码</span></button>
+          <button class="side-tab" data-tab="serial"><svg class="ui-ico" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span>串口</span></button>
+          <button class="side-tab" data-tab="files"><svg class="ui-ico" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg><span>文件</span></button>
+          <button class="side-tab" data-tab="pinout"><svg class="ui-ico" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg><span>40Pin</span></button>
         </div>
 
         <!-- Tab 1: 实时代码 -->
@@ -208,7 +230,7 @@
     <div class="sb-right">
       <span class="sb-brand">Powered by <strong>Shawn &amp; Neom</strong></span>
       <span class="sb-sep">|</span>
-      <span class="sb-item">v3.8</span>
+      <span class="sb-item">v3.9</span>
     </div>
   </footer>
 
@@ -338,7 +360,7 @@
           <span class="checker-icon">🔄</span>
           <div>
             <h2>检查软件更新 (GitHub)</h2>
-            <p id="updateVersionMeta">当前版本 v3.7.0 · XiaoZi-Shao/K230Blockly-Studio</p>
+            <p id="updateVersionMeta">当前版本 v3.9.0 · XiaoZi-Shao/K230Blockly-Studio</p>
           </div>
         </div>
         <button id="btnCloseUpdate" class="close-modal-btn" title="关闭">✕</button>
@@ -348,6 +370,104 @@
         <button id="updateResetBtn" class="apple-btn apple-btn-ghost" hidden>🔙 恢复出厂版本</button>
         <button id="btnCloseUpdate2" class="apple-btn apple-btn-ghost">关闭</button>
         <button id="updatePrimaryBtn" class="apple-btn apple-btn-primary" hidden>⚡ 立即更新</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ⚙️ 软件配置与关于弹窗（含工业设计主视觉图） -->
+  <div id="settingsModal" class="modal-backdrop" aria-hidden="true">
+    <div class="checker-dialog settings-dialog">
+      <div class="checker-header" style="padding:12px 18px;">
+        <div class="checker-title-wrap">
+          <svg class="ui-ico" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;color:var(--accent);" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <div>
+            <h2>软件配置与关于</h2>
+            <p>K230Blockly Studio v3.9 · 桌面版 · Powered by Shawn &amp; Neom</p>
+          </div>
+        </div>
+        <button id="btnCloseSettings" class="close-modal-btn" title="关闭">✕</button>
+      </div>
+      <div class="settings-body">
+        <div class="settings-hero-card">
+          <img src="assets/hero_banner.jpg" alt="K230Blockly Studio 设计主视觉" class="settings-hero-img" />
+          <div class="settings-hero-overlay">
+            <span class="settings-hero-tag">CanMV K230 · RISC-V + KPU</span>
+            <strong>K230Blockly Studio v3.9</strong>
+            <span>Powered by Shawn &amp; Neom</span>
+          </div>
+        </div>
+
+        <div class="settings-grid">
+          <label class="setting-row">
+            <div class="setting-meta">
+              <strong>默认串口波特率</strong>
+              <span>连接 CanMV K230 时的通信速率</span>
+            </div>
+            <select id="cfgBaudRate" class="setting-select">
+              <option value="115200">115200 bps (标准推荐)</option>
+              <option value="921600">921600 bps (高速传输)</option>
+            </select>
+          </label>
+
+          <label class="setting-row">
+            <div class="setting-meta">
+              <strong>积木抽屉缩放比例</strong>
+              <span>较小比例可在笔记本屏幕上完整显示宽积木</span>
+            </div>
+            <select id="cfgFlyoutScale" class="setting-select">
+              <option value="0.80">80% (紧凑防截断)</option>
+              <option value="0.86">86% (推荐默认)</option>
+              <option value="0.95">95% (标准大小)</option>
+              <option value="1.05">105% (教学大字)</option>
+            </select>
+          </label>
+
+          <label class="setting-row">
+            <div class="setting-meta">
+              <strong>代码编辑器字号</strong>
+              <span>代码模式与右侧 MicroPython 预览字号</span>
+            </div>
+            <select id="cfgCodeFontSize" class="setting-select">
+              <option value="12">12 px</option>
+              <option value="13">13 px (推荐)</option>
+              <option value="14">14 px</option>
+              <option value="15">15 px</option>
+              <option value="16">16 px</option>
+            </select>
+          </label>
+
+          <label class="setting-row">
+            <div class="setting-meta">
+              <strong>界面外观主题</strong>
+              <span>亮色办公 / 暗色护眼</span>
+            </div>
+            <select id="cfgThemeMode" class="setting-select">
+              <option value="light">亮色主题</option>
+              <option value="dark">暗色主题</option>
+            </select>
+          </label>
+
+          <label class="setting-row setting-row-toggle">
+            <div class="setting-meta">
+              <strong>默认常驻钉住积木抽屉</strong>
+              <span>启动后自动保持左侧积木区展开不收起</span>
+            </div>
+            <input id="cfgDefaultPin" type="checkbox" class="setting-checkbox" />
+          </label>
+
+          <label class="setting-row setting-row-toggle">
+            <div class="setting-meta">
+              <strong>启动时自动检查 GitHub 更新</strong>
+              <span>发现新版本时自动在界面提示更新</span>
+            </div>
+            <input id="cfgAutoUpdate" type="checkbox" class="setting-checkbox" checked />
+          </label>
+        </div>
+      </div>
+      <div class="checker-footer">
+        <button id="btnResetSettings" class="apple-btn apple-btn-ghost">恢复默认配置</button>
+        <button id="btnSaveSettings" class="apple-btn apple-btn-primary">保存并生效</button>
       </div>
     </div>
   </div>
@@ -362,28 +482,28 @@
   <script src="vendor/blockly/msg/zh-hans.js"></script>
 
   <!-- v2.0 核心引擎：40Pin 数据 + Apple 液态玻璃渲染器/滑动器/选针脚 + 3D主板 + 排错医生 -->
-  <script src="js/k230_pinout_data.js"></script>
-  <script src="js/pinout_diagram.js"></script>
-  <script src="js/fields_apple.js"></script>
-  <script src="js/board_3d.js"></script>
-  <script src="js/demo_animator.js"></script>
-  <script src="js/k230_checker.js"></script>
+  <script src="js/k230_pinout_data.js?v=3.9.0"></script>
+  <script src="js/pinout_diagram.js?v=3.9.0"></script>
+  <script src="js/fields_apple.js?v=3.9.0"></script>
+  <script src="js/board_3d.js?v=3.9.0"></script>
+  <script src="js/demo_animator.js?v=3.9.0"></script>
+  <script src="js/k230_checker.js?v=3.9.0"></script>
 
   <!-- K230 积木、生态传感器积木、代码生成器、例程、教程、串口与应用逻辑 -->
-  <script src="js/blocks_k230.js"></script>
-  <script src="js/blocks_mp_basic.js"></script>
-  <script src="js/blocks_k230_modules.js"></script>
-  <script src="js/blocks_ecosystem.js"></script>
-  <script src="js/generator_k230.js"></script>
-  <script src="js/generator_mp_basic.js"></script>
-  <script src="js/generator_k230_modules.js"></script>
-  <script src="js/generator_ecosystem.js"></script>
-  <script src="js/examples.js"></script>
-  <script src="js/tutorial_data.js"></script>
-  <script src="js/k230_libs_bundle.js"></script>
-  <script src="js/serial_k230.js"></script>
-  <script src="js/option_tooltips.js"></script>
-  <script src="js/updater_ui.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/blocks_k230.js?v=3.9.0"></script>
+  <script src="js/blocks_mp_basic.js?v=3.9.0"></script>
+  <script src="js/blocks_k230_modules.js?v=3.9.0"></script>
+  <script src="js/blocks_ecosystem.js?v=3.9.0"></script>
+  <script src="js/generator_k230.js?v=3.9.0"></script>
+  <script src="js/generator_mp_basic.js?v=3.9.0"></script>
+  <script src="js/generator_k230_modules.js?v=3.9.0"></script>
+  <script src="js/generator_ecosystem.js?v=3.9.0"></script>
+  <script src="js/examples.js?v=3.9.0"></script>
+  <script src="js/tutorial_data.js?v=3.9.0"></script>
+  <script src="js/k230_libs_bundle.js?v=3.9.0"></script>
+  <script src="js/serial_k230.js?v=3.9.0"></script>
+  <script src="js/option_tooltips.js?v=3.9.0"></script>
+  <script src="js/updater_ui.js?v=3.9.0"></script>
+  <script src="js/app.js?v=3.9.0"></script>
 </body>
 </html>

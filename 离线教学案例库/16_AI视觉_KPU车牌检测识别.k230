@@ -1,0 +1,77 @@
+{
+  "format": "K230Blockly",
+  "version": "3.9.0",
+  "title": "⑯ AI视觉：KPU 车牌检测识别（01Studio 官方）",
+  "workspace": {
+    "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+        {
+          "type": "k230_program_start",
+          "x": 40,
+          "y": 30,
+          "inputs": {
+            "SETUP": {
+              "block": {
+                "type": "k230_ai_pipeline_init",
+                "fields": {
+                  "DISP": "hdmi",
+                  "RES": "640"
+                },
+                "next": {
+                  "block": {
+                    "type": "k230_ai_load_model",
+                    "fields": {
+                      "MODEL": "licence_det",
+                      "CONF": 50
+                    }
+                  }
+                }
+              }
+            },
+            "LOOP": {
+              "block": {
+                "type": "k230_ai_run_frame",
+                "next": {
+                  "block": {
+                    "type": "controls_if",
+                    "inputs": {
+                      "IF0": {
+                        "block": {
+                          "type": "k230_ai_detected",
+                          "fields": {
+                            "LABEL": ""
+                          }
+                        }
+                      },
+                      "DO0": {
+                        "block": {
+                          "type": "k230_print",
+                          "inputs": {
+                            "TEXT": {
+                              "shadow": {
+                                "type": "text",
+                                "fields": {
+                                  "TEXT": "检测到车辆牌照"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "CLEANUP": {
+              "block": {
+                "type": "k230_ai_cleanup"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

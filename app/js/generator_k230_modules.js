@@ -386,4 +386,206 @@ except Exception:
     ].join('\n');
     return `_set_servo_angle(${ch}, ${angle})\n`;
   };
+
+  // ==================== 01Studio 官方 AI 视觉 (KPU) 代码生成 ====================
+  py.forBlock['k230_ai_pipeline_init'] = function (block, g) {
+    const disp = block.getFieldValue('DISP') || 'lcd3_5';
+    const res = parseInt(block.getFieldValue('RES') || '320', 10);
+    addImport(g, 'gc', 'import gc');
+    addImport(g, 'ai_pipeline', 'from libs.PipeLine import PipeLine');
+    addImport(g, 'ai_base', 'from libs.AIBase import AIBase');
+    addImport(g, 'ai_2d', 'from libs.AI2D import Ai2d');
+    addImport(g, 'ulab_np', 'import ulab.numpy as np');
+    const dispMode = disp === 'hdmi' ? 'hdmi' : 'st7701';
+    const dispSize = disp === 'hdmi' ? '[1920, 1080]' : (disp === 'lcd2_4' ? '[640, 480]' : '[800, 480]');
+    g.definitions_['ai_state'] = `_ai_pl = None\n_ai_app = None\n_ai_res = []\n_ai_labels = []`;
+    return (
+`_ai_pl = PipeLine(rgb888p_size=[${res}, ${res}], display_size=${dispSize}, display_mode="${dispMode}")
+_ai_pl.create()
+`
+    );
+  };
+
+  py.forBlock['k230_ai_load_model'] = function (block, g) {
+    const model = block.getFieldValue('MODEL') || 'face_det';
+    const conf = (parseInt(block.getFieldValue('CONF') || '50', 10) / 100).toFixed(2);
+    addImport(g, 'gc', 'import gc');
+    addImport(g, 'ai_base', 'from libs.AIBase import AIBase');
+    addImport(g, 'ai_2d', 'from libs.AI2D import Ai2d');
+    addImport(g, 'ulab_np', 'import ulab.numpy as np');
+
+    const modelMap = {
+      face_det: {
+        path: '/sdcard/examples/kmodel/face_detection_320.kmodel',
+        input: '[320, 320]',
+        labels: '["face"]',
+        post: 'aidemo'
+      },
+      falldown: {
+        path: '/sdcard/examples/kmodel/yolov5n-falldown.kmodel',
+        input: '[640, 640]',
+        labels: '["Fall", "NoFall"]',
+        post: 'aicube'
+      },
+      hand_det: {
+        path: '/sdcard/examples/kmodel/hand_det.kmodel',
+        input: '[512, 512]',
+        labels: '["hand"]',
+        post: 'aicube'
+      },
+      licence_det: {
+        path: '/sdcard/examples/kmodel/LPD_640.kmodel',
+        input: '[640, 640]',
+        labels: '["plate"]',
+        post: 'aidemo'
+      },
+      yolov8n: {
+        path: '/sdcard/examples/kmodel/yolov8n_320.kmodel',
+        input: '[320, 320]',
+        labels: '["person","bicycle","car","motorcycle","bus","truck","cat","dog","bottle","cup"]',
+        post: 'aicube'
+      }
+    };
+    const cfg = modelMap[model] || modelMap.face_det;
+    if (cfg.post === 'aidemo') {
+      addImport(g, 'aidemo', 'import aidemo');
+    } else {
+      addImport(g, 'aicube', 'import aicube');
+    }
+    g.definitions_['cls_k230_ai_runner'] =
+`class _K230AIRunner(AIBase):
+    def __init__(self, kmodel_path, model_input_size, labels, rgb888p_size, display_size, conf=0.5, mode="aidemo"):
+        super().__init__(kmodel_path, model_input_size, rgb888p_size, debug_mode=0)
+        self.labels = labels
+        self.conf = conf
+        self.mode = mode
+        self.display_size = display_size
+        self.ai2d = Ai2d(0)
+        self.ai2d.set_ai2d_dtype(nn.ai2d_format.NCHW_FMT, nn.ai2d_format.NCHW_FMT, np.uint8, np.uint8)
+        self.ai2d.resize(nn.interp_method.tf_bilinear, nn.interp_mode.half_pixel)
+        self.ai2d.build([1, 3, rgb888p_size[1], rgb888p_size[0]], [1, 3, model_input_size[1], model_input_size[0]])
+    def postprocess(self, results):
+        dets = []
+        if results and len(results) > 0:
+            dets = results[0] if isinstance(results[0], list) else []
+        return dets
+    def draw_result(self, pl, dets):
+        pl.osd_img.clear()
+        for d in dets:
+            if len(d) >= 4:
+                x, y, w, h = int(d[0]), int(d[1]), int(d[2]), int(d[3])
+                pl.osd_img.draw_rectangle(x, y, w, h, color=(255, 0, 255, 0), thickness=3)
+                lbl = self.labels[0] if self.labels else "obj"
+                pl.osd_img.draw_string_advanced(x, max(0, y - 28), 24, str(lbl), color=(255, 255, 255, 0))`;
+    addImport(g, 'nncase_rt', 'import nncase_runtime as nn');
+    g.definitions_['ai_state'] = `_ai_pl = None\n_ai_app = None\n_ai_res = []\n_ai_labels = ${cfg.labels}`;
+    return (
+`_ai_labels = ${cfg.labels}
+_ai_app = _K230AIRunner("${cfg.path}", ${cfg.input}, _ai_labels, _ai_pl.rgb888p_size, _ai_pl.display_size, conf=${conf}, mode="${cfg.post}")
+`
+    );
+  };
+
+  py.forBlock['k230_ai_run_frame'] = function (block, g) {
+    g.definitions_['ai_state'] = g.definitions_['ai_state'] || '_ai_pl = None\n_ai_app = None\n_ai_res = []\n_ai_labels = []';
+    return (
+`_ai_img = _ai_pl.get_frame()
+_ai_res = _ai_app.run(_ai_img) or []
+_ai_app.draw_result(_ai_pl, _ai_res)
+_ai_pl.show_image()
+gc.collect()
+`
+    );
+  };
+
+  py.forBlock['k230_ai_detected'] = function (block, g) {
+    const label = (block.getFieldValue('LABEL') || '').trim();
+    g.definitions_['ai_state'] = g.definitions_['ai_state'] || '_ai_pl = None\n_ai_app = None\n_ai_res = []\n_ai_labels = []';
+    if (!label) {
+      return ['(len(_ai_res) > 0)', Order.RELATIONAL];
+    }
+    return [`any("${label}" in str(x) for x in _ai_res)`, Order.FUNCTION_CALL];
+  };
+
+  py.forBlock['k230_ai_result_count'] = function (block, g) {
+    g.definitions_['ai_state'] = g.definitions_['ai_state'] || '_ai_pl = None\n_ai_app = None\n_ai_res = []\n_ai_labels = []';
+    return ['len(_ai_res)', Order.FUNCTION_CALL];
+  };
+
+  py.forBlock['k230_ai_cleanup'] = function (block, g) {
+    addImport(g, 'gc', 'import gc');
+    return (
+`try:
+    if _ai_app is not None:
+        _ai_app.deinit()
+    if _ai_pl is not None:
+        _ai_pl.destroy()
+    gc.collect()
+except Exception:
+    pass
+`
+    );
+  };
+
+  py.forBlock['k230_vision_find_shape'] = function (block, g) {
+    const shape = block.getFieldValue('SHAPE') || 'circles';
+    if (shape === 'circles') {
+      return (
+`for _c in img.find_circles(threshold=3500, x_margin=10, y_margin=10, r_margin=10, r_min=10, r_max=100, r_step=2):
+    img.draw_circle(_c.x(), _c.y(), _c.r(), color=(255, 0, 0), thickness=2)
+`
+      );
+    }
+    if (shape === 'rects') {
+      return (
+`for _r in img.find_rects(threshold=10000):
+    img.draw_rectangle(_r.rect(), color=(0, 255, 0), thickness=2)
+`
+      );
+    }
+    return (
+`for _l in img.find_line_segments(merge_distance=10, max_theta_diff=15):
+    img.draw_line(_l.line(), color=(0, 180, 255), thickness=2)
+`
+    );
+  };
+
+  py.forBlock['k230_audio_play_wav'] = function (block, g) {
+    const path = (block.getFieldValue('PATH') || '/sdcard/examples/utils/wozai.wav').replace(/"/g, '\\"');
+    const vol = parseInt(block.getFieldValue('VOL') || '85', 10);
+    addImport(g, 'media_all', 'from media.media import MediaManager');
+    addImport(g, 'pyaudio_all', 'from media.pyaudio import PyAudio');
+    addImport(g, 'media_wave', 'import media.wave as wave');
+    g.definitions_['fn_play_wav'] =
+`def _k230_play_wav(filename, vol=85):
+    try:
+        wf = wave.open(filename, "rb")
+        chunk = int(wf.get_framerate() / 25)
+        p = PyAudio()
+        p.initialize(chunk)
+        MediaManager.init()
+        stream = p.open(format=p.get_format_from_width(wf.get_sampwidth()),
+                        channels=wf.get_channels(),
+                        rate=wf.get_framerate(),
+                        output=True,
+                        frames_per_buffer=chunk)
+        stream.volume(vol=int(vol))
+        data = wf.read_frames(chunk)
+        while data:
+            stream.write(data)
+            data = wf.read_frames(chunk)
+        stream.stop_stream()
+        stream.close()
+        p.terminate()
+        wf.close()
+    except Exception as _e:
+        print("WAV 播放失败:", _e)`;
+    return `_k230_play_wav("${path}", ${vol})\n`;
+  };
+
+  py.forBlock['k230_chip_temp'] = function (block, g) {
+    addImport(g, 'machine', 'import machine');
+    return ['round(machine.temperature(), 1)', Order.FUNCTION_CALL];
+  };
+
 })();

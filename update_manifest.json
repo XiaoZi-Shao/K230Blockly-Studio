@@ -1,17 +1,20 @@
 {
-  "appVersion": "3.8.0",
-  "minEngineVersion": "3.5.0",
+  "appVersion": "3.9.0",
+  "minEngineVersion": "3.8.0",
   "releaseDate": "2026-12-19",
   "notes": [
-    "新增「积木 / 代码」双模式一键切换，支持内置 MicroPython 代码编辑器",
-    "将积木区钉住/收起改为悬浮于抽屉右上角的精致图钉图标",
-    "全面去 AI 化专业桌面 IDE 视觉精修，统一线性图标并精简主板提示",
-    "底部状态栏新增 Powered by Shawn & Neom，品牌副标题更新为桌面版",
-    "内嵌自动刷新 jsDelivr 缓存与零缓存优先更新源（需安装 v3.8 桌面版生效）"
+    "彻底修复7800X3D/老旧CPU黑块与图标异常：禁用GPU硬件加速+SVG内联尺寸+防缓存",
+    "新增01Studio官方AI视觉(KPU)积木与6套官方案例(人脸/跌倒/手掌/车牌/YOLOv8n/WAV音频)",
+    "主板升级为实拍级CanMV K230正反面可翻转硬件视图与精准40Pin热区",
+    "顶栏重构为文件/资料库/工具二级菜单，新增软件配置弹窗与设计主视觉",
+    "修复宽积木抽屉溢出截断并强化悬浮钉住按钮"
   ],
   "hotUpdateFiles": [
     "app/index.html",
     "app/version.json",
+    "app/assets/hero_banner.jpg",
+    "app/assets/k230_back.jpg",
+    "app/assets/k230_front.jpg",
     "app/css/style.css",
     "app/js/app.js",
     "app/js/blocks_ecosystem.js",
@@ -45,5 +48,5 @@
     "app/k230_libs/tts_gravity.py",
     "app/k230_libs/umqtt_simple.py"
   ],
-  "fullInstallerUrl": "https://github.com/XiaoZi-Shao/K230Blockly-Studio/releases/download/v3.8.0/K230Blockly_Studio_v3.8.0_Win64_Setup.exe"
+  "fullInstallerUrl": "https://github.com/XiaoZi-Shao/K230Blockly-Studio/releases/download/v3.9.0/K230Blockly_Studio_v3.9.0_Win64_Setup.exe"
 }

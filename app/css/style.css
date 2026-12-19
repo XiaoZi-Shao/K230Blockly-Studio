@@ -1561,8 +1561,8 @@ html body .apple_glass-renderer .blocklyNonEditableField > rect ~ text {
   padding: 6px;
   border-radius: 14px;
   background: rgba(255, 255, 255, 0.96);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  /* backdrop-filter disabled for universal CPU compatibility */
+  /* backdrop-filter disabled for universal CPU compatibility */
   border: 1px solid rgba(15, 23, 42, 0.12);
   box-shadow: 0 16px 40px rgba(15, 23, 42, 0.18);
   display: none;
@@ -1688,7 +1688,7 @@ html[data-theme="dark"] body {
   background: #ffffff !important;
   border: 1px solid #dbe2ea !important;
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05) !important;
-  backdrop-filter: none !important;
+  /* backdrop-filter disabled for universal CPU compatibility */
 }
 html[data-theme="dark"] .topbar {
   background: #111827 !important;
@@ -2098,4 +2098,155 @@ html[data-theme="dark"] .ide-statusbar {
 }
 html[data-theme="dark"] .sb-brand strong {
   color: #e2e8f0;
+}
+
+
+/* ==================== v3.9 实拍主板、悬浮钉住按钮、二级菜单与软件配置弹窗 ==================== */
+.tb-menu-link {
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.flyout-pin-dock {
+  z-index: 65 !important;
+  gap: 5px;
+  padding: 4px 6px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14);
+}
+[data-theme="dark"] .flyout-pin-dock {
+  background: rgba(24, 32, 48, 0.96);
+  border-color: rgba(148, 163, 184, 0.25);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+}
+.flyout-pin-btn {
+  width: auto !important;
+  padding: 0 9px !important;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+}
+.flyout-pin-btn.pinned {
+  background: #2563eb !important;
+  color: #ffffff !important;
+  border-color: #2563eb !important;
+}
+.flyout-pin-btn.pinned .ui-ico {
+  stroke: #ffffff !important;
+  transform: rotate(-35deg);
+}
+.stage-canvas {
+  background: #1a2130;
+}
+[data-theme="dark"] .stage-canvas {
+  background: #141a26;
+}
+.board-tip {
+  background: rgba(15, 23, 42, 0.86);
+  color: #e2e8f0;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* 软件配置与关于弹窗 */
+.settings-dialog {
+  width: min(640px, 94vw);
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+}
+.settings-body {
+  padding: 14px 18px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.settings-hero-card {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: #0f172a;
+  aspect-ratio: 16 / 9;
+  max-height: 220px;
+}
+.settings-hero-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.settings-hero-overlay {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 24px 16px 12px;
+  background: linear-gradient(180deg, rgba(15,23,42,0) 0%, rgba(15,23,42,0.88) 75%);
+  color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.settings-hero-tag {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #38bdf8;
+}
+.settings-hero-overlay strong {
+  font-size: 16px;
+  font-weight: 700;
+}
+.settings-hero-overlay > span:last-child {
+  font-size: 11.5px;
+  color: #cbd5e1;
+}
+.settings-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 10px 13px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-2, rgba(148, 163, 184, 0.06));
+}
+.setting-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.setting-meta strong {
+  font-size: 13px;
+  color: var(--text);
+}
+.setting-meta span {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+.setting-select {
+  min-width: 175px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface, #ffffff);
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+.setting-checkbox {
+  width: 18px;
+  height: 18px;
+  accent-color: #2563eb;
+  cursor: pointer;
 }

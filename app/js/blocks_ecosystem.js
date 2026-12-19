@@ -95,8 +95,9 @@
     // ==================== 二、距离、人体与交互传感器 ====================
     {
       type: 'eco_hcsr04_read',
-      message0: '📏 HC-SR04 超声波测距  发射 Trig %1  接收 Echo %2 (cm)',
-      args0: [
+      message0: '📏 HC-SR04 超声波测距 (cm)',
+      message1: 'Trig %1  Echo %2',
+      args1: [
         { type: 'field_k230_pin', name: 'TRIG', value: '32', mode: 'GPIO' },
         { type: 'field_k230_pin', name: 'ECHO', value: '33', mode: 'GPIO' }
       ],
@@ -207,14 +208,17 @@
     },
     {
       type: 'eco_rgb_led_set',
-      message0: '🎨 三色 RGB LED 灯  引脚 R %1 G %2 B %3  亮度 R %4 G %5 B %6',
+      message0: '🎨 三色 RGB 引脚  R %1 G %2 B %3',
       args0: [
-        { type: 'field_k230_pin', name: 'PIN_R', value: '42', mode: 'PWM' },
-        { type: 'field_k230_pin', name: 'PIN_G', value: '43', mode: 'PWM' },
-        { type: 'field_k230_pin', name: 'PIN_B', value: '46', mode: 'PWM' },
-        { type: 'field_slider', name: 'R', value: 255, min: 0, max: 255, precision: 1, unit: '', swatch: 'R' },
-        { type: 'field_slider', name: 'G', value: 120, min: 0, max: 255, precision: 1, unit: '', swatch: 'G' },
-        { type: 'field_slider', name: 'B', value: 0, min: 0, max: 255, precision: 1, unit: '', swatch: 'B' }
+        { type: 'field_k230_pin', name: 'PR', value: '42', mode: 'PWM' },
+        { type: 'field_k230_pin', name: 'PG', value: '43', mode: 'PWM' },
+        { type: 'field_k230_pin', name: 'PB', value: '46', mode: 'PWM' }
+      ],
+      message1: '调色亮度  R %1 G %2 B %3',
+      args1: [
+        { type: 'field_slider', name: 'VR', value: 255, min: 0, max: 255, precision: 1, unit: '', swatch: 'R' },
+        { type: 'field_slider', name: 'VG', value: 120, min: 0, max: 255, precision: 1, unit: '', swatch: 'G' },
+        { type: 'field_slider', name: 'VB', value: 60, min: 0, max: 255, precision: 1, unit: '', swatch: 'B' }
       ],
       previousStatement: null,
       nextStatement: null,
@@ -223,12 +227,15 @@
     },
     {
       type: 'eco_traffic_light_set',
-      message0: '🚦 交通信号灯  红 %1 黄 %2 绿 %3  切换为 %4',
+      message0: '🚦 交通信号灯  切换为 %1',
       args0: [
-        { type: 'field_k230_pin', name: 'PIN_R', value: '32', mode: 'GPIO' },
-        { type: 'field_k230_pin', name: 'PIN_Y', value: '33', mode: 'GPIO' },
-        { type: 'field_k230_pin', name: 'PIN_G', value: '34', mode: 'GPIO' },
-        { type: 'field_dropdown', name: 'STATE', options: [['🔴 红灯亮', 'red'], ['🟡 黄灯亮', 'yellow'], ['🟢 绿灯亮', 'green'], ['⚫ 全部熄灭', 'off']] }
+        { type: 'field_dropdown', name: 'STATE', options: [['红灯亮 (停)', 'RED'], ['黄灯亮 (等)', 'YELLOW'], ['绿灯亮 (行)', 'GREEN'], ['全部熄灭', 'OFF']] }
+      ],
+      message1: '红 %1 黄 %2 绿 %3',
+      args1: [
+        { type: 'field_k230_pin', name: 'R_PIN', value: '32', mode: 'GPIO' },
+        { type: 'field_k230_pin', name: 'Y_PIN', value: '33', mode: 'GPIO' },
+        { type: 'field_k230_pin', name: 'G_PIN', value: '34', mode: 'GPIO' }
       ],
       previousStatement: null,
       nextStatement: null,

@@ -81,6 +81,7 @@
           { kind: 'block', type: 'k230_buzzer_note', inputs: { MS: NUM(300) } },
           { kind: 'block', type: 'k230_buzzer_freq', inputs: { FREQ: NUM(440) } },
           { kind: 'block', type: 'k230_buzzer_stop' },
+          { kind: 'block', type: 'k230_audio_play_wav' },
           { kind: 'block', type: 'eco_dfplayer_init' },
           { kind: 'block', type: 'eco_dfplayer_play' },
           { kind: 'block', type: 'eco_tts_speak', inputs: { TEXT: TXT('你好，欢迎来到人工智能课堂') } }
@@ -188,7 +189,19 @@
           { kind: 'block', type: 'k230_vision_color_result' },
           { kind: 'block', type: 'k230_vision_qrcode' },
           { kind: 'block', type: 'k230_vision_code_text' },
+          { kind: 'block', type: 'k230_vision_find_shape' },
           { kind: 'block', type: 'k230_cam_cleanup' }
+        ]
+      },
+      {
+        kind: 'category', name: '🤖 AI视觉(KPU)', colour: '#0891B2',
+        contents: [
+          { kind: 'block', type: 'k230_ai_pipeline_init' },
+          { kind: 'block', type: 'k230_ai_load_model' },
+          { kind: 'block', type: 'k230_ai_run_frame' },
+          { kind: 'block', type: 'k230_ai_detected' },
+          { kind: 'block', type: 'k230_ai_result_count' },
+          { kind: 'block', type: 'k230_ai_cleanup' }
         ]
       },
       {
@@ -214,7 +227,8 @@
           { kind: 'block', type: 'k230_uart_init' },
           { kind: 'block', type: 'k230_uart_write', inputs: { DATA: TXT('Hello 01Studio!') } },
           { kind: 'block', type: 'k230_uart_read' },
-          { kind: 'block', type: 'k230_chip_id' }
+          { kind: 'block', type: 'k230_chip_id' },
+          { kind: 'block', type: 'k230_chip_temp' }
         ]
       },
       {
@@ -281,7 +295,7 @@
       {
         kind: 'category', name: '🌱 专题与案例', colour: '#059669',
         contents: [
-          { kind: 'label', text: '📚 12套教学案例（点击一键载入画布）', 'web-class': 'k230-flyout-section-label' },
+          { kind: 'label', text: '📚 18套官方与教学案例（点击一键载入）', 'web-class': 'k230-flyout-section-label' },
           { kind: 'button', text: '▶ ① 入门：板载蓝灯闪烁 (GPIO52)', callbackKey: 'load_ex_blink_led', 'web-class': 'k230-example-flyout-btn' },
           { kind: 'button', text: '▶ ② 入门：十字路口红绿灯', callbackKey: 'load_ex_traffic_light', 'web-class': 'k230-example-flyout-btn' },
           { kind: 'button', text: '▶ ③ 声光：按键控制蜂鸣器与彩灯', callbackKey: 'load_ex_neopixel_buzzer', 'web-class': 'k230-example-flyout-btn' },
@@ -294,6 +308,12 @@
           { kind: 'button', text: '▶ ⑩ AI视觉：摄像头识别二维码', callbackKey: 'load_ex_vision_qrcode', 'web-class': 'k230-example-flyout-btn' },
           { kind: 'button', text: '▶ ⑪ AI视觉：摄像头红色追踪报警', callbackKey: 'load_ex_vision_color', 'web-class': 'k230-example-flyout-btn' },
           { kind: 'button', text: '▶ ⑫ 综合专题：智慧农业全自动监测', callbackKey: 'load_ex_smart_farm', 'web-class': 'k230-example-flyout-btn' },
+          { kind: 'button', text: '▶ ⑬ AI视觉：KPU 实时人脸检测', callbackKey: 'load_ex_ai_face_detect', 'web-class': 'k230-example-flyout-btn' },
+          { kind: 'button', text: '▶ ⑭ AI视觉：KPU 老人跌倒检测报警', callbackKey: 'load_ex_ai_falldown_alarm', 'web-class': 'k230-example-flyout-btn' },
+          { kind: 'button', text: '▶ ⑮ AI视觉：KPU 手掌检测蓝灯交互', callbackKey: 'load_ex_ai_hand_gesture', 'web-class': 'k230-example-flyout-btn' },
+          { kind: 'button', text: '▶ ⑯ AI视觉：KPU 车牌检测识别', callbackKey: 'load_ex_ai_licence_plate', 'web-class': 'k230-example-flyout-btn' },
+          { kind: 'button', text: '▶ ⑰ AI视觉：YOLOv8n 物体实时检测', callbackKey: 'load_ex_ai_yolov8_object', 'web-class': 'k230-example-flyout-btn' },
+          { kind: 'button', text: '▶ ⑱ 基础实验：芯片温度与 WAV 播报', callbackKey: 'load_ex_audio_temp_monitor', 'web-class': 'k230-example-flyout-btn' },
           { kind: 'label', text: '🌱 智慧农业专用积木', 'web-class': 'k230-flyout-section-label' },
           { kind: 'block', type: 'k230_cloud_config' },
           { kind: 'block', type: 'k230_cloud_upload_sensor' },
@@ -485,10 +505,15 @@
         body = line.slice(0, cmtIdx);
         cmt = `<span class="py-cmt">${line.slice(cmtIdx)}</span>`;
       }
-      body = body
-        .replace(/(&quot;|"|')([^"']*?)\1/g, '<span class="py-str">$&</span>')
-        .replace(/\b(import|from|as|def|class|if|elif|else|while|for|in|try|except|finally|raise|return|pass|break|continue|and|or|not|is|True|False|None|global|with|del|lambda)\b/g, '<span class="py-kw">$1</span>')
-        .replace(/\b(\d+(\.\d+)?)\b/g, '<span class="py-num">$1</span>');
+      body = body.replace(
+        /(&quot;[^&]*?&quot;|'[^']*?'|"[^"]*?")|\b(import|from|as|def|class|if|elif|else|while|for|in|try|except|finally|raise|return|pass|break|continue|and|or|not|is|True|False|None|global|with|del|lambda)\b|\b(\d+(?:\.\d+)?)\b/g,
+        (m, strTok, kwTok, numTok) => {
+          if (strTok) return `<span class="py-str">${strTok}</span>`;
+          if (kwTok) return `<span class="py-kw">${kwTok}</span>`;
+          if (numTok) return `<span class="py-num">${numTok}</span>`;
+          return m;
+        }
+      );
       return body + cmt;
     }).join('\n');
   }
@@ -496,7 +521,7 @@
   function refreshCode() {
     const header =
 `# -*- coding: utf-8 -*-
-# Generated by K230Blockly Studio v3.8 (01Studio CanMV K230)
+# Generated by K230Blockly Studio v3.9 (01Studio CanMV K230)
 # 教程参考: https://wiki.01studio.cc/docs/canmv_k230
 
 `;
@@ -548,27 +573,40 @@
     });
   });
 
-  // v3.7: 顶部「📁 文件 ▾」二级菜单交互
-  const fileMenuDropdown = document.getElementById('fileMenuDropdown');
-  const btnFileMenu = document.getElementById('btnFileMenu');
-  if (btnFileMenu && fileMenuDropdown) {
-    btnFileMenu.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const willOpen = !fileMenuDropdown.classList.contains('open');
-      if (willOpen) {
-        const menu = document.getElementById('fileDropdownMenu');
-        const r = btnFileMenu.getBoundingClientRect();
-        if (menu) { menu.style.top = (r.bottom + 8) + 'px'; menu.style.left = r.left + 'px'; }
-      }
-      fileMenuDropdown.classList.toggle('open');
-    });
-    fileMenuDropdown.querySelectorAll('.tb-menu-item').forEach((item) => {
-      item.addEventListener('click', () => fileMenuDropdown.classList.remove('open'));
-    });
-    document.addEventListener('click', (e) => {
-      if (!fileMenuDropdown.contains(e.target)) fileMenuDropdown.classList.remove('open');
+  // v3.9: 统一顶部二级下拉菜单交互（文件 ▾ / 资料库 ▾ / 工具 ▾）
+  const allDropdownPairs = [
+    { wrap: document.getElementById('fileMenuDropdown'), btn: document.getElementById('btnFileMenu'), menu: document.getElementById('fileDropdownMenu') },
+    { wrap: document.getElementById('docsMenuDropdown'), btn: document.getElementById('btnDocsMenu'), menu: document.getElementById('docsDropdownMenu') },
+    { wrap: document.getElementById('toolsMenuDropdown'), btn: document.getElementById('btnToolsMenu'), menu: document.getElementById('toolsDropdownMenu') }
+  ].filter(p => p.wrap && p.btn && p.menu);
+
+  function closeAllTopDropdowns(exceptWrap) {
+    allDropdownPairs.forEach(p => {
+      if (p.wrap !== exceptWrap) p.wrap.classList.remove('open');
     });
   }
+
+  allDropdownPairs.forEach(({ wrap, btn, menu }) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = !wrap.classList.contains('open');
+      closeAllTopDropdowns(wrap);
+      if (willOpen) {
+        const r = btn.getBoundingClientRect();
+        menu.style.top = (r.bottom + 8) + 'px';
+        menu.style.left = Math.min(r.left, window.innerWidth - 220) + 'px';
+      }
+      wrap.classList.toggle('open', willOpen);
+    });
+    wrap.querySelectorAll('.tb-menu-item').forEach((item) => {
+      item.addEventListener('click', () => wrap.classList.remove('open'));
+    });
+  });
+  document.addEventListener('click', (e) => {
+    if (!allDropdownPairs.some(p => p.wrap.contains(e.target))) {
+      closeAllTopDropdowns(null);
+    }
+  });
 
   // v3.8: 悬浮于积木抽屉右上角的钉住/隐藏图标（实时对齐抽屉位置）
   let flyoutPinned = false;
@@ -595,7 +633,8 @@
     if (flySvg) {
       const r = flySvg.getBoundingClientRect();
       if (r.width > 30) {
-        const leftPos = Math.max(8, Math.min((r.right - paneRect.left) - 70, paneRect.width - 74));
+        const dockW = Math.max(106, flyoutPinDock.offsetWidth || 108);
+        const leftPos = Math.max(150, Math.min((r.right - paneRect.left) - dockW - 14, paneRect.width - dockW - 12));
         flyoutPinDock.style.left = leftPos + 'px';
         flyoutPinDock.style.top = '10px';
         flyoutPinDock.classList.add('visible');
@@ -616,6 +655,8 @@
     if (btnPinFlyout) {
       btnPinFlyout.classList.toggle('pinned', flyoutPinned);
       btnPinFlyout.title = flyoutPinned ? '已钉住积木区（点击恢复自动收起）' : '钉住积木区常驻显示';
+      const txtEl = document.getElementById('pinFlyoutText');
+      if (txtEl) txtEl.textContent = flyoutPinned ? '已钉住' : '钉住';
     }
     setTimeout(syncFlyoutPinDockPosition, 30);
   }
@@ -1660,6 +1701,144 @@
 
   // 初始化 40Pin 排针浏览器 + 加载默认智慧农业例程 + 首次体检
   renderPinoutPanel();
+
+  // ==================== v3.9: 实拍主板翻转、二级菜单代理、积木缩放防截断与软件配置 ====================
+  const btnBoardFlip = document.getElementById('btnBoardFlip');
+  if (btnBoardFlip && board3d) {
+    btnBoardFlip.addEventListener('click', () => {
+      const side = board3d.toggleSide();
+      const sp = btnBoardFlip.querySelector('span');
+      if (sp) sp.textContent = side === 'back' ? '翻正面' : '翻背面';
+    });
+  }
+
+  const btnDemoConnectMenu = document.getElementById('btnDemoConnectMenu');
+  if (btnDemoConnectMenu) btnDemoConnectMenu.addEventListener('click', () => openDemoAnim());
+
+  const btnCheckCodeMenu = document.getElementById('btnCheckCodeMenu');
+  if (btnCheckCodeMenu) btnCheckCodeMenu.addEventListener('click', () => document.getElementById('btnCheckCode')?.click());
+
+  const btnDeployLibsMenu = document.getElementById('btnDeployLibsMenu');
+  if (btnDeployLibsMenu) btnDeployLibsMenu.addEventListener('click', () => document.getElementById('btnFsDeployLibs')?.click());
+
+  // 点击左侧积木分类时额外做一次延迟对齐，确保悬浮钉住按钮紧贴展开的抽屉右上角
+  document.addEventListener('click', (e) => {
+    if (e.target && e.target.closest && e.target.closest('.blocklyTreeRow')) {
+      setTimeout(syncFlyoutPinDockPosition, 60);
+      setTimeout(syncFlyoutPinDockPosition, 160);
+    }
+  });
+
+  // 软件配置读写与即时生效
+  const SETTINGS_KEY = 'k230_ide_settings_v1';
+  const DEFAULT_SETTINGS = {
+    baudRate: '115200',
+    flyoutScale: '0.86',
+    codeFontSize: '13',
+    themeMode: 'light',
+    defaultPin: false,
+    autoUpdate: true
+  };
+
+  function loadIdeSettings() {
+    try {
+      const raw = localStorage.getItem(SETTINGS_KEY);
+      return Object.assign({}, DEFAULT_SETTINGS, raw ? JSON.parse(raw) : {});
+    } catch (_) {
+      return Object.assign({}, DEFAULT_SETTINGS);
+    }
+  }
+
+  function applyIdeSettings(cfg) {
+    window.K230_IDE_SETTINGS = cfg;
+    // 1) 积木抽屉缩放（防止宽积木在笔记本屏幕上截断）
+    try {
+      const tb = workspace.getToolbox();
+      const flyout = tb ? tb.getFlyout() : null;
+      const fws = flyout && flyout.getWorkspace ? flyout.getWorkspace() : null;
+      if (fws && fws.setScale) {
+        fws.setScale(parseFloat(cfg.flyoutScale) || 0.86);
+      }
+    } catch (_) {}
+    // 2) 代码编辑器字号
+    const fs = (parseInt(cfg.codeFontSize, 10) || 13) + 'px';
+    const ceArea = document.getElementById('codeEditorTextarea');
+    const ceLines = document.getElementById('codeEditorLines');
+    const ceOut = document.getElementById('codeOutput');
+    if (ceArea) ceArea.style.fontSize = fs;
+    if (ceLines) ceLines.style.fontSize = fs;
+    if (ceOut) ceOut.style.fontSize = fs;
+    // 3) 串口波特率显示与默认波特率
+    if (window.k230Serial) window.k230Serial.defaultBaudRate = parseInt(cfg.baudRate, 10) || 115200;
+    const baudMeta = document.querySelector('#panel-serial .meta-label');
+    if (baudMeta) baudMeta.textContent = `${cfg.baudRate} bps · REPL 终端`;
+    // 4) 主题同步
+    const curTheme = document.documentElement.getAttribute('data-theme') || 'light';
+    if (cfg.themeMode && cfg.themeMode !== curTheme) {
+      document.getElementById('btnTheme')?.click();
+    }
+    // 5) 默认钉住积木抽屉
+    applyFlyoutPinState(!!cfg.defaultPin);
+  }
+
+  const settingsModal = document.getElementById('settingsModal');
+  const btnSettingsModal = document.getElementById('btnSettingsModal');
+  const btnCloseSettings = document.getElementById('btnCloseSettings');
+  const btnSaveSettings = document.getElementById('btnSaveSettings');
+  const btnResetSettings = document.getElementById('btnResetSettings');
+
+  function openSettingsModal() {
+    if (!settingsModal) return;
+    const cfg = loadIdeSettings();
+    cfg.themeMode = document.documentElement.getAttribute('data-theme') || 'light';
+    document.getElementById('cfgBaudRate').value = String(cfg.baudRate);
+    document.getElementById('cfgFlyoutScale').value = String(cfg.flyoutScale);
+    document.getElementById('cfgCodeFontSize').value = String(cfg.codeFontSize);
+    document.getElementById('cfgThemeMode').value = cfg.themeMode;
+    document.getElementById('cfgDefaultPin').checked = !!cfg.defaultPin;
+    document.getElementById('cfgAutoUpdate').checked = cfg.autoUpdate !== false;
+    settingsModal.classList.add('open');
+    settingsModal.setAttribute('aria-hidden', 'false');
+  }
+  function closeSettingsModal() {
+    if (!settingsModal) return;
+    settingsModal.classList.remove('open');
+    settingsModal.setAttribute('aria-hidden', 'true');
+  }
+
+  if (btnSettingsModal) btnSettingsModal.addEventListener('click', openSettingsModal);
+  if (btnCloseSettings) btnCloseSettings.addEventListener('click', closeSettingsModal);
+  if (settingsModal) {
+    settingsModal.addEventListener('click', (e) => { if (e.target === settingsModal) closeSettingsModal(); });
+  }
+  if (btnSaveSettings) {
+    btnSaveSettings.addEventListener('click', () => {
+      const cfg = {
+        baudRate: document.getElementById('cfgBaudRate').value,
+        flyoutScale: document.getElementById('cfgFlyoutScale').value,
+        codeFontSize: document.getElementById('cfgCodeFontSize').value,
+        themeMode: document.getElementById('cfgThemeMode').value,
+        defaultPin: document.getElementById('cfgDefaultPin').checked,
+        autoUpdate: document.getElementById('cfgAutoUpdate').checked
+      };
+      try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(cfg)); } catch (_) {}
+      applyIdeSettings(cfg);
+      closeSettingsModal();
+      showToast('软件配置已保存并立即生效');
+    });
+  }
+  if (btnResetSettings) {
+    btnResetSettings.addEventListener('click', () => {
+      try { localStorage.removeItem(SETTINGS_KEY); } catch (_) {}
+      applyIdeSettings(Object.assign({}, DEFAULT_SETTINGS));
+      openSettingsModal();
+      showToast('已恢复默认配置');
+    });
+  }
+
+  // 启动时应用已保存的软件配置
+  applyIdeSettings(loadIdeSettings());
+
   loadExample('smart_farm');
   updateCheckerBadge();
 })();

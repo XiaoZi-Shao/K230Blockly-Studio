@@ -416,8 +416,9 @@
     // ==================== 滑块快捷版：RGB 彩灯(0~255) & 舵机角度(-90~90°) ====================
     ,{
       type: 'k230_neopixel_fill_slider',
-      message0: '🌈 NeoPixel 整条灯带调色  R %1  G %2  B %3 (滑动调色)',
-      args0: [
+      message0: '🌈 NeoPixel 整条灯带调色',
+      message1: 'R %1  G %2  B %3',
+      args1: [
         { type: 'field_slider', name: 'R', value: 255, min: 0, max: 255, precision: 1, unit: '', swatch: 'R' },
         { type: 'field_slider', name: 'G', value: 80, min: 0, max: 255, precision: 1, unit: '', swatch: 'G' },
         { type: 'field_slider', name: 'B', value: 180, min: 0, max: 255, precision: 1, unit: '', swatch: 'B' }
@@ -439,5 +440,127 @@
       colour: '#F43F5E',
       tooltip: '通过 -90° ~ 90° 安全滑动器控制舵机转动，防止超出机械限位损坏齿轮'
     }
+
+    // ==================== 01Studio 官方 AI 视觉 (KPU) 积木 ====================
+    ,{
+      type: 'k230_ai_pipeline_init',
+      message0: '初始化 AI 视觉管线 PipeLine',
+      message1: '显示输出 %1  推理尺寸 %2',
+      args1: [
+        {
+          type: 'field_dropdown', name: 'DISP', options: [
+            ['3.5寸 LCD (800x480)', 'lcd3_5'],
+            ['2.4寸 LCD (640x480)', 'lcd2_4'],
+            ['HDMI 屏幕 (1920x1080)', 'hdmi']
+          ]
+        },
+        {
+          type: 'field_dropdown', name: 'RES', options: [
+            ['320x320 (高速)', '320'],
+            ['640x640 (高精度)', '640']
+          ]
+        }
+      ],
+      previousStatement: null,
+      nextStatement: null,
+      colour: '#0891B2',
+      tooltip: '初始化 01Studio CanMV K230 官方 AI 视觉 PipeLine（自动配置摄像头 RGB888P 与显示层）。'
+    },
+    {
+      type: 'k230_ai_load_model',
+      message0: '加载 KPU 内置模型 %1',
+      args0: [
+        {
+          type: 'field_dropdown', name: 'MODEL', options: [
+            ['人脸检测 (face_detection_320)', 'face_det'],
+            ['老人跌倒检测 (yolov5n-falldown)', 'falldown'],
+            ['手掌检测 (hand_det)', 'hand_det'],
+            ['车牌检测 (LPD_640)', 'licence_det'],
+            ['YOLOv8n 80类物体检测', 'yolov8n']
+          ]
+        }
+      ],
+      message1: '置信度阈值 %1',
+      args1: [
+        { type: 'field_slider', name: 'CONF', value: 50, min: 10, max: 95, precision: 5, unit: '%' }
+      ],
+      previousStatement: null,
+      nextStatement: null,
+      colour: '#0891B2',
+      tooltip: '加载 K230 SD 卡 /sdcard/examples/kmodel/ 内置官方 AI 模型，无需额外拷贝权重文件。'
+    },
+    {
+      type: 'k230_ai_run_frame',
+      message0: 'AI 采集一帧并执行 KPU 推理与画框显示',
+      previousStatement: null,
+      nextStatement: null,
+      colour: '#0891B2',
+      tooltip: '从 PipeLine 获取摄像头帧 -> KPU 推理 -> 绘制识别框与标签 -> 输出到屏幕。'
+    },
+    {
+      type: 'k230_ai_detected',
+      message0: 'AI 是否检测到目标 (标签筛选 %1)',
+      args0: [
+        { type: 'field_input', name: 'LABEL', text: '' }
+      ],
+      output: 'Boolean',
+      colour: '#0891B2',
+      tooltip: '留空表示检测到任意目标返回 True；填写标签（如 Fall、person）则仅在匹配该类别时返回 True。'
+    },
+    {
+      type: 'k230_ai_result_count',
+      message0: 'AI 当前帧检测到的目标数量',
+      output: 'Number',
+      colour: '#0891B2',
+      tooltip: '返回最近一次 KPU 推理识别到的目标个数。'
+    },
+    {
+      type: 'k230_ai_cleanup',
+      message0: '释放 AI PipeLine 与 KPU 内存 (退出清理)',
+      previousStatement: null,
+      nextStatement: null,
+      colour: '#0891B2',
+      tooltip: '安全销毁 PipeLine、KPU 实例并执行 gc.collect()，防止下次运行报内存不足。'
+    },
+    {
+      type: 'k230_vision_find_shape',
+      message0: '几何形状检测：在画面中识别 %1 并标注',
+      args0: [
+        {
+          type: 'field_dropdown', name: 'SHAPE', options: [
+            ['圆形 (find_circles)', 'circles'],
+            ['矩形 (find_rects)', 'rects'],
+            ['线段 (find_line_segments)', 'lines']
+          ]
+        }
+      ],
+      previousStatement: null,
+      nextStatement: null,
+      colour: '#06B6D4',
+      tooltip: '调用 CanMV 经典机器视觉算法检测当前帧中的圆、矩形或线段并画框标注。'
+    },
+    {
+      type: 'k230_audio_play_wav',
+      message0: '播放 WAV 音频 %1',
+      args0: [
+        { type: 'field_input', name: 'PATH', text: '/sdcard/examples/utils/wozai.wav' }
+      ],
+      message1: '输出音量 %1',
+      args1: [
+        { type: 'field_slider', name: 'VOL', value: 85, min: 0, max: 100, precision: 5, unit: '%' }
+      ],
+      previousStatement: null,
+      nextStatement: null,
+      colour: '#F59E0B',
+      tooltip: '通过 K230 板载 3.5mm 音频口播放 WAV 语音文件（01Studio 官方内置示例 /sdcard/examples/utils/wozai.wav）。'
+    },
+    {
+      type: 'k230_chip_temp',
+      message0: '读取 K230 主控芯片温度 (°C)',
+      output: 'Number',
+      colour: '#0EA5E9',
+      tooltip: '调用官方 machine.temperature() 读取 K230 芯片内部实时温度（摄氏度）。'
+    }
+
 ]);
 })();

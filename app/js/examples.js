@@ -420,304 +420,1088 @@ window.K230_EXAMPLES = {
       }
     }
   }
+,
+  ai_face_detect: {
+    title: '⑬ AI视觉：KPU 实时人脸检测（01Studio 官方）',
+    workspace: {
+      blocks: {
+        languageVersion: 0,
+        blocks: [{
+          type: 'k230_program_start', x: 40, y: 30,
+          inputs: {
+            SETUP: {
+              block: {
+                type: 'k230_ai_pipeline_init', fields: { DISP: 'lcd3_5', RES: '320' },
+                next: {
+                  block: {
+                    type: 'k230_ai_load_model', fields: { MODEL: 'face_det', CONF: 50 },
+                    next: {
+                      block: {
+                        type: 'k230_print',
+                        inputs: { TEXT: { shadow: { type: 'text', fields: { TEXT: 'KPU 人脸检测已启动' } } } }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            LOOP: {
+              block: {
+                type: 'k230_ai_run_frame',
+                next: {
+                  block: {
+                    type: 'controls_if',
+                    inputs: {
+                      IF0: { block: { type: 'k230_ai_detected', fields: { LABEL: '' } } },
+                      DO0: {
+                        block: {
+                          type: 'k230_led_set', fields: { STATE: '1' },
+                          next: {
+                            block: {
+                              type: 'k230_print',
+                              inputs: { TEXT: { block: { type: 'k230_ai_result_count' } } }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            CLEANUP: {
+              block: { type: 'k230_ai_cleanup' }
+            }
+          }
+        }]
+      }
+    }
+  },
+
+  ai_falldown_alarm: {
+    title: '⑭ AI视觉：KPU 老人跌倒检测与蜂鸣报警（01Studio 官方）',
+    workspace: {
+      blocks: {
+        languageVersion: 0,
+        blocks: [{
+          type: 'k230_program_start', x: 40, y: 30,
+          inputs: {
+            SETUP: {
+              block: {
+                type: 'k230_ai_pipeline_init', fields: { DISP: 'lcd3_5', RES: '640' },
+                next: {
+                  block: {
+                    type: 'k230_ai_load_model', fields: { MODEL: 'falldown', CONF: 50 }
+                  }
+                }
+              }
+            },
+            LOOP: {
+              block: {
+                type: 'k230_ai_run_frame',
+                next: {
+                  block: {
+                    type: 'controls_if',
+                    inputs: {
+                      IF0: { block: { type: 'k230_ai_detected', fields: { LABEL: 'Fall' } } },
+                      DO0: {
+                        block: {
+                          type: 'k230_buzzer_note',
+                          fields: { CH: '0', NOTE: '523' },
+                          inputs: { MS: { shadow: { type: 'math_number', fields: { NUM: 400 } } } },
+                          next: {
+                            block: {
+                              type: 'k230_print',
+                              inputs: { TEXT: { shadow: { type: 'text', fields: { TEXT: '警报：检测到人员跌倒！' } } } }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            CLEANUP: {
+              block: {
+                type: 'k230_buzzer_stop', fields: { CH: '0' },
+                next: { block: { type: 'k230_ai_cleanup' } }
+              }
+            }
+          }
+        }]
+      }
+    }
+  },
+
+  ai_hand_gesture: {
+    title: '⑮ AI视觉：KPU 手掌检测与板载蓝灯交互（01Studio 官方）',
+    workspace: {
+      blocks: {
+        languageVersion: 0,
+        blocks: [{
+          type: 'k230_program_start', x: 40, y: 30,
+          inputs: {
+            SETUP: {
+              block: {
+                type: 'k230_ai_pipeline_init', fields: { DISP: 'lcd3_5', RES: '320' },
+                next: {
+                  block: { type: 'k230_ai_load_model', fields: { MODEL: 'hand_det', CONF: 50 } }
+                }
+              }
+            },
+            LOOP: {
+              block: {
+                type: 'k230_ai_run_frame',
+                next: {
+                  block: {
+                    type: 'controls_if',
+                    extraState: { hasElse: true },
+                    inputs: {
+                      IF0: { block: { type: 'k230_ai_detected', fields: { LABEL: '' } } },
+                      DO0: { block: { type: 'k230_led_set', fields: { STATE: '1' } } },
+                      ELSE: { block: { type: 'k230_led_set', fields: { STATE: '0' } } }
+                    }
+                  }
+                }
+              }
+            },
+            CLEANUP: { block: { type: 'k230_ai_cleanup' } }
+          }
+        }]
+      }
+    }
+  },
+
+  ai_licence_plate: {
+    title: '⑯ AI视觉：KPU 车牌检测识别（01Studio 官方）',
+    workspace: {
+      blocks: {
+        languageVersion: 0,
+        blocks: [{
+          type: 'k230_program_start', x: 40, y: 30,
+          inputs: {
+            SETUP: {
+              block: {
+                type: 'k230_ai_pipeline_init', fields: { DISP: 'hdmi', RES: '640' },
+                next: {
+                  block: { type: 'k230_ai_load_model', fields: { MODEL: 'licence_det', CONF: 50 } }
+                }
+              }
+            },
+            LOOP: {
+              block: {
+                type: 'k230_ai_run_frame',
+                next: {
+                  block: {
+                    type: 'controls_if',
+                    inputs: {
+                      IF0: { block: { type: 'k230_ai_detected', fields: { LABEL: '' } } },
+                      DO0: {
+                        block: {
+                          type: 'k230_print',
+                          inputs: { TEXT: { shadow: { type: 'text', fields: { TEXT: '检测到车辆牌照' } } } }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            CLEANUP: { block: { type: 'k230_ai_cleanup' } }
+          }
+        }]
+      }
+    }
+  },
+
+  ai_yolov8_object: {
+    title: '⑰ AI视觉：YOLOv8n 80类物体实时检测（01Studio 官方）',
+    workspace: {
+      blocks: {
+        languageVersion: 0,
+        blocks: [{
+          type: 'k230_program_start', x: 40, y: 30,
+          inputs: {
+            SETUP: {
+              block: {
+                type: 'k230_ai_pipeline_init', fields: { DISP: 'lcd3_5', RES: '320' },
+                next: {
+                  block: { type: 'k230_ai_load_model', fields: { MODEL: 'yolov8n', CONF: 45 } }
+                }
+              }
+            },
+            LOOP: {
+              block: {
+                type: 'k230_ai_run_frame',
+                next: {
+                  block: {
+                    type: 'controls_if',
+                    inputs: {
+                      IF0: { block: { type: 'k230_ai_detected', fields: { LABEL: '' } } },
+                      DO0: {
+                        block: {
+                          type: 'k230_print',
+                          inputs: { TEXT: { block: { type: 'k230_ai_result_count' } } }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            CLEANUP: { block: { type: 'k230_ai_cleanup' } }
+          }
+        }]
+      }
+    }
+  },
+
+  audio_temp_monitor: {
+    title: '⑱ 基础实验：主控芯片温度监测与 WAV 语音播报（01Studio 官方）',
+    workspace: {
+      blocks: {
+        languageVersion: 0,
+        blocks: [{
+          type: 'k230_program_start', x: 40, y: 30,
+          inputs: {
+            SETUP: {
+              block: {
+                type: 'k230_print',
+                inputs: { TEXT: { shadow: { type: 'text', fields: { TEXT: '开始监测 K230 主控温度与 WAV 语音播报' } } } },
+                next: {
+                  block: {
+                    type: 'k230_audio_play_wav',
+                    fields: { PATH: '/sdcard/examples/utils/wozai.wav', VOL: 85 }
+                  }
+                }
+              }
+            },
+            LOOP: {
+              block: {
+                type: 'k230_print',
+                inputs: { TEXT: { block: { type: 'k230_chip_temp' } } },
+                next: {
+                  block: {
+                    type: 'k230_sleep',
+                    fields: { UNIT: 's' },
+                    inputs: { DURATION: { shadow: { type: 'math_number', fields: { NUM: 2 } } } }
+                  }
+                }
+              }
+            }
+          }
+        }]
+      }
+    }
+  }
+
 };
 
-// ==================== v3.1 新增 7 套分级中小学实训案例（共 12 套离线课程） ====================
 Object.assign(window.K230_EXAMPLES, {
-  traffic_light: {
-    title: '🚦 入门实验：模拟十字路口红绿灯',
-    workspace: {
-      blocks: {
-        languageVersion: 0,
-        blocks: [{
-          type: 'k230_program_start', x: 36, y: 24,
-          inputs: { SETUP: { block: {
-            type: 'mp_while_true',
-            inputs: {
-              DO: { block: {
-                type: 'eco_traffic_light_set',
-                fields: { PIN_R: '2', PIN_Y: '5', PIN_G: '6', STATE: 'GREEN' },
-                next: { block: {
-                  type: 'k230_sleep', fields: { UNIT: 's' },
-                  inputs: { DURATION: { block: { type: 'math_number', fields: { NUM: 5 } } } },
-                  next: { block: {
-                    type: 'eco_traffic_light_set',
-                    fields: { PIN_R: '2', PIN_Y: '5', PIN_G: '6', STATE: 'YELLOW' },
-                    next: { block: {
-                      type: 'k230_sleep', fields: { UNIT: 's' },
-                      inputs: { DURATION: { block: { type: 'math_number', fields: { NUM: 2 } } } },
-                      next: { block: {
-                        type: 'eco_traffic_light_set',
-                        fields: { PIN_R: '2', PIN_Y: '5', PIN_G: '6', STATE: 'RED' },
-                        next: { block: {
-                          type: 'k230_sleep', fields: { UNIT: 's' },
-                          inputs: { DURATION: { block: { type: 'math_number', fields: { NUM: 5 } } } }
-                        }}
-                      }}
-                    }}
-                  }}
-                }}
-              }}
-            }
-          }} }
-        }]
-      }
-    }
-  },
-
-  smart_trashbin: {
-    title: '🦇 传感实验：超声波智能感应垃圾桶（测距+舵机开盖）',
-    workspace: {
-      blocks: {
-        languageVersion: 0,
-        blocks: [{
-          type: 'k230_program_start', x: 36, y: 24,
-          inputs: { SETUP: { block: {
-            type: 'k230_servo_angle_slider', fields: { CH: '0', ANGLE: 0 },
-            next: { block: {
-              type: 'mp_while_true',
-              inputs: {
-                DO: { block: {
-                  type: 'controls_if',
-                  extraState: { hasElse: true },
-                  inputs: {
-                    IF0: { block: {
-                      type: 'logic_compare', fields: { OP: 'LT' },
-                      inputs: {
-                        A: { block: { type: 'eco_hcsr04_read', fields: { TRIG: '2', ECHO: '5' } } },
-                        B: { block: { type: 'math_number', fields: { NUM: 20 } } }
+  "traffic_light": {
+    "title": "traffic_light",
+    "workspace": {
+      "blocks": {
+        "languageVersion": 0,
+        "blocks": [
+          {
+            "type": "k230_program_start",
+            "x": 36,
+            "y": 24,
+            "inputs": {
+              "SETUP": {
+                "block": {
+                  "type": "mp_while_true",
+                  "inputs": {
+                    "DO": {
+                      "block": {
+                        "type": "eco_traffic_light_set",
+                        "fields": {
+                          "PIN_R": "2",
+                          "PIN_Y": "5",
+                          "PIN_G": "6",
+                          "STATE": "GREEN"
+                        },
+                        "next": {
+                          "block": {
+                            "type": "k230_sleep",
+                            "fields": {
+                              "UNIT": "s"
+                            },
+                            "inputs": {
+                              "DURATION": {
+                                "block": {
+                                  "type": "math_number",
+                                  "fields": {
+                                    "NUM": 5
+                                  }
+                                }
+                              }
+                            },
+                            "next": {
+                              "block": {
+                                "type": "eco_traffic_light_set",
+                                "fields": {
+                                  "PIN_R": "2",
+                                  "PIN_Y": "5",
+                                  "PIN_G": "6",
+                                  "STATE": "YELLOW"
+                                },
+                                "next": {
+                                  "block": {
+                                    "type": "k230_sleep",
+                                    "fields": {
+                                      "UNIT": "s"
+                                    },
+                                    "inputs": {
+                                      "DURATION": {
+                                        "block": {
+                                          "type": "math_number",
+                                          "fields": {
+                                            "NUM": 2
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "next": {
+                                      "block": {
+                                        "type": "eco_traffic_light_set",
+                                        "fields": {
+                                          "PIN_R": "2",
+                                          "PIN_Y": "5",
+                                          "PIN_G": "6",
+                                          "STATE": "RED"
+                                        },
+                                        "next": {
+                                          "block": {
+                                            "type": "k230_sleep",
+                                            "fields": {
+                                              "UNIT": "s"
+                                            },
+                                            "inputs": {
+                                              "DURATION": {
+                                                "block": {
+                                                  "type": "math_number",
+                                                  "fields": {
+                                                    "NUM": 5
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
                       }
-                    }},
-                    DO0: { block: {
-                      type: 'k230_servo_angle_slider', fields: { CH: '0', ANGLE: 90 },
-                      next: { block: {
-                        type: 'k230_print',
-                        inputs: { TEXT: { block: { type: 'text', fields: { TEXT: '有人靠近，自动开盖！' } } } },
-                        next: { block: {
-                          type: 'k230_sleep', fields: { UNIT: 's' },
-                          inputs: { DURATION: { block: { type: 'math_number', fields: { NUM: 3 } } } }
-                        }}
-                      }}
-                    }},
-                    ELSE: { block: {
-                      type: 'k230_servo_angle_slider', fields: { CH: '0', ANGLE: 0 },
-                      next: { block: {
-                        type: 'k230_sleep', fields: { UNIT: 'ms' },
-                        inputs: { DURATION: { block: { type: 'math_number', fields: { NUM: 200 } } } }
-                      }}
-                    }}
-                  }
-                }}
-              }
-            }}
-          }} }
-        }]
-      }
-    }
-  },
-
-  pir_nightlight: {
-    title: '🚶 传感实验：走廊人体红外感应夜灯（PIR+RGB灯）',
-    workspace: {
-      blocks: {
-        languageVersion: 0,
-        blocks: [{
-          type: 'k230_program_start', x: 36, y: 24,
-          inputs: { SETUP: { block: {
-            type: 'mp_while_true',
-            inputs: {
-              DO: { block: {
-                type: 'controls_if',
-                extraState: { hasElse: true },
-                inputs: {
-                  IF0: { block: { type: 'eco_pir_read', fields: { PIN: '2' } } },
-                  DO0: { block: {
-                    type: 'eco_rgb_led_set',
-                    fields: { PIN_R: '42', PIN_G: '43', PIN_B: '46', R: 255, G: 210, B: 120 },
-                    next: { block: {
-                      type: 'k230_sleep', fields: { UNIT: 's' },
-                      inputs: { DURATION: { block: { type: 'math_number', fields: { NUM: 5 } } } }
-                    }}
-                  }},
-                  ELSE: { block: {
-                    type: 'eco_rgb_led_set',
-                    fields: { PIN_R: '42', PIN_G: '43', PIN_B: '46', R: 0, G: 0, B: 0 },
-                    next: { block: {
-                      type: 'k230_sleep', fields: { UNIT: 'ms' },
-                      inputs: { DURATION: { block: { type: 'math_number', fields: { NUM: 200 } } } }
-                    }}
-                  }}
-                }
-              }}
-            }
-          }} }
-        }]
-      }
-    }
-  },
-
-  oled_weather: {
-    title: '🌡️ 传感实验：OLED 桌面温湿度气象站',
-    workspace: {
-      blocks: {
-        languageVersion: 0,
-        blocks: [{
-          type: 'k230_program_start', x: 36, y: 24,
-          inputs: { SETUP: { block: {
-            type: 'eco_oled_init',
-            next: { block: {
-              type: 'mp_while_true',
-              inputs: {
-                DO: { block: {
-                  type: 'eco_oled_clear',
-                  next: { block: {
-                    type: 'eco_oled_text', fields: { X: 0, Y: 0 },
-                    inputs: { TEXT: { block: { type: 'text', fields: { TEXT: 'K230 Weather' } } } },
-                    next: { block: {
-                      type: 'eco_oled_text', fields: { X: 0, Y: 20 },
-                      inputs: { TEXT: { block: { type: 'eco_dht_read', fields: { MODEL: 'DHT11', PIN: '2', METRIC: 'temp' } } } },
-                      next: { block: {
-                        type: 'eco_oled_text', fields: { X: 0, Y: 40 },
-                        inputs: { TEXT: { block: { type: 'eco_dht_read', fields: { MODEL: 'DHT11', PIN: '2', METRIC: 'humi' } } } },
-                        next: { block: {
-                          type: 'k230_sleep', fields: { UNIT: 's' },
-                          inputs: { DURATION: { block: { type: 'math_number', fields: { NUM: 2 } } } }
-                        }}
-                      }}
-                    }}
-                  }}
-                }}
-              }
-            }}
-          }} }
-        }]
-      }
-    }
-  },
-
-  voice_doorbell: {
-    title: '🔊 声光实验：智能语音播报门铃（按键+中文TTS）',
-    workspace: {
-      blocks: {
-        languageVersion: 0,
-        blocks: [{
-          type: 'k230_program_start', x: 36, y: 24,
-          inputs: { SETUP: { block: {
-            type: 'mp_while_true',
-            inputs: {
-              DO: { block: {
-                type: 'controls_if',
-                inputs: {
-                  IF0: { block: { type: 'k230_key_pressed' } },
-                  DO0: { block: {
-                    type: 'k230_led_set', fields: { STATE: '1' },
-                    next: { block: {
-                      type: 'eco_tts_speak', fields: { SPEED: 5 },
-                      inputs: { TEXT: { block: { type: 'text', fields: { TEXT: '您好，欢迎光临人工智能实验室' } } } },
-                      next: { block: {
-                        type: 'k230_sleep', fields: { UNIT: 's' },
-                        inputs: { DURATION: { block: { type: 'math_number', fields: { NUM: 2 } } } },
-                        next: { block: { type: 'k230_led_set', fields: { STATE: '0' } } }
-                      }}
-                    }}
-                  }}
-                },
-                next: { block: {
-                  type: 'k230_sleep', fields: { UNIT: 'ms' },
-                  inputs: { DURATION: { block: { type: 'math_number', fields: { NUM: 100 } } } }
-                }}
-              }}
-            }
-          }} }
-        }]
-      }
-    }
-  },
-
-  smart_car: {
-    title: '🚗 执行实验：智能避障小车（超声波+四驱电机）',
-    workspace: {
-      blocks: {
-        languageVersion: 0,
-        blocks: [{
-          type: 'k230_program_start', x: 36, y: 24,
-          inputs: { SETUP: { block: {
-            type: 'mp_while_true',
-            inputs: {
-              DO: { block: {
-                type: 'controls_if',
-                extraState: { hasElse: true },
-                inputs: {
-                  IF0: { block: {
-                    type: 'logic_compare', fields: { OP: 'LT' },
-                    inputs: {
-                      A: { block: { type: 'eco_hcsr04_read', fields: { TRIG: '2', ECHO: '5' } } },
-                      B: { block: { type: 'math_number', fields: { NUM: 25 } } }
                     }
-                  }},
-                  DO0: { block: {
-                    type: 'k230_car_move', fields: { DIR: 'right' },
-                    inputs: { SPEED: { block: { type: 'math_number', fields: { NUM: 2400 } } } },
-                    next: { block: {
-                      type: 'k230_sleep', fields: { UNIT: 'ms' },
-                      inputs: { DURATION: { block: { type: 'math_number', fields: { NUM: 500 } } } }
-                    }}
-                  }},
-                  ELSE: { block: {
-                    type: 'k230_car_move', fields: { DIR: 'forward' },
-                    inputs: { SPEED: { block: { type: 'math_number', fields: { NUM: 3000 } } } },
-                    next: { block: {
-                      type: 'k230_sleep', fields: { UNIT: 'ms' },
-                      inputs: { DURATION: { block: { type: 'math_number', fields: { NUM: 100 } } } }
-                    }}
-                  }}
+                  }
                 }
-              }}
+              }
             }
-          }} }
-        }]
+          }
+        ]
       }
     }
   },
-
-  vision_color: {
-    title: '🎨 AI视觉实验：摄像头识别红色色块并亮灯报警',
-    workspace: {
-      blocks: {
-        languageVersion: 0,
-        blocks: [{
-          type: 'k230_program_start', x: 36, y: 24,
-          inputs: { SETUP: { block: {
-            type: 'k230_cam_init', fields: { RES: '640x480', DISP: 'IDE' },
-            next: { block: {
-              type: 'mp_while_true',
-              inputs: {
-                DO: { block: {
-                  type: 'k230_cam_snapshot',
-                  next: { block: {
-                    type: 'k230_vision_find_color', fields: { COLOR: 'red' },
-                    next: { block: {
-                      type: 'controls_if',
-                      extraState: { hasElse: true },
-                      inputs: {
-                        IF0: { block: { type: 'k230_vision_color_result', fields: { FIELD: 'found' } } },
-                        DO0: { block: {
-                          type: 'k230_led_set', fields: { STATE: '1' },
-                          next: { block: {
-                            type: 'k230_print',
-                            inputs: { TEXT: { block: { type: 'text', fields: { TEXT: '发现红色目标！' } } } }
-                          }}
-                        }},
-                        ELSE: { block: { type: 'k230_led_set', fields: { STATE: '0' } } }
-                      },
-                      next: { block: { type: 'k230_disp_show' } }
-                    }}
-                  }}
-                }}
+  "smart_trashbin": {
+    "title": "smart_trashbin",
+    "workspace": {
+      "blocks": {
+        "languageVersion": 0,
+        "blocks": [
+          {
+            "type": "k230_program_start",
+            "x": 36,
+            "y": 24,
+            "inputs": {
+              "SETUP": {
+                "block": {
+                  "type": "k230_servo_angle_slider",
+                  "fields": {
+                    "CH": "0",
+                    "ANGLE": 0
+                  },
+                  "next": {
+                    "block": {
+                      "type": "mp_while_true",
+                      "inputs": {
+                        "DO": {
+                          "block": {
+                            "type": "controls_if",
+                            "extraState": {
+                              "hasElse": true
+                            },
+                            "inputs": {
+                              "IF0": {
+                                "block": {
+                                  "type": "logic_compare",
+                                  "fields": {
+                                    "OP": "LT"
+                                  },
+                                  "inputs": {
+                                    "A": {
+                                      "block": {
+                                        "type": "eco_hcsr04_read",
+                                        "fields": {
+                                          "TRIG": "2",
+                                          "ECHO": "5"
+                                        }
+                                      }
+                                    },
+                                    "B": {
+                                      "block": {
+                                        "type": "math_number",
+                                        "fields": {
+                                          "NUM": 20
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "DO0": {
+                                "block": {
+                                  "type": "k230_servo_angle_slider",
+                                  "fields": {
+                                    "CH": "0",
+                                    "ANGLE": 90
+                                  },
+                                  "next": {
+                                    "block": {
+                                      "type": "k230_print",
+                                      "inputs": {
+                                        "TEXT": {
+                                          "block": {
+                                            "type": "text",
+                                            "fields": {
+                                              "TEXT": "有人靠近，自动开盖！"
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "next": {
+                                        "block": {
+                                          "type": "k230_sleep",
+                                          "fields": {
+                                            "UNIT": "s"
+                                          },
+                                          "inputs": {
+                                            "DURATION": {
+                                              "block": {
+                                                "type": "math_number",
+                                                "fields": {
+                                                  "NUM": 3
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "ELSE": {
+                                "block": {
+                                  "type": "k230_servo_angle_slider",
+                                  "fields": {
+                                    "CH": "0",
+                                    "ANGLE": 0
+                                  },
+                                  "next": {
+                                    "block": {
+                                      "type": "k230_sleep",
+                                      "fields": {
+                                        "UNIT": "ms"
+                                      },
+                                      "inputs": {
+                                        "DURATION": {
+                                          "block": {
+                                            "type": "math_number",
+                                            "fields": {
+                                              "NUM": 200
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
               }
-            }}
-          }} }
-        }]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "pir_nightlight": {
+    "title": "pir_nightlight",
+    "workspace": {
+      "blocks": {
+        "languageVersion": 0,
+        "blocks": [
+          {
+            "type": "k230_program_start",
+            "x": 36,
+            "y": 24,
+            "inputs": {
+              "SETUP": {
+                "block": {
+                  "type": "mp_while_true",
+                  "inputs": {
+                    "DO": {
+                      "block": {
+                        "type": "controls_if",
+                        "extraState": {
+                          "hasElse": true
+                        },
+                        "inputs": {
+                          "IF0": {
+                            "block": {
+                              "type": "eco_pir_read",
+                              "fields": {
+                                "PIN": "2"
+                              }
+                            }
+                          },
+                          "DO0": {
+                            "block": {
+                              "type": "eco_rgb_led_set",
+                              "fields": {
+                                "PIN_R": "42",
+                                "PIN_G": "43",
+                                "PIN_B": "46",
+                                "R": 255,
+                                "G": 210,
+                                "B": 120
+                              },
+                              "next": {
+                                "block": {
+                                  "type": "k230_sleep",
+                                  "fields": {
+                                    "UNIT": "s"
+                                  },
+                                  "inputs": {
+                                    "DURATION": {
+                                      "block": {
+                                        "type": "math_number",
+                                        "fields": {
+                                          "NUM": 5
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "ELSE": {
+                            "block": {
+                              "type": "eco_rgb_led_set",
+                              "fields": {
+                                "PIN_R": "42",
+                                "PIN_G": "43",
+                                "PIN_B": "46",
+                                "R": 0,
+                                "G": 0,
+                                "B": 0
+                              },
+                              "next": {
+                                "block": {
+                                  "type": "k230_sleep",
+                                  "fields": {
+                                    "UNIT": "ms"
+                                  },
+                                  "inputs": {
+                                    "DURATION": {
+                                      "block": {
+                                        "type": "math_number",
+                                        "fields": {
+                                          "NUM": 200
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "oled_weather": {
+    "title": "oled_weather",
+    "workspace": {
+      "blocks": {
+        "languageVersion": 0,
+        "blocks": [
+          {
+            "type": "k230_program_start",
+            "x": 36,
+            "y": 24,
+            "inputs": {
+              "SETUP": {
+                "block": {
+                  "type": "eco_oled_init",
+                  "next": {
+                    "block": {
+                      "type": "mp_while_true",
+                      "inputs": {
+                        "DO": {
+                          "block": {
+                            "type": "eco_oled_clear",
+                            "next": {
+                              "block": {
+                                "type": "eco_oled_text",
+                                "fields": {
+                                  "X": 0,
+                                  "Y": 0
+                                },
+                                "inputs": {
+                                  "TEXT": {
+                                    "block": {
+                                      "type": "text",
+                                      "fields": {
+                                        "TEXT": "K230 Weather"
+                                      }
+                                    }
+                                  }
+                                },
+                                "next": {
+                                  "block": {
+                                    "type": "eco_oled_text",
+                                    "fields": {
+                                      "X": 0,
+                                      "Y": 20
+                                    },
+                                    "inputs": {
+                                      "TEXT": {
+                                        "block": {
+                                          "type": "eco_dht_read",
+                                          "fields": {
+                                            "MODEL": "DHT11",
+                                            "PIN": "2",
+                                            "METRIC": "temp"
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "next": {
+                                      "block": {
+                                        "type": "eco_oled_text",
+                                        "fields": {
+                                          "X": 0,
+                                          "Y": 40
+                                        },
+                                        "inputs": {
+                                          "TEXT": {
+                                            "block": {
+                                              "type": "eco_dht_read",
+                                              "fields": {
+                                                "MODEL": "DHT11",
+                                                "PIN": "2",
+                                                "METRIC": "humi"
+                                              }
+                                            }
+                                          }
+                                        },
+                                        "next": {
+                                          "block": {
+                                            "type": "k230_sleep",
+                                            "fields": {
+                                              "UNIT": "s"
+                                            },
+                                            "inputs": {
+                                              "DURATION": {
+                                                "block": {
+                                                  "type": "math_number",
+                                                  "fields": {
+                                                    "NUM": 2
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "voice_doorbell": {
+    "title": "voice_doorbell",
+    "workspace": {
+      "blocks": {
+        "languageVersion": 0,
+        "blocks": [
+          {
+            "type": "k230_program_start",
+            "x": 36,
+            "y": 24,
+            "inputs": {
+              "SETUP": {
+                "block": {
+                  "type": "mp_while_true",
+                  "inputs": {
+                    "DO": {
+                      "block": {
+                        "type": "controls_if",
+                        "inputs": {
+                          "IF0": {
+                            "block": {
+                              "type": "k230_key_pressed"
+                            }
+                          },
+                          "DO0": {
+                            "block": {
+                              "type": "k230_led_set",
+                              "fields": {
+                                "STATE": "1"
+                              },
+                              "next": {
+                                "block": {
+                                  "type": "eco_tts_speak",
+                                  "fields": {
+                                    "SPEED": 5
+                                  },
+                                  "inputs": {
+                                    "TEXT": {
+                                      "block": {
+                                        "type": "text",
+                                        "fields": {
+                                          "TEXT": "您好，欢迎光临人工智能实验室"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "next": {
+                                    "block": {
+                                      "type": "k230_sleep",
+                                      "fields": {
+                                        "UNIT": "s"
+                                      },
+                                      "inputs": {
+                                        "DURATION": {
+                                          "block": {
+                                            "type": "math_number",
+                                            "fields": {
+                                              "NUM": 2
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "next": {
+                                        "block": {
+                                          "type": "k230_led_set",
+                                          "fields": {
+                                            "STATE": "0"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "next": {
+                          "block": {
+                            "type": "k230_sleep",
+                            "fields": {
+                              "UNIT": "ms"
+                            },
+                            "inputs": {
+                              "DURATION": {
+                                "block": {
+                                  "type": "math_number",
+                                  "fields": {
+                                    "NUM": 100
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "smart_car": {
+    "title": "smart_car",
+    "workspace": {
+      "blocks": {
+        "languageVersion": 0,
+        "blocks": [
+          {
+            "type": "k230_program_start",
+            "x": 36,
+            "y": 24,
+            "inputs": {
+              "SETUP": {
+                "block": {
+                  "type": "mp_while_true",
+                  "inputs": {
+                    "DO": {
+                      "block": {
+                        "type": "controls_if",
+                        "extraState": {
+                          "hasElse": true
+                        },
+                        "inputs": {
+                          "IF0": {
+                            "block": {
+                              "type": "logic_compare",
+                              "fields": {
+                                "OP": "LT"
+                              },
+                              "inputs": {
+                                "A": {
+                                  "block": {
+                                    "type": "eco_hcsr04_read",
+                                    "fields": {
+                                      "TRIG": "2",
+                                      "ECHO": "5"
+                                    }
+                                  }
+                                },
+                                "B": {
+                                  "block": {
+                                    "type": "math_number",
+                                    "fields": {
+                                      "NUM": 25
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "DO0": {
+                            "block": {
+                              "type": "k230_car_move",
+                              "fields": {
+                                "DIR": "right"
+                              },
+                              "inputs": {
+                                "SPEED": {
+                                  "block": {
+                                    "type": "math_number",
+                                    "fields": {
+                                      "NUM": 2400
+                                    }
+                                  }
+                                }
+                              },
+                              "next": {
+                                "block": {
+                                  "type": "k230_sleep",
+                                  "fields": {
+                                    "UNIT": "ms"
+                                  },
+                                  "inputs": {
+                                    "DURATION": {
+                                      "block": {
+                                        "type": "math_number",
+                                        "fields": {
+                                          "NUM": 500
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "ELSE": {
+                            "block": {
+                              "type": "k230_car_move",
+                              "fields": {
+                                "DIR": "forward"
+                              },
+                              "inputs": {
+                                "SPEED": {
+                                  "block": {
+                                    "type": "math_number",
+                                    "fields": {
+                                      "NUM": 3000
+                                    }
+                                  }
+                                }
+                              },
+                              "next": {
+                                "block": {
+                                  "type": "k230_sleep",
+                                  "fields": {
+                                    "UNIT": "ms"
+                                  },
+                                  "inputs": {
+                                    "DURATION": {
+                                      "block": {
+                                        "type": "math_number",
+                                        "fields": {
+                                          "NUM": 100
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "vision_color": {
+    "title": "vision_color",
+    "workspace": {
+      "blocks": {
+        "languageVersion": 0,
+        "blocks": [
+          {
+            "type": "k230_program_start",
+            "x": 36,
+            "y": 24,
+            "inputs": {
+              "SETUP": {
+                "block": {
+                  "type": "k230_cam_init",
+                  "fields": {
+                    "RES": "640x480",
+                    "DISP": "IDE"
+                  },
+                  "next": {
+                    "block": {
+                      "type": "mp_while_true",
+                      "inputs": {
+                        "DO": {
+                          "block": {
+                            "type": "k230_cam_snapshot",
+                            "next": {
+                              "block": {
+                                "type": "k230_vision_find_color",
+                                "fields": {
+                                  "COLOR": "red"
+                                },
+                                "next": {
+                                  "block": {
+                                    "type": "controls_if",
+                                    "extraState": {
+                                      "hasElse": true
+                                    },
+                                    "inputs": {
+                                      "IF0": {
+                                        "block": {
+                                          "type": "k230_vision_color_result",
+                                          "fields": {
+                                            "FIELD": "found"
+                                          }
+                                        }
+                                      },
+                                      "DO0": {
+                                        "block": {
+                                          "type": "k230_led_set",
+                                          "fields": {
+                                            "STATE": "1"
+                                          },
+                                          "next": {
+                                            "block": {
+                                              "type": "k230_print",
+                                              "inputs": {
+                                                "TEXT": {
+                                                  "block": {
+                                                    "type": "text",
+                                                    "fields": {
+                                                      "TEXT": "发现红色目标！"
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "ELSE": {
+                                        "block": {
+                                          "type": "k230_led_set",
+                                          "fields": {
+                                            "STATE": "0"
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "next": {
+                                      "block": {
+                                        "type": "k230_disp_show"
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
       }
     }
   }

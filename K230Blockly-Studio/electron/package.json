@@ -1,0 +1,66 @@
+{
+  "name": "k230blockly-studio",
+  "version": "3.5.0",
+  "description": "K230Blockly Studio — 01Studio CanMV K230 独立离线图形化编程软件",
+  "author": "K230Blockly Studio",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win nsis --x64"
+  },
+  "devDependencies": {
+    "electron": "31.7.7",
+    "electron-builder": "24.13.3"
+  },
+  "build": {
+    "appId": "com.k230blockly.studio",
+    "productName": "K230Blockly Studio",
+    "compression": "maximum",
+    "asar": false,
+    "directories": {
+      "output": "../dist_exe"
+    },
+    "files": [
+      "main.js",
+      "package.json",
+      {
+        "from": "../app",
+        "to": "app",
+        "filter": [
+          "**/*",
+          "!vendor/three/**"
+        ]
+      }
+    ],
+    "extraResources": [
+      {
+        "from": "../离线教学案例库",
+        "to": "离线教学案例库"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "K230Blockly Studio",
+      "artifactName": "K230Blockly_Studio_v3.5_Win64_Setup.exe",
+      "installerLanguages": [
+        "zh_CN"
+      ],
+      "language": "2052"
+    }
+  }
+}

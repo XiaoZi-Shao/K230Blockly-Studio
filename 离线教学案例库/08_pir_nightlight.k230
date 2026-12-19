@@ -1,0 +1,101 @@
+{
+  "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+      {
+        "type": "k230_program_start",
+        "x": 36,
+        "y": 24,
+        "inputs": {
+          "SETUP": {
+            "block": {
+              "type": "mp_while_true",
+              "inputs": {
+                "DO": {
+                  "block": {
+                    "type": "controls_if",
+                    "extraState": {
+                      "hasElse": true
+                    },
+                    "inputs": {
+                      "IF0": {
+                        "block": {
+                          "type": "eco_pir_read",
+                          "fields": {
+                            "PIN": "2"
+                          }
+                        }
+                      },
+                      "DO0": {
+                        "block": {
+                          "type": "eco_rgb_led_set",
+                          "fields": {
+                            "PIN_R": "42",
+                            "PIN_G": "43",
+                            "PIN_B": "46",
+                            "R": 255,
+                            "G": 210,
+                            "B": 120
+                          },
+                          "next": {
+                            "block": {
+                              "type": "k230_sleep",
+                              "fields": {
+                                "UNIT": "s"
+                              },
+                              "inputs": {
+                                "DURATION": {
+                                  "block": {
+                                    "type": "math_number",
+                                    "fields": {
+                                      "NUM": 5
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "ELSE": {
+                        "block": {
+                          "type": "eco_rgb_led_set",
+                          "fields": {
+                            "PIN_R": "42",
+                            "PIN_G": "43",
+                            "PIN_B": "46",
+                            "R": 0,
+                            "G": 0,
+                            "B": 0
+                          },
+                          "next": {
+                            "block": {
+                              "type": "k230_sleep",
+                              "fields": {
+                                "UNIT": "ms"
+                              },
+                              "inputs": {
+                                "DURATION": {
+                                  "block": {
+                                    "type": "math_number",
+                                    "fields": {
+                                      "NUM": 200
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

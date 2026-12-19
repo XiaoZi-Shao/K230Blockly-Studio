@@ -1,0 +1,110 @@
+{
+  "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+      {
+        "type": "k230_program_start",
+        "x": 36,
+        "y": 24,
+        "inputs": {
+          "SETUP": {
+            "block": {
+              "type": "eco_oled_init",
+              "next": {
+                "block": {
+                  "type": "mp_while_true",
+                  "inputs": {
+                    "DO": {
+                      "block": {
+                        "type": "eco_oled_clear",
+                        "next": {
+                          "block": {
+                            "type": "eco_oled_text",
+                            "fields": {
+                              "X": 0,
+                              "Y": 0
+                            },
+                            "inputs": {
+                              "TEXT": {
+                                "block": {
+                                  "type": "text",
+                                  "fields": {
+                                    "TEXT": "K230 Weather"
+                                  }
+                                }
+                              }
+                            },
+                            "next": {
+                              "block": {
+                                "type": "eco_oled_text",
+                                "fields": {
+                                  "X": 0,
+                                  "Y": 20
+                                },
+                                "inputs": {
+                                  "TEXT": {
+                                    "block": {
+                                      "type": "eco_dht_read",
+                                      "fields": {
+                                        "MODEL": "DHT11",
+                                        "PIN": "2",
+                                        "METRIC": "temp"
+                                      }
+                                    }
+                                  }
+                                },
+                                "next": {
+                                  "block": {
+                                    "type": "eco_oled_text",
+                                    "fields": {
+                                      "X": 0,
+                                      "Y": 40
+                                    },
+                                    "inputs": {
+                                      "TEXT": {
+                                        "block": {
+                                          "type": "eco_dht_read",
+                                          "fields": {
+                                            "MODEL": "DHT11",
+                                            "PIN": "2",
+                                            "METRIC": "humi"
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "next": {
+                                      "block": {
+                                        "type": "k230_sleep",
+                                        "fields": {
+                                          "UNIT": "s"
+                                        },
+                                        "inputs": {
+                                          "DURATION": {
+                                            "block": {
+                                              "type": "math_number",
+                                              "fields": {
+                                                "NUM": 2
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

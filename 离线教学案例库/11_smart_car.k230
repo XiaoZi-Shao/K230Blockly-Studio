@@ -1,0 +1,130 @@
+{
+  "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+      {
+        "type": "k230_program_start",
+        "x": 36,
+        "y": 24,
+        "inputs": {
+          "SETUP": {
+            "block": {
+              "type": "mp_while_true",
+              "inputs": {
+                "DO": {
+                  "block": {
+                    "type": "controls_if",
+                    "extraState": {
+                      "hasElse": true
+                    },
+                    "inputs": {
+                      "IF0": {
+                        "block": {
+                          "type": "logic_compare",
+                          "fields": {
+                            "OP": "LT"
+                          },
+                          "inputs": {
+                            "A": {
+                              "block": {
+                                "type": "eco_hcsr04_read",
+                                "fields": {
+                                  "TRIG": "2",
+                                  "ECHO": "5"
+                                }
+                              }
+                            },
+                            "B": {
+                              "block": {
+                                "type": "math_number",
+                                "fields": {
+                                  "NUM": 25
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "DO0": {
+                        "block": {
+                          "type": "k230_car_move",
+                          "fields": {
+                            "DIR": "right"
+                          },
+                          "inputs": {
+                            "SPEED": {
+                              "block": {
+                                "type": "math_number",
+                                "fields": {
+                                  "NUM": 2400
+                                }
+                              }
+                            }
+                          },
+                          "next": {
+                            "block": {
+                              "type": "k230_sleep",
+                              "fields": {
+                                "UNIT": "ms"
+                              },
+                              "inputs": {
+                                "DURATION": {
+                                  "block": {
+                                    "type": "math_number",
+                                    "fields": {
+                                      "NUM": 500
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "ELSE": {
+                        "block": {
+                          "type": "k230_car_move",
+                          "fields": {
+                            "DIR": "forward"
+                          },
+                          "inputs": {
+                            "SPEED": {
+                              "block": {
+                                "type": "math_number",
+                                "fields": {
+                                  "NUM": 3000
+                                }
+                              }
+                            }
+                          },
+                          "next": {
+                            "block": {
+                              "type": "k230_sleep",
+                              "fields": {
+                                "UNIT": "ms"
+                              },
+                              "inputs": {
+                                "DURATION": {
+                                  "block": {
+                                    "type": "math_number",
+                                    "fields": {
+                                      "NUM": 100
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

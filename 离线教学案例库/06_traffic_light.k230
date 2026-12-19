@@ -1,0 +1,108 @@
+{
+  "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+      {
+        "type": "k230_program_start",
+        "x": 36,
+        "y": 24,
+        "inputs": {
+          "SETUP": {
+            "block": {
+              "type": "mp_while_true",
+              "inputs": {
+                "DO": {
+                  "block": {
+                    "type": "eco_traffic_light_set",
+                    "fields": {
+                      "PIN_R": "2",
+                      "PIN_Y": "5",
+                      "PIN_G": "6",
+                      "STATE": "GREEN"
+                    },
+                    "next": {
+                      "block": {
+                        "type": "k230_sleep",
+                        "fields": {
+                          "UNIT": "s"
+                        },
+                        "inputs": {
+                          "DURATION": {
+                            "block": {
+                              "type": "math_number",
+                              "fields": {
+                                "NUM": 5
+                              }
+                            }
+                          }
+                        },
+                        "next": {
+                          "block": {
+                            "type": "eco_traffic_light_set",
+                            "fields": {
+                              "PIN_R": "2",
+                              "PIN_Y": "5",
+                              "PIN_G": "6",
+                              "STATE": "YELLOW"
+                            },
+                            "next": {
+                              "block": {
+                                "type": "k230_sleep",
+                                "fields": {
+                                  "UNIT": "s"
+                                },
+                                "inputs": {
+                                  "DURATION": {
+                                    "block": {
+                                      "type": "math_number",
+                                      "fields": {
+                                        "NUM": 2
+                                      }
+                                    }
+                                  }
+                                },
+                                "next": {
+                                  "block": {
+                                    "type": "eco_traffic_light_set",
+                                    "fields": {
+                                      "PIN_R": "2",
+                                      "PIN_Y": "5",
+                                      "PIN_G": "6",
+                                      "STATE": "RED"
+                                    },
+                                    "next": {
+                                      "block": {
+                                        "type": "k230_sleep",
+                                        "fields": {
+                                          "UNIT": "s"
+                                        },
+                                        "inputs": {
+                                          "DURATION": {
+                                            "block": {
+                                              "type": "math_number",
+                                              "fields": {
+                                                "NUM": 5
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

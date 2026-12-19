@@ -1,0 +1,103 @@
+{
+  "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+      {
+        "type": "k230_program_start",
+        "x": 36,
+        "y": 24,
+        "inputs": {
+          "SETUP": {
+            "block": {
+              "type": "mp_while_true",
+              "inputs": {
+                "DO": {
+                  "block": {
+                    "type": "controls_if",
+                    "inputs": {
+                      "IF0": {
+                        "block": {
+                          "type": "k230_key_pressed"
+                        }
+                      },
+                      "DO0": {
+                        "block": {
+                          "type": "k230_led_set",
+                          "fields": {
+                            "STATE": "1"
+                          },
+                          "next": {
+                            "block": {
+                              "type": "eco_tts_speak",
+                              "fields": {
+                                "SPEED": 5
+                              },
+                              "inputs": {
+                                "TEXT": {
+                                  "block": {
+                                    "type": "text",
+                                    "fields": {
+                                      "TEXT": "您好，欢迎光临人工智能实验室"
+                                    }
+                                  }
+                                }
+                              },
+                              "next": {
+                                "block": {
+                                  "type": "k230_sleep",
+                                  "fields": {
+                                    "UNIT": "s"
+                                  },
+                                  "inputs": {
+                                    "DURATION": {
+                                      "block": {
+                                        "type": "math_number",
+                                        "fields": {
+                                          "NUM": 2
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "next": {
+                                    "block": {
+                                      "type": "k230_led_set",
+                                      "fields": {
+                                        "STATE": "0"
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "k230_sleep",
+                        "fields": {
+                          "UNIT": "ms"
+                        },
+                        "inputs": {
+                          "DURATION": {
+                            "block": {
+                              "type": "math_number",
+                              "fields": {
+                                "NUM": 100
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

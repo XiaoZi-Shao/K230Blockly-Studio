@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>K230Blockly Studio v4.0.0 — CanMV K230 桌面编程环境</title>
-  <link rel="stylesheet" href="css/style.css?v=4.0.0" />
+  <title>K230Blockly Studio v4.1.0 — CanMV K230 桌面编程环境</title>
+  <link rel="stylesheet" href="css/style.css?v=4.1.0" />
 </head>
 <body>
   <!-- Apple 2026 Liquid Glass 悬浮毛玻璃顶栏 -->
@@ -13,7 +13,7 @@
       <div class="brand-logo">K230</div>
       <div class="brand-text">
         <h1>K230Blockly</h1>
-        <span class="badge" id="appVersionBadge">v4.0.0 · 桌面版</span>
+        <span class="badge" id="appVersionBadge">v4.1.0 · 桌面版</span>
       </div>
     </div>
 
@@ -84,10 +84,13 @@
         <span id="extDockCount" class="ext-dock-badge">0</span>
       </button>
 
-      <!-- 悬浮于积木抽屉右上角的钉住/隐藏图标（类似 Mind+/Mixly 设计） -->
-      <div id="flyoutPinDock" class="flyout-pin-dock" aria-hidden="true">
-        <button id="btnPinFlyout" class="flyout-icon-btn flyout-pin-btn" title="钉住积木区常驻显示"><svg class="ui-ico pin-ico" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg><span id="pinFlyoutText">钉住</span></button>
-        <button id="btnHideFlyout" class="flyout-icon-btn" title="收起积木区"><svg class="ui-ico" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      <!-- v4.1: 内嵌式积木抽屉顶部标题栏（位于抽屉正上方，永不遮挡「创建变量」等顶部积木） -->
+      <div id="flyoutPinDock" class="flyout-pin-dock flyout-embedded-bar" aria-hidden="true">
+        <span id="flyoutHeaderTitle" class="flyout-header-title">积木抽屉</span>
+        <div class="flyout-header-actions">
+          <button id="btnPinFlyout" class="flyout-icon-btn flyout-pin-btn" title="钉住积木区常驻显示"><svg class="ui-ico pin-ico" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg><span id="pinFlyoutText">钉住</span></button>
+          <button id="btnHideFlyout" class="flyout-icon-btn" title="收起积木区"><svg class="ui-ico" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+        </div>
       </div>
 
       <!-- MicroPython 代码编写模式编辑器 -->
@@ -238,7 +241,7 @@
     <div class="sb-right">
       <span class="sb-brand">Powered by <strong>Shawn &amp; Neom</strong></span>
       <span class="sb-sep">|</span>
-      <span class="sb-item" id="statusVersionLabel">v4.0.0</span>
+      <span class="sb-item" id="statusVersionLabel">v4.1.0</span>
     </div>
   </footer>
 
@@ -368,7 +371,7 @@
           <span class="checker-icon">🔄</span>
           <div>
             <h2>检查软件更新 (GitHub)</h2>
-            <p id="updateVersionMeta">当前版本 v4.0.0 · XiaoZi-Shao/K230Blockly-Studio</p>
+            <p id="updateVersionMeta">当前版本 v4.1.0 · XiaoZi-Shao/K230Blockly-Studio</p>
           </div>
         </div>
         <button id="btnCloseUpdate" class="close-modal-btn" title="关闭">✕</button>
@@ -391,7 +394,7 @@
           <svg class="ui-ico" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;color:var(--accent);" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           <div>
             <h2>软件配置与关于</h2>
-            <p id="settingsVersionSub">K230Blockly Studio v4.0.0 · 桌面版 · Powered by Shawn &amp; Neom</p>
+            <p id="settingsVersionSub">K230Blockly Studio v4.1.0 · 桌面版 · Powered by Shawn &amp; Neom</p>
           </div>
         </div>
         <button id="btnCloseSettings" class="close-modal-btn" title="关闭">✕</button>
@@ -401,7 +404,7 @@
           <img src="assets/hero_banner.jpg" alt="K230Blockly Studio 设计主视觉" class="settings-hero-img" />
           <div class="settings-hero-overlay">
             <span class="settings-hero-tag">CanMV K230 · RISC-V + KPU</span>
-            <strong id="settingsHeroVer">K230Blockly Studio v4.0.0</strong>
+            <strong id="settingsHeroVer">K230Blockly Studio v4.1.0</strong>
             <span>Powered by Shawn &amp; Neom</span>
           </div>
         </div>
@@ -532,29 +535,29 @@
   <script src="vendor/blockly/msg/zh-hans.js"></script>
 
   <!-- v2.0 核心引擎：40Pin 数据 + Apple 液态玻璃渲染器/滑动器/选针脚 + 3D主板 + 排错医生 -->
-  <script src="js/k230_pinout_data.js?v=4.0.0"></script>
-  <script src="js/pinout_diagram.js?v=4.0.0"></script>
-  <script src="js/fields_apple.js?v=4.0.0"></script>
-  <script src="js/board_3d.js?v=4.0.0"></script>
-  <script src="js/demo_animator.js?v=4.0.0"></script>
-  <script src="js/k230_checker.js?v=4.0.0"></script>
+  <script src="js/k230_pinout_data.js?v=4.1.0"></script>
+  <script src="js/pinout_diagram.js?v=4.1.0"></script>
+  <script src="js/fields_apple.js?v=4.1.0"></script>
+  <script src="js/board_3d.js?v=4.1.0"></script>
+  <script src="js/demo_animator.js?v=4.1.0"></script>
+  <script src="js/k230_checker.js?v=4.1.0"></script>
 
   <!-- K230 积木、生态传感器积木、代码生成器、例程、教程、串口与应用逻辑 -->
-  <script src="js/blocks_k230.js?v=4.0.0"></script>
-  <script src="js/blocks_mp_basic.js?v=4.0.0"></script>
-  <script src="js/blocks_k230_modules.js?v=4.0.0"></script>
-  <script src="js/blocks_ecosystem.js?v=4.0.0"></script>
-  <script src="js/generator_k230.js?v=4.0.0"></script>
-  <script src="js/generator_mp_basic.js?v=4.0.0"></script>
-  <script src="js/generator_k230_modules.js?v=4.0.0"></script>
-  <script src="js/generator_ecosystem.js?v=4.0.0"></script>
-  <script src="js/examples.js?v=4.0.0"></script>
-  <script src="js/tutorial_data.js?v=4.0.0"></script>
-  <script src="js/k230_libs_bundle.js?v=4.0.0"></script>
-  <script src="js/serial_k230.js?v=4.0.0"></script>
-  <script src="js/option_tooltips.js?v=4.0.0"></script>
-  <script src="js/updater_ui.js?v=4.0.0"></script>
-  <script src="js/extensions_catalog.js?v=4.0.0"></script>
-  <script src="js/app.js?v=4.0.0"></script>
+  <script src="js/blocks_k230.js?v=4.1.0"></script>
+  <script src="js/blocks_mp_basic.js?v=4.1.0"></script>
+  <script src="js/blocks_k230_modules.js?v=4.1.0"></script>
+  <script src="js/blocks_ecosystem.js?v=4.1.0"></script>
+  <script src="js/generator_k230.js?v=4.1.0"></script>
+  <script src="js/generator_mp_basic.js?v=4.1.0"></script>
+  <script src="js/generator_k230_modules.js?v=4.1.0"></script>
+  <script src="js/generator_ecosystem.js?v=4.1.0"></script>
+  <script src="js/examples.js?v=4.1.0"></script>
+  <script src="js/tutorial_data.js?v=4.1.0"></script>
+  <script src="js/k230_libs_bundle.js?v=4.1.0"></script>
+  <script src="js/serial_k230.js?v=4.1.0"></script>
+  <script src="js/option_tooltips.js?v=4.1.0"></script>
+  <script src="js/updater_ui.js?v=4.1.0"></script>
+  <script src="js/extensions_catalog.js?v=4.1.0"></script>
+  <script src="js/app.js?v=4.1.0"></script>
 </body>
 </html>

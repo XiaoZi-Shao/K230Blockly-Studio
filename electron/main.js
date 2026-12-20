@@ -9,7 +9,7 @@ const { spawn } = require('child_process');
 const GITHUB_OWNER = 'XiaoZi-Shao';
 const GITHUB_REPO = 'K230Blockly-Studio';
 const GITHUB_BRANCH = 'main';
-const ENGINE_VERSION = '4.0.0';
+const ENGINE_VERSION = '4.1.0';
 
 // 极致兼容性开关：禁用 GPU 硬件加速与混合显卡合成（彻底消除 AMD 7800X3D 核显/独显切换、老旧 20 年 CPU 核显驱动导致的黑块/白屏/闪烁）
 app.disableHardwareAcceleration();
@@ -102,8 +102,16 @@ async function purgeJsDelivr(relPath) {
   } catch (_) {}
 }
 
+const ALL_MIRROR_BASES = [
+  `https://raw.githubusercontent.com/${GITHUB_OWNER}/${GITHUB_REPO}/${GITHUB_BRANCH}/`,
+  `https://cdn.jsdelivr.net/gh/${GITHUB_OWNER}/${GITHUB_REPO}@${GITHUB_BRANCH}/`,
+  `https://fastly.jsdelivr.net/gh/${GITHUB_OWNER}/${GITHUB_REPO}@${GITHUB_BRANCH}/`,
+  `https://ghfast.top/https://raw.githubusercontent.com/${GITHUB_OWNER}/${GITHUB_REPO}/${GITHUB_BRANCH}/`,
+  `https://ghproxy.net/https://raw.githubusercontent.com/${GITHUB_OWNER}/${GITHUB_REPO}/${GITHUB_BRANCH}/`
+];
+
 async function fetchManifestViaGitHubApi() {
-  // GitHub Contents API 为 100% 实时零缓存（不受 raw.githubusercontent.com 5分钟缓存延迟影响）
+  // GitHub Contents API 为 100% 实时零缓存（不受 raw.githubusercontent.com 缓存延迟影响）
   const apiUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/update_manifest.json?ref=${GITHUB_BRANCH}&t=${Date.now()}`;
   const buf = await fetchBuffer(apiUrl, 9000, { 'Accept': 'application/vnd.github.v3+json' });
   const data = JSON.parse(buf.toString('utf8'));
@@ -111,36 +119,38 @@ async function fetchManifestViaGitHubApi() {
     const decoded = Buffer.from(String(data.content).replace(/\s+/g, ''), 'base64');
     return {
       buf: decoded,
-      usedBase: `https://raw.githubusercontent.com/${GITHUB_OWNER}/${GITHUB_REPO}/${GITHUB_BRANCH}/`,
-      channelLabel: 'GitHub API (实时直连/系统代理)'
+      // v4.0.1 修复：不假定 raw.githubusercontent.com 可直连，返回空以便热更新时自动全线路测速切换
+      usedBase: '',
+      channelLabel: 'GitHub API (实时直连/多镜像自动容灾)'
     };
   }
   throw new Error('GitHub API 返回内容为空');
 }
 
-async function fetchFromMirrors(relPath, customBase) {
+async function fetchFromMirrors(relPath, preferredBase) {
   const errs = [];
-  if (!customBase && relPath === 'update_manifest.json') {
-    // 线路 0：优先走 GitHub Contents API（秒级实时、零 CDN 缓存、自动走系统代理）
+  if (!preferredBase && relPath === 'update_manifest.json') {
     try {
       return await fetchManifestViaGitHubApi();
     } catch (e) {
       errs.push(`GitHub API: ${e.message}`);
     }
-    // 后台顺手刷新 jsDelivr 缓存备用
-    await purgeJsDelivr(relPath);
+    purgeJsDelivr(relPath);
   }
-  const bases = customBase ? [customBase] : [
-    `https://raw.githubusercontent.com/${GITHUB_OWNER}/${GITHUB_REPO}/${GITHUB_BRANCH}/`,
-    `https://ghfast.top/https://raw.githubusercontent.com/${GITHUB_OWNER}/${GITHUB_REPO}/${GITHUB_BRANCH}/`,
-    `https://cdn.jsdelivr.net/gh/${GITHUB_OWNER}/${GITHUB_REPO}@${GITHUB_BRANCH}/`
-  ];
+  // v4.0.1 修复：绝不锁死单一线路！始终以 preferredBase 为首选，失败时自动顺延尝试全部 5 条镜像线路
+  const bases = [];
+  if (preferredBase && typeof preferredBase === 'string') bases.push(preferredBase);
+  for (const b of ALL_MIRROR_BASES) {
+    if (!bases.includes(b)) bases.push(b);
+  }
   for (const base of bases) {
     try {
-      const buf = await fetchBuffer(base + relPath + `?t=${Date.now()}`, 9000);
-      return { buf, usedBase: base, channelLabel: base };
+      const buf = await fetchBuffer(base + relPath + `?t=${Date.now()}`, 12000);
+      return { buf, usedBase: base, channelLabel: new URL(base).hostname };
     } catch (e) {
-      errs.push(`${new URL(base).hostname}: ${e.message}`);
+      let host = base;
+      try { host = new URL(base).hostname; } catch (_) {}
+      errs.push(`${host}: ${e.message}`);
     }
   }
   throw new Error('所有更新线路均连接失败（' + errs.join(' | ') + '）');
@@ -215,15 +225,38 @@ async function handleApiRequest(req, res, urlPath) {
       fs.rmSync(staging, { recursive: true, force: true });
       copyDirRecursive(bundledAppRoot, staging);
 
+      const validFiles = files
+        .map((rel) => String(rel).replace(/^\/+/, '').replace(/\.\./g, ''))
+        .filter((cleanRel) => cleanRel.startsWith('app/'));
+
+      // v4.0.1: 粘性最快镜像 + 6 并发下载（首文件测出最快可用线路，后续 60 个文件 2 秒下完）
+      let stickyBase = usedBase || '';
       let updatedCount = 0;
-      for (const rel of files) {
-        const cleanRel = String(rel).replace(/^\/+/, '').replace(/\.\./g, '');
-        if (!cleanRel.startsWith('app/')) continue;
-        const { buf } = await fetchFromMirrors(cleanRel, usedBase);
-        const target = path.join(staging, cleanRel.slice(4));
-        fs.mkdirSync(path.dirname(target), { recursive: true });
-        fs.writeFileSync(target, buf);
+
+      if (validFiles.length > 0) {
+        const firstRel = validFiles[0];
+        const firstRes = await fetchFromMirrors(firstRel, stickyBase);
+        stickyBase = firstRes.usedBase || stickyBase;
+        const firstTarget = path.join(staging, firstRel.slice(4));
+        fs.mkdirSync(path.dirname(firstTarget), { recursive: true });
+        fs.writeFileSync(firstTarget, firstRes.buf);
         updatedCount++;
+
+        const rest = validFiles.slice(1);
+        const CONCURRENCY = 6;
+        let cursor = 0;
+        const worker = async () => {
+          while (cursor < rest.length) {
+            const rel = rest[cursor++];
+            const resObj = await fetchFromMirrors(rel, stickyBase);
+            if (resObj.usedBase) stickyBase = resObj.usedBase;
+            const target = path.join(staging, rel.slice(4));
+            fs.mkdirSync(path.dirname(target), { recursive: true });
+            fs.writeFileSync(target, resObj.buf);
+            updatedCount++;
+          }
+        };
+        await Promise.all(Array.from({ length: Math.min(CONCURRENCY, rest.length) }, () => worker()));
       }
 
       // 写入新版本号标记

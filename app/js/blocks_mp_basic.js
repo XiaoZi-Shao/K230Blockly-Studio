@@ -768,6 +768,307 @@
       nextStatement: null,
       colour: '#0F766E',
       tooltip: '主动触发带提示信息的异常。'
+    },
+    // ==================== v4.1 MicroPython 基础语法全量补齐 ====================
+    {
+      type: 'mp_print_end',
+      message0: '串口打印 %1 结尾符 %2',
+      args0: [
+        { type: 'input_value', name: 'TEXT' },
+        {
+          type: 'field_dropdown', name: 'END', options: [
+            ['不换行 ""', ''],
+            ['空格 " "', ' '],
+            ['逗号 ","', ','],
+            ['回车换行 "\\n"', '\n']
+          ]
+        }
+      ],
+      inputsInline: true,
+      previousStatement: null,
+      nextStatement: null,
+      colour: '#475569',
+      tooltip: '带结尾控制符的打印 print(x, end=...)，适合进度条或同行输出。'
+    },
+    {
+      type: 'mp_input_prompt',
+      message0: '串口等待输入 input(提示 %1 )',
+      args0: [{ type: 'input_value', name: 'PROMPT', check: 'String' }],
+      inputsInline: true,
+      output: 'String',
+      colour: '#475569',
+      tooltip: '从串口终端读取用户输入的文本字符串。'
+    },
+    {
+      type: 'mp_sys_exit',
+      message0: '⏹️ 退出当前程序 sys.exit()',
+      previousStatement: null,
+      nextStatement: null,
+      colour: '#475569',
+      tooltip: '立即结束当前 MicroPython 脚本运行。'
+    },
+    {
+      type: 'mp_var_aug_assign',
+      message0: '变量 %1 %2 %3',
+      args0: [
+        { type: 'field_variable', name: 'VAR', variable: 'x' },
+        {
+          type: 'field_dropdown', name: 'OP', options: [
+            ['+= (加上)', '+='],
+            ['-= (减去)', '-='],
+            ['*= (乘以)', '*='],
+            ['/= (除以)', '/='],
+            ['//= (整除)', '//='],
+            ['%= (取余)', '%=']
+          ]
+        },
+        { type: 'input_value', name: 'VAL', check: 'Number' }
+      ],
+      inputsInline: true,
+      previousStatement: null,
+      nextStatement: null,
+      colour: '#FF8C1A',
+      tooltip: 'MicroPython 复合赋值运算符（如 x += 1、x *= 2）。'
+    },
+    {
+      type: 'mp_var_del',
+      message0: '🗑️ 删除变量释放内存 del %1',
+      args0: [{ type: 'field_variable', name: 'VAR', variable: 'x' }],
+      previousStatement: null,
+      nextStatement: null,
+      colour: '#FF8C1A',
+      tooltip: '在运行时删除指定变量名并释放其引用（del var）。'
+    },
+    {
+      type: 'mp_type_of',
+      message0: '获取 %1 的数据类型 type()',
+      args0: [{ type: 'input_value', name: 'VAL' }],
+      inputsInline: true,
+      output: 'String',
+      colour: '#FF8C1A',
+      tooltip: '返回对象的数据类型名称字符串，如 int、float、str、list。'
+    },
+    {
+      type: 'mp_chain_compare',
+      message0: '范围判断 %1 ≤ %2 ≤ %3',
+      args0: [
+        { type: 'input_value', name: 'LOW', check: 'Number' },
+        { type: 'input_value', name: 'VAL', check: 'Number' },
+        { type: 'input_value', name: 'HIGH', check: 'Number' }
+      ],
+      inputsInline: true,
+      output: 'Boolean',
+      colour: '#4C97FF',
+      tooltip: 'Python 链式范围判断 low <= val <= high，常用于传感器阈值区间判断。'
+    },
+    {
+      type: 'mp_int_div',
+      message0: '整除 %1 // %2',
+      args0: [
+        { type: 'input_value', name: 'A', check: 'Number' },
+        { type: 'input_value', name: 'B', check: 'Number' }
+      ],
+      inputsInline: true,
+      output: 'Number',
+      colour: '#59C059',
+      tooltip: '向下取整除法 a // b（例如 7 // 2 = 3）。'
+    },
+    {
+      type: 'mp_abs_pow',
+      message0: '数学运算 %1 ( %2 )',
+      args0: [
+        {
+          type: 'field_dropdown', name: 'FN', options: [
+            ['绝对值 abs', 'abs'],
+            ['向上取整 ceil', 'math.ceil'],
+            ['向下取整 floor', 'math.floor'],
+            ['平方根 sqrt', 'math.sqrt']
+          ]
+        },
+        { type: 'input_value', name: 'VAL', check: 'Number' }
+      ],
+      inputsInline: true,
+      output: 'Number',
+      colour: '#59C059',
+      tooltip: '常用单目数学函数：abs、ceil、floor、sqrt。'
+    },
+    {
+      type: 'mp_math_const',
+      message0: '数学常量 %1',
+      args0: [
+        {
+          type: 'field_dropdown', name: 'CONST', options: [
+            ['圆周率 π (math.pi)', 'math.pi'],
+            ['自然常数 e (math.e)', 'math.e'],
+            ['正无穷 inf', 'float("inf")']
+          ]
+        }
+      ],
+      output: 'Number',
+      colour: '#59C059',
+      tooltip: 'MicroPython 数学常量。'
+    },
+    {
+      type: 'mp_math_trig',
+      message0: '三角与角度 %1 ( %2 )',
+      args0: [
+        {
+          type: 'field_dropdown', name: 'FN', options: [
+            ['正弦 sin(弧度)', 'math.sin'],
+            ['余弦 cos(弧度)', 'math.cos'],
+            ['正切 tan(弧度)', 'math.tan'],
+            ['角度转弧度 radians', 'math.radians'],
+            ['弧度转角度 degrees', 'math.degrees']
+          ]
+        },
+        { type: 'input_value', name: 'VAL', check: 'Number' }
+      ],
+      inputsInline: true,
+      output: 'Number',
+      colour: '#59C059',
+      tooltip: '三角函数与角度/弧度互转。'
+    },
+    {
+      type: 'mp_base_convert',
+      message0: '进制转换 %1 ( %2 )',
+      args0: [
+        {
+          type: 'field_dropdown', name: 'MODE', options: [
+            ['十进制转十六进制 hex', 'hex'],
+            ['十进制转二进制 bin', 'bin'],
+            ['十进制转八进制 oct', 'oct'],
+            ['十六进制文本转整数 int(s,16)', 'from_hex'],
+            ['二进制文本转整数 int(s,2)', 'from_bin']
+          ]
+        },
+        { type: 'input_value', name: 'VAL' }
+      ],
+      inputsInline: true,
+      output: null,
+      colour: '#59C059',
+      tooltip: '整数与十六进制/二进制/八进制互转，适合 I2C 地址与串口协议调试。'
+    },
+    {
+      type: 'mp_str_encode',
+      message0: '文本 %1 转为 UTF-8 字节 bytes',
+      args0: [{ type: 'input_value', name: 'STR', check: 'String' }],
+      inputsInline: true,
+      output: null,
+      colour: '#9966FF',
+      tooltip: '将字符串编码为 bytes（str.encode("utf-8")），用于串口或 Socket 发送。'
+    },
+    {
+      type: 'mp_chr_ord',
+      message0: 'ASCII 转换 %1 ( %2 )',
+      args0: [
+        {
+          type: 'field_dropdown', name: 'OP', options: [
+            ['编码转字符 chr', 'chr'],
+            ['字符转编码 ord', 'ord']
+          ]
+        },
+        { type: 'input_value', name: 'VAL' }
+      ],
+      inputsInline: true,
+      output: null,
+      colour: '#9966FF',
+      tooltip: 'ASCII 字符与整数编码互转（如 ord("A")=65，chr(65)="A"）。'
+    },
+    {
+      type: 'mp_str_index',
+      message0: '文本 %1 第 %2 个字符 (索引从0开始)',
+      args0: [
+        { type: 'input_value', name: 'STR', check: 'String' },
+        { type: 'input_value', name: 'IDX', check: 'Number' }
+      ],
+      inputsInline: true,
+      output: 'String',
+      colour: '#9966FF',
+      tooltip: '按索引提取字符串中的单个字符（支持负数索引如 -1 表示最后一个字符）。'
+    },
+    {
+      type: 'mp_list_stats',
+      message0: '列表 %1 统计 %2',
+      args0: [
+        { type: 'input_value', name: 'LIST', check: 'Array' },
+        {
+          type: 'field_dropdown', name: 'OP', options: [
+            ['求和 sum()', 'sum'],
+            ['最大值 max()', 'max'],
+            ['最小值 min()', 'min'],
+            ['元素个数 len()', 'len']
+          ]
+        }
+      ],
+      inputsInline: true,
+      output: 'Number',
+      colour: '#7C3AED',
+      tooltip: '对数字列表快速求和、找最值或求长度，常用于传感器均值滤波。'
+    },
+    {
+      type: 'mp_list_clear',
+      message0: '清空列表 %1 .clear()',
+      args0: [{ type: 'input_value', name: 'LIST', check: 'Array' }],
+      inputsInline: true,
+      previousStatement: null,
+      nextStatement: null,
+      colour: '#7C3AED',
+      tooltip: '清空列表中的所有元素。'
+    },
+    {
+      type: 'mp_list_index_count',
+      message0: '列表 %1 中 %2 元素 %3',
+      args0: [
+        { type: 'input_value', name: 'LIST', check: 'Array' },
+        {
+          type: 'field_dropdown', name: 'OP', options: [
+            ['统计出现次数 count', 'count'],
+            ['查找首次索引 index', 'index']
+          ]
+        },
+        { type: 'input_value', name: 'ITEM' }
+      ],
+      inputsInline: true,
+      output: 'Number',
+      colour: '#7C3AED',
+      tooltip: '统计元素在列表中出现的次数或查找其索引位置。'
+    },
+    {
+      type: 'mp_dict_has_key',
+      message0: '字典 %1 包含键 %2',
+      args0: [
+        { type: 'input_value', name: 'DICT' },
+        { type: 'input_value', name: 'KEY' }
+      ],
+      inputsInline: true,
+      output: 'Boolean',
+      colour: '#6D28D9',
+      tooltip: '判断指定键是否存在于字典中（key in dict）。'
+    },
+    {
+      type: 'mp_dict_clear',
+      message0: '清空字典 %1 .clear()',
+      args0: [{ type: 'input_value', name: 'DICT' }],
+      inputsInline: true,
+      previousStatement: null,
+      nextStatement: null,
+      colour: '#6D28D9',
+      tooltip: '清空字典中的所有键值对。'
+    },
+    {
+      type: 'mp_ticks_us',
+      message0: '高精度微秒计数 time.ticks_us()',
+      output: 'Number',
+      colour: '#0F766E',
+      tooltip: '返回单调递增的微秒级计数值，适合测距与脉冲宽度测量。'
+    },
+    {
+      type: 'mp_machine_reset',
+      message0: '🔄 软重启主板 machine.reset()',
+      previousStatement: null,
+      nextStatement: null,
+      colour: '#0F766E',
+      tooltip: '通过软件复位重启 CanMV K230 主板，常用于异常恢复。'
     }
   ]);
 })();

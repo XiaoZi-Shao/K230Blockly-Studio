@@ -107,7 +107,7 @@
             <h4>⚡ 发现新版本 v${esc(data.remote.appVersion)}（支持 3 秒极速热更新）</h4>
             <p>本次仅更新积木、教程、驱动库与界面资源，无需重新下载 70MB 安装包，安全不覆盖原有工程：</p>
             <ul style="margin:6px 0 6px 18px;padding:0;font-size:12.5px;line-height:1.6;">${notes}</ul>
-            <div class="chk-fix">✨ 更新通道已自动优选：${esc(data.mirrorBase || 'GitHub')}</div>
+            <div class="chk-fix">✨ 更新通道已就绪：${esc(data.mirrorBase || 'GitHub API + 5 线路自动容灾')}</div>
           </div>`;
         updatePrimaryBtn.textContent = '⚡ 立即 3 秒热更新';
         updatePrimaryBtn.hidden = false;
@@ -140,7 +140,7 @@
         const resp = await fetch('/api/update/apply-hot', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ mirrorBase: lastCheckResult.mirrorBase })
+          body: JSON.stringify({ mirrorBase: lastCheckResult.mirrorBase || '' })
         });
         const res = await resp.json();
         if (!res.ok) throw new Error(res.error || '热更新失败');

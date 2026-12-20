@@ -392,4 +392,135 @@
     const msg = g.valueToCode(block, 'MSG', Order.NONE) || '"Error"';
     return `raise Exception(${msg})\n`;
   };
+
+  // ==================== v4.1 MicroPython 基础语法全量补齐 ====================
+  py.forBlock['mp_print_end'] = function (block, g) {
+    const txt = g.valueToCode(block, 'TEXT', Order.NONE) || '""';
+    const endVal = block.getFieldValue('END');
+    return `print(${txt}, end=${JSON.stringify(endVal)})\n`;
+  };
+
+  py.forBlock['mp_input_prompt'] = function (block, g) {
+    const p = g.valueToCode(block, 'PROMPT', Order.NONE) || '""';
+    return [`input(${p})`, Order.FUNCTION_CALL];
+  };
+
+  py.forBlock['mp_sys_exit'] = function (block, g) {
+    addImport(g, 'sys', 'import sys');
+    return 'sys.exit()\n';
+  };
+
+  py.forBlock['mp_var_aug_assign'] = function (block, g) {
+    const v = g.getVariableName(block.getFieldValue('VAR'));
+    const op = block.getFieldValue('OP') || '+=';
+    const val = g.valueToCode(block, 'VAL', Order.NONE) || '1';
+    return `${v} ${op} ${val}\n`;
+  };
+
+  py.forBlock['mp_var_del'] = function (block, g) {
+    const v = g.getVariableName(block.getFieldValue('VAR'));
+    return `del ${v}\n`;
+  };
+
+  py.forBlock['mp_type_of'] = function (block, g) {
+    const val = g.valueToCode(block, 'VAL', Order.NONE) || 'None';
+    return [`type(${val}).__name__`, Order.MEMBER];
+  };
+
+  py.forBlock['mp_chain_compare'] = function (block, g) {
+    const lo = g.valueToCode(block, 'LOW', Order.RELATIONAL) || '0';
+    const val = g.valueToCode(block, 'VAL', Order.RELATIONAL) || '0';
+    const hi = g.valueToCode(block, 'HIGH', Order.RELATIONAL) || '100';
+    return [`(${lo} <= ${val} <= ${hi})`, Order.RELATIONAL];
+  };
+
+  py.forBlock['mp_int_div'] = function (block, g) {
+    const a = g.valueToCode(block, 'A', Order.MULTIPLICATIVE) || '0';
+    const b = g.valueToCode(block, 'B', Order.MULTIPLICATIVE) || '1';
+    return [`(${a} // ${b})`, Order.MULTIPLICATIVE];
+  };
+
+  py.forBlock['mp_abs_pow'] = function (block, g) {
+    const fn = block.getFieldValue('FN') || 'abs';
+    if (fn.startsWith('math.')) addImport(g, 'math', 'import math');
+    const val = g.valueToCode(block, 'VAL', Order.NONE) || '0';
+    return [`${fn}(${val})`, Order.FUNCTION_CALL];
+  };
+
+  py.forBlock['mp_math_const'] = function (block, g) {
+    const c = block.getFieldValue('CONST') || 'math.pi';
+    if (c.startsWith('math.')) addImport(g, 'math', 'import math');
+    return [c, Order.ATOMIC];
+  };
+
+  py.forBlock['mp_math_trig'] = function (block, g) {
+    addImport(g, 'math', 'import math');
+    const fn = block.getFieldValue('FN') || 'math.sin';
+    const val = g.valueToCode(block, 'VAL', Order.NONE) || '0';
+    return [`${fn}(${val})`, Order.FUNCTION_CALL];
+  };
+
+  py.forBlock['mp_base_convert'] = function (block, g) {
+    const mode = block.getFieldValue('MODE') || 'hex';
+    const val = g.valueToCode(block, 'VAL', Order.NONE) || '0';
+    if (mode === 'from_hex') return [`int(str(${val}), 16)`, Order.FUNCTION_CALL];
+    if (mode === 'from_bin') return [`int(str(${val}), 2)`, Order.FUNCTION_CALL];
+    return [`${mode}(int(${val}))`, Order.FUNCTION_CALL];
+  };
+
+  py.forBlock['mp_str_encode'] = function (block, g) {
+    const s = g.valueToCode(block, 'STR', Order.MEMBER) || '""';
+    return [`str(${s}).encode("utf-8")`, Order.FUNCTION_CALL];
+  };
+
+  py.forBlock['mp_chr_ord'] = function (block, g) {
+    const op = block.getFieldValue('OP') || 'chr';
+    const val = g.valueToCode(block, 'VAL', Order.NONE) || (op === 'chr' ? '65' : '"A"');
+    return [`${op}(${val})`, Order.FUNCTION_CALL];
+  };
+
+  py.forBlock['mp_str_index'] = function (block, g) {
+    const s = g.valueToCode(block, 'STR', Order.MEMBER) || '""';
+    const idx = g.valueToCode(block, 'IDX', Order.NONE) || '0';
+    return [`${s}[int(${idx})]`, Order.MEMBER];
+  };
+
+  py.forBlock['mp_list_stats'] = function (block, g) {
+    const lst = g.valueToCode(block, 'LIST', Order.NONE) || '[]';
+    const op = block.getFieldValue('OP') || 'sum';
+    return [`${op}(${lst})`, Order.FUNCTION_CALL];
+  };
+
+  py.forBlock['mp_list_clear'] = function (block, g) {
+    const lst = g.valueToCode(block, 'LIST', Order.MEMBER) || '[]';
+    return `${lst}.clear()\n`;
+  };
+
+  py.forBlock['mp_list_index_count'] = function (block, g) {
+    const lst = g.valueToCode(block, 'LIST', Order.MEMBER) || '[]';
+    const op = block.getFieldValue('OP') || 'count';
+    const item = g.valueToCode(block, 'ITEM', Order.NONE) || '0';
+    return [`${lst}.${op}(${item})`, Order.FUNCTION_CALL];
+  };
+
+  py.forBlock['mp_dict_has_key'] = function (block, g) {
+    const d = g.valueToCode(block, 'DICT', Order.RELATIONAL) || '{}';
+    const k = g.valueToCode(block, 'KEY', Order.RELATIONAL) || '"key"';
+    return [`(${k} in ${d})`, Order.RELATIONAL];
+  };
+
+  py.forBlock['mp_dict_clear'] = function (block, g) {
+    const d = g.valueToCode(block, 'DICT', Order.MEMBER) || '{}';
+    return `${d}.clear()\n`;
+  };
+
+  py.forBlock['mp_ticks_us'] = function (block, g) {
+    addImport(g, 'time', 'import time');
+    return ['time.ticks_us()', Order.FUNCTION_CALL];
+  };
+
+  py.forBlock['mp_machine_reset'] = function (block, g) {
+    addImport(g, 'machine', 'import machine');
+    return 'machine.reset()\n';
+  };
 })();

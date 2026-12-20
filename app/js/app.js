@@ -20,10 +20,13 @@
         contents: [
           { kind: 'block', type: 'k230_program_start' },
           { kind: 'block', type: 'k230_print', inputs: { TEXT: TXT('Hello CanMV K230!') } },
+          { kind: 'block', type: 'mp_print_end', inputs: { TEXT: TXT('OK') } },
+          { kind: 'block', type: 'mp_input_prompt', inputs: { PROMPT: TXT('请输入指令: ') } },
           { kind: 'block', type: 'k230_sleep', inputs: { DURATION: NUM(1) } },
           { kind: 'block', type: 'k230_interval_task', inputs: { INTERVAL: NUM(10) } },
           { kind: 'block', type: 'mp_comment' },
-          { kind: 'block', type: 'k230_time_now' }
+          { kind: 'block', type: 'k230_time_now' },
+          { kind: 'block', type: 'mp_sys_exit' }
         ]
       },
       {
@@ -55,7 +58,11 @@
           { kind: 'block', type: 'logic_operation' },
           { kind: 'block', type: 'logic_negate' },
           { kind: 'block', type: 'logic_boolean' },
-          { kind: 'block', type: 'logic_ternary' }
+          { kind: 'block', type: 'logic_ternary' },
+          { kind: 'block', type: 'mp_chain_compare', inputs: { LOW: NUM(0), VAL: NUM(50), HIGH: NUM(100) } },
+          { kind: 'block', type: 'mp_none_literal' },
+          { kind: 'block', type: 'mp_is_none' },
+          { kind: 'block', type: 'mp_in_container' }
         ]
       },
       {
@@ -67,6 +74,7 @@
           { kind: 'block', type: 'controls_whileUntil' },
           { kind: 'block', type: 'mp_for_range', inputs: { START: NUM(0), STOP: NUM(10), STEP: NUM(1) } },
           { kind: 'block', type: 'controls_forEach' },
+          { kind: 'block', type: 'mp_enumerate' },
           { kind: 'block', type: 'controls_flow_statements' },
           { kind: 'block', type: 'mp_pass' }
         ]
@@ -82,8 +90,13 @@
           { kind: 'block', type: 'mp_min_max', inputs: { A: NUM(0), B: NUM(100) } },
           { kind: 'block', type: 'math_constrain', inputs: { LOW: NUM(0), HIGH: NUM(100) } },
           { kind: 'block', type: 'mp_type_cast', inputs: { VAL: NUM(0) } },
+          { kind: 'block', type: 'mp_int_div', inputs: { A: NUM(7), B: NUM(2) } },
           { kind: 'block', type: 'math_modulo' },
+          { kind: 'block', type: 'mp_abs_pow', inputs: { VAL: NUM(-10) } },
           { kind: 'block', type: 'math_single' },
+          { kind: 'block', type: 'mp_math_const' },
+          { kind: 'block', type: 'mp_math_trig', inputs: { VAL: NUM(0) } },
+          { kind: 'block', type: 'mp_base_convert', inputs: { VAL: NUM(255) } },
           { kind: 'block', type: 'mp_random_float', inputs: { A: NUM(0), B: NUM(1) } }
         ]
       },
@@ -99,10 +112,14 @@
           { kind: 'block', type: 'mp_str_split', inputs: { STR: TXT('a,b,c'), SEP: TXT(',') } },
           { kind: 'block', type: 'mp_str_join', inputs: { SEP: TXT(',') } },
           { kind: 'block', type: 'mp_str_starts_ends', inputs: { STR: TXT('kp05'), SUB: TXT('kp') } },
-          { kind: 'block', type: 'mp_str_find', inputs: { STR: TXT('hello'), SUB: TXT('e') } }
+          { kind: 'block', type: 'mp_str_find', inputs: { STR: TXT('hello'), SUB: TXT('e') } },
+          { kind: 'block', type: 'mp_str_index', inputs: { STR: TXT('K230'), IDX: NUM(0) } },
+          { kind: 'block', type: 'mp_slice', inputs: { START: NUM(0), END: NUM(4) } },
+          { kind: 'block', type: 'mp_str_encode', inputs: { STR: TXT('Hello K230') } },
+          { kind: 'block', type: 'mp_chr_ord', inputs: { VAL: NUM(65) } }
         ]
       },
-      { kind: 'category', name: '📦 变量', colour: '#FF8C1A', custom: 'VARIABLE' },
+      { kind: 'category', name: '📦 变量', colour: '#FF8C1A', custom: 'K230_VARIABLE' },
       { kind: 'category', name: '🧩 函数', colour: '#FF6680', custom: 'PROCEDURE' },
 
       { kind: 'sep' },
@@ -194,6 +211,10 @@
           { kind: 'block', type: 'mp_list_pop', inputs: { IDX: NUM(-1) } },
           { kind: 'block', type: 'mp_list_remove' },
           { kind: 'block', type: 'mp_list_sort' },
+          { kind: 'block', type: 'mp_list_stats' },
+          { kind: 'block', type: 'mp_list_index_count', inputs: { ITEM: NUM(0) } },
+          { kind: 'block', type: 'mp_list_clear' },
+          { kind: 'block', type: 'mp_slice', inputs: { START: NUM(0), END: NUM(4) } },
           { kind: 'block', type: 'mp_tuple_pair', inputs: { A: NUM(0), B: NUM(0) } },
           { kind: 'block', type: 'mp_set_from' }
         ]
@@ -204,7 +225,9 @@
           { kind: 'block', type: 'mp_dict_empty' },
           { kind: 'block', type: 'mp_dict_set', inputs: { KEY: TXT('temp'), VAL: NUM(25) } },
           { kind: 'block', type: 'mp_dict_get', inputs: { KEY: TXT('temp'), DEF: NUM(0) } },
+          { kind: 'block', type: 'mp_dict_has_key', inputs: { KEY: TXT('temp') } },
           { kind: 'block', type: 'mp_dict_del', inputs: { KEY: TXT('temp') } },
+          { kind: 'block', type: 'mp_dict_clear' },
           { kind: 'block', type: 'mp_dict_view' },
           { kind: 'block', type: 'mp_json_dumps' },
           { kind: 'block', type: 'mp_json_loads', inputs: { TEXT: TXT('{"id":"pump1","action":"on"}') } }
@@ -231,7 +254,9 @@
           { kind: 'block', type: 'mp_gc_collect' },
           { kind: 'block', type: 'mp_gc_mem_free' },
           { kind: 'block', type: 'mp_ticks_ms' },
+          { kind: 'block', type: 'mp_ticks_us' },
           { kind: 'block', type: 'mp_ticks_diff' },
+          { kind: 'block', type: 'mp_machine_reset' },
           { kind: 'block', type: 'mp_timer_periodic', inputs: { PERIOD: NUM(1000) } },
           { kind: 'block', type: 'mp_thread_start' },
           { kind: 'block', type: 'mp_wdt_init' },
@@ -419,6 +444,93 @@
   }
   enhanceToolboxCategoryPills(activeToolbox);
 
+  // v4.1: 增强版「📦 变量」动态抽屉（兼容 Blockly 13 getVariableMap API，提供 创建/重命名/删除变量 完整管理）
+  function getWsVars(ws) {
+    const vm = ws && ws.getVariableMap ? ws.getVariableMap() : null;
+    if (vm && vm.getAllVariables) return vm.getAllVariables();
+    if (ws && ws.getAllVariables) return ws.getAllVariables();
+    return [];
+  }
+
+  workspace.registerButtonCallback('k230_var_create', () => {
+    Blockly.Variables.createVariableButtonHandler(workspace);
+  });
+  workspace.registerButtonCallback('k230_var_rename', () => {
+    const vars = getWsVars(workspace);
+    if (!vars.length) {
+      showToast('当前还没有变量，请先点击「＋ 创建变量」');
+      return;
+    }
+    const names = vars.map((v) => v.name);
+    let target = vars[0];
+    if (vars.length > 1) {
+      const pick = prompt('当前已有变量：' + names.join('、') + '\n请输入要重命名的变量名：', names[0]);
+      if (!pick) return;
+      target = vars.find((v) => v.name === pick.trim());
+      if (!target) { showToast('未找到变量：' + pick.trim()); return; }
+    }
+    const oldName = target.name;
+    const nextName = prompt(`将变量「${oldName}」重命名为：`, oldName);
+    if (!nextName || !nextName.trim() || nextName.trim() === oldName) return;
+    const vm = workspace.getVariableMap();
+    if (vm && vm.renameVariable) vm.renameVariable(target, nextName.trim());
+    else if (workspace.renameVariableById) workspace.renameVariableById(target.getId(), nextName.trim());
+    const tb = workspace.getToolbox();
+    if (tb && tb.refreshSelection) tb.refreshSelection();
+    showToast(`已将变量「${oldName}」重命名为「${nextName.trim()}」`);
+  });
+  workspace.registerButtonCallback('k230_var_delete', () => {
+    const vars = getWsVars(workspace);
+    if (!vars.length) {
+      showToast('当前没有可删除的变量');
+      return;
+    }
+    const names = vars.map((v) => v.name);
+    let target = vars[0];
+    if (vars.length > 1) {
+      const pick = prompt('当前已有变量：' + names.join('、') + '\n请输入要删除的变量名：', names[names.length - 1]);
+      if (!pick) return;
+      target = vars.find((v) => v.name === pick.trim());
+      if (!target) { showToast('未找到变量：' + pick.trim()); return; }
+    }
+    const delName = target.name;
+    if (!confirm(`确定要删除变量「${delName}」及其在画布中的所有引用积木吗？`)) return;
+    const vm = workspace.getVariableMap();
+    if (vm && vm.deleteVariable) vm.deleteVariable(target);
+    else if (workspace.deleteVariableById) workspace.deleteVariableById(target.getId());
+    const tb = workspace.getToolbox();
+    if (tb && tb.refreshSelection) tb.refreshSelection();
+    showToast(`已删除变量「${delName}」`);
+  });
+
+  workspace.registerToolboxCategoryCallback('K230_VARIABLE', (ws) => {
+    const list = [
+      { kind: 'button', text: '＋ 创建变量...', callbackKey: 'k230_var_create', 'web-class': 'k230-var-btn' }
+    ];
+    const vars = getWsVars(ws);
+    if (vars.length > 0) {
+      list.push({ kind: 'button', text: '✏️ 重命名变量...', callbackKey: 'k230_var_rename', 'web-class': 'k230-var-btn' });
+      list.push({ kind: 'button', text: '🗑️ 删除变量...', callbackKey: 'k230_var_delete', 'web-class': 'k230-var-del-btn' });
+      const firstVar = vars[0];
+      list.push({ kind: 'block', type: 'variables_set', fields: { VAR: { id: firstVar.getId(), name: firstVar.name } }, inputs: { VALUE: NUM(0) } });
+      list.push({ kind: 'block', type: 'math_change', fields: { VAR: { id: firstVar.getId(), name: firstVar.name } }, inputs: { DELTA: NUM(1) } });
+      list.push({ kind: 'block', type: 'mp_var_aug_assign', fields: { VAR: { id: firstVar.getId(), name: firstVar.name } }, inputs: { VAL: NUM(1) } });
+      list.push({ kind: 'block', type: 'mp_var_del', fields: { VAR: { id: firstVar.getId(), name: firstVar.name } } });
+      list.push({ kind: 'block', type: 'mp_global_var', fields: { VAR: { id: firstVar.getId(), name: firstVar.name } } });
+      vars.forEach((v) => {
+        list.push({ kind: 'block', type: 'variables_get', fields: { VAR: { id: v.getId(), name: v.name } } });
+      });
+    } else {
+      list.push({ kind: 'label', text: '💡 点击上方「＋ 创建变量」后即可使用赋值、增减与删除积木', 'web-class': 'k230-flyout-section-label' });
+    }
+    list.push({ kind: 'label', text: '🔎 MicroPython 类型与转换', 'web-class': 'k230-flyout-section-label' });
+    list.push({ kind: 'block', type: 'mp_type_of' });
+    list.push({ kind: 'block', type: 'mp_isinstance' });
+    list.push({ kind: 'block', type: 'mp_type_cast', inputs: { VAL: NUM(0) } });
+    return list;
+  });
+
+
   // v3.6: 在 Blockly.inject() 之后动态插入最高优先级样式表（#blocklyDiv ID 权重 + 小写主题类名），彻底终结白底白字
   (function injectPostBlocklyContrastFix() {
     if (typeof document === 'undefined' || !document.head) return;
@@ -501,7 +613,7 @@
   function refreshCode() {
     const header =
 `# -*- coding: utf-8 -*-
-# Generated by K230Blockly Studio v4.0 (01Studio CanMV K230)
+# Generated by K230Blockly Studio v4.1 (01Studio CanMV K230)
 # 教程参考: https://wiki.01studio.cc/docs/canmv_k230
 
 `;
@@ -599,10 +711,14 @@
   const btnPinFlyout = document.getElementById('btnPinFlyout');
   const btnHideFlyout = document.getElementById('btnHideFlyout');
 
+  const flyoutHeaderTitle = document.getElementById('flyoutHeaderTitle');
+  const mainEditorPaneEl = document.getElementById('mainEditorPane');
+
   function syncFlyoutPinDockPosition() {
     if (!flyoutPinDock) return;
     if (editorMode === 'code') {
       flyoutPinDock.classList.remove('visible');
+      if (mainEditorPaneEl) mainEditorPaneEl.classList.remove('flyout-header-open');
       return;
     }
     const tb = workspace.getToolbox();
@@ -611,23 +727,31 @@
     if (!isOpen) {
       flyoutPinDock.classList.remove('visible');
       flyoutPinDock.setAttribute('aria-hidden', 'true');
+      if (mainEditorPaneEl) mainEditorPaneEl.classList.remove('flyout-header-open');
       return;
     }
-    const paneRect = document.getElementById('mainEditorPane').getBoundingClientRect();
+    const paneRect = mainEditorPaneEl.getBoundingClientRect();
     const flySvg = document.querySelector('#blocklyDiv svg.blocklyFlyout');
     if (flySvg) {
       const r = flySvg.getBoundingClientRect();
       if (r.width > 30) {
-        const dockW = Math.max(106, flyoutPinDock.offsetWidth || 108);
-        const leftPos = Math.max(150, Math.min((r.right - paneRect.left) - dockW - 14, paneRect.width - dockW - 12));
+        const leftPos = Math.max(0, r.left - paneRect.left);
+        const barW = Math.min(r.width, Math.max(160, paneRect.width - leftPos));
         flyoutPinDock.style.left = leftPos + 'px';
-        flyoutPinDock.style.top = '10px';
+        flyoutPinDock.style.width = barW + 'px';
+        flyoutPinDock.style.top = '0px';
+        const selItem = tb && tb.getSelectedItem ? tb.getSelectedItem() : null;
+        if (flyoutHeaderTitle) {
+          flyoutHeaderTitle.textContent = (selItem && selItem.getName) ? selItem.getName() : '积木抽屉';
+        }
         flyoutPinDock.classList.add('visible');
         flyoutPinDock.setAttribute('aria-hidden', 'false');
+        if (mainEditorPaneEl) mainEditorPaneEl.classList.add('flyout-header-open');
         return;
       }
     }
     flyoutPinDock.classList.remove('visible');
+    if (mainEditorPaneEl) mainEditorPaneEl.classList.remove('flyout-header-open');
   }
 
   function applyFlyoutPinState(pinned) {

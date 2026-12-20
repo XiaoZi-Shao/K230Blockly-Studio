@@ -2635,3 +2635,94 @@ html[data-theme="dark"] .ext-toggle-btn.added {
   color: var(--text-muted);
   font-size: 13.5px;
 }
+
+/* ==================== v4.1 内嵌式积木抽屉标题栏（零遮挡） + 变量管理按钮 ==================== */
+.flyout-pin-dock.flyout-embedded-bar {
+  position: absolute;
+  top: 0 !important;
+  height: 38px;
+  z-index: 68 !important;
+  border-radius: 0 !important;
+  border: none !important;
+  border-bottom: 1px solid #dbe2ea !important;
+  border-right: 1px solid #dbe2ea !important;
+  background: #f1f5f9 !important;
+  box-shadow: none !important;
+  padding: 0 10px 0 14px !important;
+  justify-content: space-between;
+  box-sizing: border-box;
+}
+html[data-theme="dark"] .flyout-pin-dock.flyout-embedded-bar {
+  background: #172033 !important;
+  border-bottom-color: #334155 !important;
+  border-right-color: #334155 !important;
+}
+.flyout-header-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: #0f172a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+html[data-theme="dark"] .flyout-header-title {
+  color: #f1f5f9;
+}
+.flyout-header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+/* 当内嵌标题栏显示时，将 Blockly 抽屉本体精准下移 38px，彻底杜绝遮挡顶部「创建变量」或首个积木 */
+#mainEditorPane.flyout-header-open svg.blocklyFlyout,
+#mainEditorPane.flyout-header-open svg.blocklyFlyoutScrollbar {
+  margin-top: 38px !important;
+}
+
+/* 变量分类内管理按钮样式 */
+.k230-var-btn > rect.blocklyFlyoutButtonBackground {
+  fill: #fff7ed !important;
+  stroke: #f97316 !important;
+  stroke-width: 1.3px !important;
+  rx: 8px !important;
+  ry: 8px !important;
+}
+.k230-var-btn:hover > rect.blocklyFlyoutButtonBackground {
+  fill: #ffedd5 !important;
+}
+.k230-var-btn > text.blocklyText {
+  fill: #c2410c !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+}
+.k230-var-del-btn > rect.blocklyFlyoutButtonBackground {
+  fill: #fef2f2 !important;
+  stroke: #ef4444 !important;
+  stroke-width: 1.3px !important;
+  rx: 8px !important;
+  ry: 8px !important;
+}
+.k230-var-del-btn:hover > rect.blocklyFlyoutButtonBackground {
+  fill: #fee2e2 !important;
+}
+.k230-var-del-btn > text.blocklyText {
+  fill: #b91c1c !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+}
+html[data-theme="dark"] .k230-var-btn > rect.blocklyFlyoutButtonBackground {
+  fill: #431407 !important;
+  stroke: #fb923c !important;
+}
+html[data-theme="dark"] .k230-var-btn > text.blocklyText {
+  fill: #fed7aa !important;
+}
+html[data-theme="dark"] .k230-var-del-btn > rect.blocklyFlyoutButtonBackground {
+  fill: #450a0a !important;
+  stroke: #f87171 !important;
+}
+html[data-theme="dark"] .k230-var-del-btn > text.blocklyText {
+  fill: #fecaca !important;
+}

@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>K230Blockly Studio v3.9.1 — CanMV K230 桌面编程环境</title>
-  <link rel="stylesheet" href="css/style.css?v=3.9.1" />
+  <title>K230Blockly Studio v4.0.0 — CanMV K230 桌面编程环境</title>
+  <link rel="stylesheet" href="css/style.css?v=4.0.0" />
 </head>
 <body>
   <!-- Apple 2026 Liquid Glass 悬浮毛玻璃顶栏 -->
@@ -13,7 +13,7 @@
       <div class="brand-logo">K230</div>
       <div class="brand-text">
         <h1>K230Blockly</h1>
-        <span class="badge" id="appVersionBadge">v3.9.1 · 桌面版</span>
+        <span class="badge" id="appVersionBadge">v4.0.0 · 桌面版</span>
       </div>
     </div>
 
@@ -53,6 +53,7 @@
       <div class="tb-dropdown" id="toolsMenuDropdown">
         <button id="btnToolsMenu" class="tb-btn" title="工具与配置：体检、驱动库、软件设置、检查更新"><svg class="ui-ico" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>工具</span><svg class="ui-ico-sm" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
         <div class="tb-dropdown-menu" id="toolsDropdownMenu">
+          <button id="btnExtensionsMenu" class="tb-menu-item">电子元器件扩展中心</button>
           <button id="btnCheckCodeMenu" class="tb-menu-item">积木体检与引脚检查</button>
           <button id="btnDeployLibsMenu" class="tb-menu-item">一键部署 10 个传感器驱动库</button>
           <div class="tb-menu-divider"></div>
@@ -75,6 +76,13 @@
   <main class="workspace-shell">
     <section class="blockly-pane" id="mainEditorPane">
       <div id="blocklyDiv"></div>
+
+      <!-- v4.0: 固定于左侧积木分类栏底部的「添加扩展」入口（Scratch / Mind+ 经典交互位） -->
+      <button id="btnOpenExtensionsDock" class="ext-toolbox-dock" title="打开电子元器件扩展中心，按需添加外接传感器/屏幕/电机积木">
+        <svg class="ui-ico" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M19.439 7.85c-.049.322.059.648.289.878l1.568 1.568c.47.47.706 1.087.706 1.704s-.235 1.233-.706 1.704l-1.611 1.611a.98.98 0 0 1-.837.276c-.47-.07-.802-.48-.968-.925a2.501 2.501 0 1 0-3.214 3.214c.446.166.855.497.925.968a.979.979 0 0 1-.276.837l-1.61 1.61a2.404 2.404 0 0 1-1.705.707 2.402 2.402 0 0 1-1.704-.706l-1.568-1.568a1.026 1.026 0 0 0-.877-.29c-.493.074-.84.504-1.02.968a2.5 2.5 0 1 1-3.237-3.237c.464-.18.894-.527.967-1.02a1.026 1.026 0 0 0-.289-.877l-1.568-1.568A2.402 2.402 0 0 1 1.998 12c0-.617.236-1.234.706-1.704L4.23 8.77c.24-.24.581-.353.917-.303.515.077.877.528 1.073 1.01a2.5 2.5 0 1 0 3.259-3.259c-.482-.196-.933-.558-1.01-1.073-.05-.336.062-.676.303-.917l1.525-1.525A2.402 2.402 0 0 1 12 1.998c.617 0 1.234.236 1.704.706l1.568 1.568c.23.23.556.338.877.29.493-.074.84-.504 1.02-.968a2.5 2.5 0 1 1 3.237 3.237c-.464.18-.894.527-.967 1.02Z"/></svg>
+        <span>添加扩展</span>
+        <span id="extDockCount" class="ext-dock-badge">0</span>
+      </button>
 
       <!-- 悬浮于积木抽屉右上角的钉住/隐藏图标（类似 Mind+/Mixly 设计） -->
       <div id="flyoutPinDock" class="flyout-pin-dock" aria-hidden="true">
@@ -230,7 +238,7 @@
     <div class="sb-right">
       <span class="sb-brand">Powered by <strong>Shawn &amp; Neom</strong></span>
       <span class="sb-sep">|</span>
-      <span class="sb-item" id="statusVersionLabel">v3.9.1</span>
+      <span class="sb-item" id="statusVersionLabel">v4.0.0</span>
     </div>
   </footer>
 
@@ -360,7 +368,7 @@
           <span class="checker-icon">🔄</span>
           <div>
             <h2>检查软件更新 (GitHub)</h2>
-            <p id="updateVersionMeta">当前版本 v3.9.1 · XiaoZi-Shao/K230Blockly-Studio</p>
+            <p id="updateVersionMeta">当前版本 v4.0.0 · XiaoZi-Shao/K230Blockly-Studio</p>
           </div>
         </div>
         <button id="btnCloseUpdate" class="close-modal-btn" title="关闭">✕</button>
@@ -383,7 +391,7 @@
           <svg class="ui-ico" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;color:var(--accent);" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           <div>
             <h2>软件配置与关于</h2>
-            <p id="settingsVersionSub">K230Blockly Studio v3.9.1 · 桌面版 · Powered by Shawn &amp; Neom</p>
+            <p id="settingsVersionSub">K230Blockly Studio v4.0.0 · 桌面版 · Powered by Shawn &amp; Neom</p>
           </div>
         </div>
         <button id="btnCloseSettings" class="close-modal-btn" title="关闭">✕</button>
@@ -393,7 +401,7 @@
           <img src="assets/hero_banner.jpg" alt="K230Blockly Studio 设计主视觉" class="settings-hero-img" />
           <div class="settings-hero-overlay">
             <span class="settings-hero-tag">CanMV K230 · RISC-V + KPU</span>
-            <strong id="settingsHeroVer">K230Blockly Studio v3.9.1</strong>
+            <strong id="settingsHeroVer">K230Blockly Studio v4.0.0</strong>
             <span>Powered by Shawn &amp; Neom</span>
           </div>
         </div>
@@ -472,6 +480,48 @@
     </div>
   </div>
 
+
+  <!-- 🧩 电子元器件扩展中心弹窗（参考积木教程窗口设计，按需加载外接模块） -->
+  <div id="extensionModal" class="modal-backdrop" aria-hidden="true">
+    <div class="tutorial-dialog ext-dialog">
+      <div class="tutorial-header ext-header">
+        <div class="tutorial-title-wrap">
+          <svg class="ui-ico" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:22px;height:22px;color:var(--accent);" viewBox="0 0 24 24"><path d="M19.439 7.85c-.049.322.059.648.289.878l1.568 1.568c.47.47.706 1.087.706 1.704s-.235 1.233-.706 1.704l-1.611 1.611a.98.98 0 0 1-.837.276c-.47-.07-.802-.48-.968-.925a2.501 2.501 0 1 0-3.214 3.214c.446.166.855.497.925.968a.979.979 0 0 1-.276.837l-1.61 1.61a2.404 2.404 0 0 1-1.705.707 2.402 2.402 0 0 1-1.704-.706l-1.568-1.568a1.026 1.026 0 0 0-.877-.29c-.493.074-.84.504-1.02.968a2.5 2.5 0 1 1-3.237-3.237c.464-.18.894-.527.967-1.02a1.026 1.026 0 0 0-.289-.877l-1.568-1.568A2.402 2.402 0 0 1 1.998 12c0-.617.236-1.234.706-1.704L4.23 8.77c.24-.24.581-.353.917-.303.515.077.877.528 1.073 1.01a2.5 2.5 0 1 0 3.259-3.259c-.482-.196-.933-.558-1.01-1.073-.05-.336.062-.676.303-.917l1.525-1.525A2.402 2.402 0 0 1 12 1.998c.617 0 1.234.236 1.704.706l1.568 1.568c.23.23.556.338.877.29.493-.074.84-.504 1.02-.968a2.5 2.5 0 1 1 3.237 3.237c-.464.18-.894.527-.967 1.02Z"/></svg>
+          <div>
+            <h2>电子元器件扩展中心</h2>
+            <p>按需添加你手头拥有的传感器、屏幕或执行器，左侧积木区将自动生成对应元器件专属分区</p>
+          </div>
+        </div>
+        <div class="tutorial-search-wrap">
+          <input id="extSearchInput" type="text" placeholder="搜索元器件名称或型号（如 DHT11、OLED、HC-SR04、SG90...）" />
+          <button id="btnCloseExtensions" class="close-modal-btn" title="关闭扩展中心">✕</button>
+        </div>
+      </div>
+
+      <div class="ext-scroll-area">
+        <!-- 扩展中心工业级封面图 -->
+        <div class="ext-cover-banner">
+          <img src="assets/ext_cover.jpg" alt="CanMV K230 电子元器件扩展生态封面" class="ext-cover-img" />
+          <div class="ext-cover-overlay">
+            <span class="ext-cover-tag">01Studio CanMV K230 · 模块化硬件生态</span>
+            <h3>22 款常用外接元器件，用到哪块加哪块</h3>
+            <p>未添加的外接模块不会干扰左侧积木区；加载官方案例时也会自动匹配对应元器件扩展。</p>
+            <div class="ext-cover-stats">
+              <span id="extModalCountText" class="ext-stat-pill">当前已添加 0 个扩展</span>
+              <button id="btnClearAllExts" class="ext-clear-btn" hidden>清空全部扩展</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 分类筛选栏 -->
+        <div id="extGroupTabs" class="ext-group-tabs"></div>
+
+        <!-- 元器件实物卡片网格 -->
+        <div id="extCardGrid" class="ext-card-grid"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- 底部浮窗提示 -->
   <div id="toast" class="toast"></div>
 
@@ -482,28 +532,29 @@
   <script src="vendor/blockly/msg/zh-hans.js"></script>
 
   <!-- v2.0 核心引擎：40Pin 数据 + Apple 液态玻璃渲染器/滑动器/选针脚 + 3D主板 + 排错医生 -->
-  <script src="js/k230_pinout_data.js?v=3.9.1"></script>
-  <script src="js/pinout_diagram.js?v=3.9.1"></script>
-  <script src="js/fields_apple.js?v=3.9.1"></script>
-  <script src="js/board_3d.js?v=3.9.1"></script>
-  <script src="js/demo_animator.js?v=3.9.1"></script>
-  <script src="js/k230_checker.js?v=3.9.1"></script>
+  <script src="js/k230_pinout_data.js?v=4.0.0"></script>
+  <script src="js/pinout_diagram.js?v=4.0.0"></script>
+  <script src="js/fields_apple.js?v=4.0.0"></script>
+  <script src="js/board_3d.js?v=4.0.0"></script>
+  <script src="js/demo_animator.js?v=4.0.0"></script>
+  <script src="js/k230_checker.js?v=4.0.0"></script>
 
   <!-- K230 积木、生态传感器积木、代码生成器、例程、教程、串口与应用逻辑 -->
-  <script src="js/blocks_k230.js?v=3.9.1"></script>
-  <script src="js/blocks_mp_basic.js?v=3.9.1"></script>
-  <script src="js/blocks_k230_modules.js?v=3.9.1"></script>
-  <script src="js/blocks_ecosystem.js?v=3.9.1"></script>
-  <script src="js/generator_k230.js?v=3.9.1"></script>
-  <script src="js/generator_mp_basic.js?v=3.9.1"></script>
-  <script src="js/generator_k230_modules.js?v=3.9.1"></script>
-  <script src="js/generator_ecosystem.js?v=3.9.1"></script>
-  <script src="js/examples.js?v=3.9.1"></script>
-  <script src="js/tutorial_data.js?v=3.9.1"></script>
-  <script src="js/k230_libs_bundle.js?v=3.9.1"></script>
-  <script src="js/serial_k230.js?v=3.9.1"></script>
-  <script src="js/option_tooltips.js?v=3.9.1"></script>
-  <script src="js/updater_ui.js?v=3.9.1"></script>
-  <script src="js/app.js?v=3.9.1"></script>
+  <script src="js/blocks_k230.js?v=4.0.0"></script>
+  <script src="js/blocks_mp_basic.js?v=4.0.0"></script>
+  <script src="js/blocks_k230_modules.js?v=4.0.0"></script>
+  <script src="js/blocks_ecosystem.js?v=4.0.0"></script>
+  <script src="js/generator_k230.js?v=4.0.0"></script>
+  <script src="js/generator_mp_basic.js?v=4.0.0"></script>
+  <script src="js/generator_k230_modules.js?v=4.0.0"></script>
+  <script src="js/generator_ecosystem.js?v=4.0.0"></script>
+  <script src="js/examples.js?v=4.0.0"></script>
+  <script src="js/tutorial_data.js?v=4.0.0"></script>
+  <script src="js/k230_libs_bundle.js?v=4.0.0"></script>
+  <script src="js/serial_k230.js?v=4.0.0"></script>
+  <script src="js/option_tooltips.js?v=4.0.0"></script>
+  <script src="js/updater_ui.js?v=4.0.0"></script>
+  <script src="js/extensions_catalog.js?v=4.0.0"></script>
+  <script src="js/app.js?v=4.0.0"></script>
 </body>
 </html>

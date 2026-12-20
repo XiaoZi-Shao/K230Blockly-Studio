@@ -102,7 +102,7 @@
         { type: 'field_k230_pin', name: 'ECHO', value: '33', mode: 'GPIO' }
       ],
       output: 'Number',
-      colour: '#10B981',
+      colour: '#059669',
       tooltip: '测量前方障碍物距离，范围约 2~400 厘米，超时返回 -1'
     },
     {
@@ -112,7 +112,7 @@
         { type: 'field_k230_pin', name: 'PIN', value: '34', mode: 'GPIO' }
       ],
       output: 'Boolean',
-      colour: '#10B981',
+      colour: '#059669',
       tooltip: '检测到人体移动时返回 True，常用于智能楼道灯与安防报警'
     },
     {
@@ -123,7 +123,7 @@
         { type: 'field_k230_pin', name: 'PIN', value: '32', mode: 'GPIO' }
       ],
       output: 'Boolean',
-      colour: '#10B981',
+      colour: '#059669',
       tooltip: '智能小车必备：红外避障或红外寻迹传感器'
     },
     {
@@ -134,7 +134,7 @@
         { type: 'field_k230_pin', name: 'PIN', value: '21', mode: 'GPIO' }
       ],
       output: 'Boolean',
-      colour: '#10B981',
+      colour: '#059669',
       tooltip: '适配 Mind+ / Gravity 常见数字开关类交互模块'
     },
     {
@@ -146,7 +146,7 @@
         { type: 'field_slider', name: 'MAX_VAL', value: 100, min: 10, max: 255, precision: 1, unit: '' }
       ],
       output: 'Number',
-      colour: '#10B981',
+      colour: '#059669',
       tooltip: '读取旋钮或摇杆的模拟角度，自动映射到指定数值范围'
     },
     {
@@ -157,7 +157,7 @@
         { type: 'field_dropdown', name: 'AXIS', options: [['X 轴加速度', 'ax'], ['Y 轴加速度', 'ay'], ['Z 轴加速度', 'az'], ['X 轴倾角', 'pitch'], ['Y 轴倾角', 'roll']] }
       ],
       output: 'Number',
-      colour: '#10B981',
+      colour: '#059669',
       tooltip: '读取 MPU6050 六轴陀螺仪加速度或倾角，支持自由切换 0x68 / 0x69 地址。'
     },
     {
@@ -167,7 +167,7 @@
         { type: 'field_dropdown', name: 'UART_ID', options: [['UART1 (Pin8/10 推荐)', '1'], ['UART2 (Pin3/5)', '2']] }
       ],
       output: 'String',
-      colour: '#10B981',
+      colour: '#059669',
       tooltip: '读取串口 RFID / NFC 刷卡模块的卡号字符串，可自由切换 UART1 或 UART2 接口。'
     },
 
@@ -181,7 +181,7 @@
       ],
       previousStatement: null,
       nextStatement: null,
-      colour: '#F59E0B',
+      colour: '#0284C7',
       tooltip: '初始化 SSD1306 OLED 小屏幕（I2C2），可自由切换 128×64 / 128×32 尺寸与 I2C 地址（默认 0x3C）。'
     },
     {
@@ -195,7 +195,7 @@
       inputsInline: true,
       previousStatement: null,
       nextStatement: null,
-      colour: '#F59E0B',
+      colour: '#0284C7',
       tooltip: '在 SSD1306 OLED 屏幕指定坐标显示英文或数字并自动刷新'
     },
     {
@@ -203,7 +203,7 @@
       message0: '🧹 清空 OLED 屏幕显示',
       previousStatement: null,
       nextStatement: null,
-      colour: '#F59E0B',
+      colour: '#0284C7',
       tooltip: '将 OLED 屏幕全部清黑'
     },
     {
@@ -263,7 +263,7 @@
       ],
       previousStatement: null,
       nextStatement: null,
-      colour: '#F59E0B',
+      colour: '#D97706',
       tooltip: '初始化 DFPlayer Mini MP3 语音模块（9600 波特率），可自由选择连接 UART1 或 UART2 串口。'
     },
     {
@@ -275,7 +275,7 @@
       ],
       previousStatement: null,
       nextStatement: null,
-      colour: '#F59E0B',
+      colour: '#D97706',
       tooltip: '播放 TF 卡中指定编号的 MP3 音频，并设置 0~30 安全音量'
     },
     {
@@ -288,7 +288,7 @@
       inputsInline: true,
       previousStatement: null,
       nextStatement: null,
-      colour: '#F59E0B',
+      colour: '#D97706',
       tooltip: '驱动 Gravity I2C 中文语音合成模块（地址 0x40）直接播报中文句子'
     },
     {

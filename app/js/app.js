@@ -11,10 +11,10 @@
   const NUM = (n) => ({ shadow: { type: 'math_number', fields: { NUM: n } } });
   const TXT = (s) => ({ shadow: { type: 'text', fields: { TEXT: s } } });
 
-  const TOOLBOX = {
-    kind: 'categoryToolbox',
-    contents: [
-      // ==================== 第一层：中小学最基础通用积木（硬件 IO + 传感 + 执行 + 基础语法） ====================
+  // v4.0: 左侧基础积木箱（仅保留 CanMV K230 主板板载能力 + MicroPython 核心语法 + 教学案例）
+  // 外接电子元器件模块已全部迁入「电子元器件扩展中心」，按需添加后在左侧生成以该元器件命名的专属分区
+  const BASE_TOOLBOX_CONTENTS = [
+      // ==================== 第一层：CanMV K230 板载基础 ====================
       {
         kind: 'category', name: '🚀 开始与基础', colour: '#475569',
         contents: [
@@ -27,80 +27,26 @@
         ]
       },
       {
-        kind: 'category', name: '🔌 引脚输入输出', colour: '#2563EB',
+        kind: 'category', name: '🔌 板载引脚 IO', colour: '#2563EB',
         contents: [
+          { kind: 'block', type: 'k230_led_set' },
+          { kind: 'block', type: 'k230_key_pressed' },
           { kind: 'block', type: 'k230_pin_write' },
           { kind: 'block', type: 'k230_pin_read' },
           { kind: 'block', type: 'k230_adc_read_raw' },
           { kind: 'block', type: 'k230_adc_read_v' },
           { kind: 'block', type: 'k230_pwm_set', inputs: { FREQ: NUM(1000), DUTY: NUM(50) } },
           { kind: 'block', type: 'k230_pwm_deinit' },
-          { kind: 'block', type: 'k230_led_set' },
-          { kind: 'block', type: 'k230_key_pressed' },
-          { kind: 'block', type: 'k230_fpioa_set' }
-        ]
-      },
-      {
-        kind: 'category', name: '🌡️ 环境与传感', colour: '#10B981',
-        contents: [
-          { kind: 'block', type: 'eco_dht_read' },
-          { kind: 'block', type: 'eco_ds18b20_read' },
-          { kind: 'block', type: 'eco_hcsr04_read' },
-          { kind: 'block', type: 'eco_pir_read' },
-          { kind: 'block', type: 'eco_ir_obstacle_read' },
-          { kind: 'block', type: 'eco_touch_tilt_read' },
-          { kind: 'block', type: 'eco_rotary_knob_read' },
-          { kind: 'block', type: 'eco_bh1750_read' },
-          { kind: 'block', type: 'eco_bmp280_read' },
-          { kind: 'block', type: 'eco_mq_gas_read' },
-          { kind: 'block', type: 'eco_env_analog_read' },
-          { kind: 'block', type: 'eco_env_digital_read' },
-          { kind: 'block', type: 'eco_mpu6050_read' },
-          { kind: 'block', type: 'eco_rfid_read' },
-          { kind: 'block', type: 'k230_scd4x_init' },
-          { kind: 'block', type: 'k230_scd4x_measure' },
-          { kind: 'block', type: 'k230_scd4x_value' },
-          { kind: 'block', type: 'k230_touch_read' },
-          { kind: 'block', type: 'k230_touch_info' }
-        ]
-      },
-      {
-        kind: 'category', name: '💡 灯光与声音', colour: '#F59E0B',
-        contents: [
-          { kind: 'block', type: 'eco_rgb_led_set' },
-          { kind: 'block', type: 'eco_traffic_light_set' },
-          { kind: 'block', type: 'k230_neopixel_init' },
-          { kind: 'block', type: 'k230_neopixel_fill_slider' },
-          { kind: 'block', type: 'k230_neopixel_fill', inputs: { R: NUM(255), G: NUM(0), B: NUM(0) } },
-          { kind: 'block', type: 'k230_neopixel_pixel', inputs: { IDX: NUM(0), R: NUM(0), G: NUM(255), B: NUM(0) } },
-          { kind: 'block', type: 'k230_neopixel_write' },
-          { kind: 'block', type: 'k230_neopixel_clear' },
-          { kind: 'block', type: 'eco_oled_init' },
-          { kind: 'block', type: 'eco_oled_text', inputs: { TEXT: TXT('Hello K230!') } },
-          { kind: 'block', type: 'eco_oled_clear' },
-          { kind: 'block', type: 'k230_buzzer_note', inputs: { MS: NUM(300) } },
-          { kind: 'block', type: 'k230_buzzer_freq', inputs: { FREQ: NUM(440) } },
-          { kind: 'block', type: 'k230_buzzer_stop' },
+          { kind: 'block', type: 'k230_fpioa_set' },
           { kind: 'block', type: 'k230_audio_play_wav' },
-          { kind: 'block', type: 'eco_dfplayer_init' },
-          { kind: 'block', type: 'eco_dfplayer_play' },
-          { kind: 'block', type: 'eco_tts_speak', inputs: { TEXT: TXT('你好，欢迎来到人工智能课堂') } }
+          { kind: 'block', type: 'k230_chip_temp' },
+          { kind: 'block', type: 'k230_chip_id' }
         ]
       },
-      {
-        kind: 'category', name: '⚙️ 电机与执行', colour: '#F43F5E',
-        contents: [
-          { kind: 'block', type: 'k230_servo_angle_slider' },
-          { kind: 'block', type: 'k230_servo_angle', inputs: { ANGLE: NUM(0) } },
-          { kind: 'block', type: 'k230_relay_set' },
-          { kind: 'block', type: 'eco_digital_actuator' },
-          { kind: 'block', type: 'k230_pymotors_dc', inputs: { IDX: NUM(0), SPD: NUM(3000) } },
-          { kind: 'block', type: 'k230_pymotors_servo', inputs: { IDX: NUM(0), DEG: NUM(90) } },
-          { kind: 'block', type: 'k230_pymotors_brake', inputs: { IDX: NUM(0) } },
-          { kind: 'block', type: 'k230_car_move', inputs: { SPEED: NUM(3000) } },
-          { kind: 'block', type: 'k230_pymotors_stepper', inputs: { STEPS: NUM(100) } }
-        ]
-      },
+
+      { kind: 'sep' },
+
+      // ==================== 第二层：编程逻辑与基础语法 ====================
       {
         kind: 'category', name: '🔀 逻辑', colour: '#4C97FF',
         contents: [
@@ -157,28 +103,13 @@
         ]
       },
       { kind: 'category', name: '📦 变量', colour: '#FF8C1A', custom: 'VARIABLE' },
+      { kind: 'category', name: '🧩 函数', colour: '#FF6680', custom: 'PROCEDURE' },
 
       { kind: 'sep' },
 
-      // ==================== 第二层：进阶功能（网络、视觉、存储、通信、数据结构、底层） ====================
+      // ==================== 第三层：板载 AI 视觉、WiFi、时钟、存储与总线 ====================
       {
-        kind: 'category', name: '📶 网络与物联网', colour: '#6366F1',
-        contents: [
-          { kind: 'block', type: 'k230_wifi_config' },
-          { kind: 'block', type: 'k230_wifi_connect' },
-          { kind: 'block', type: 'k230_wifi_isconnected' },
-          { kind: 'block', type: 'k230_wifi_ip' },
-          { kind: 'block', type: 'k230_wifi_reconnect_check' },
-          { kind: 'block', type: 'k230_ntp_sync' },
-          { kind: 'block', type: 'k230_mqtt_connect' },
-          { kind: 'block', type: 'k230_mqtt_publish', inputs: { TOPIC: TXT('/public/01Studio/1'), MSG: TXT('Hello 01Studio!') } },
-          { kind: 'block', type: 'k230_mqtt_subscribe', inputs: { TOPIC: TXT('/public/01Studio/2') } },
-          { kind: 'block', type: 'k230_http_request', inputs: { PATH: TXT('/api/commands?device_id=kp05') } },
-          { kind: 'block', type: 'k230_socket_tcp_send', inputs: { IP: TXT('192.168.1.100'), PORT: NUM(8080), DATA: TXT('Hello K230') } }
-        ]
-      },
-      {
-        kind: 'category', name: '📷 视觉与图像', colour: '#06B6D4',
+        kind: 'category', name: '📷 机器视觉', colour: '#06B6D4',
         contents: [
           { kind: 'block', type: 'k230_cam_init' },
           { kind: 'block', type: 'k230_cam_snapshot' },
@@ -205,12 +136,33 @@
         ]
       },
       {
-        kind: 'category', name: '💾 存储与时钟', colour: '#14B8A6',
+        kind: 'category', name: '📶 WiFi 与物联网', colour: '#6366F1',
         contents: [
+          { kind: 'block', type: 'k230_wifi_config' },
+          { kind: 'block', type: 'k230_wifi_connect' },
+          { kind: 'block', type: 'k230_wifi_isconnected' },
+          { kind: 'block', type: 'k230_wifi_ip' },
+          { kind: 'block', type: 'k230_wifi_reconnect_check' },
+          { kind: 'block', type: 'k230_mqtt_connect' },
+          { kind: 'block', type: 'k230_mqtt_publish', inputs: { TOPIC: TXT('/public/01Studio/1'), MSG: TXT('Hello 01Studio!') } },
+          { kind: 'block', type: 'k230_mqtt_subscribe', inputs: { TOPIC: TXT('/public/01Studio/2') } },
+          { kind: 'block', type: 'k230_http_request', inputs: { PATH: TXT('/api/commands?device_id=kp05') } },
+          { kind: 'block', type: 'k230_socket_tcp_send', inputs: { IP: TXT('192.168.1.100'), PORT: NUM(8080), DATA: TXT('Hello K230') } }
+        ]
+      },
+      {
+        kind: 'category', name: '🕐 时钟与对时', colour: '#0D9488',
+        contents: [
+          { kind: 'block', type: 'k230_ntp_sync' },
           { kind: 'block', type: 'k230_rtc_get_str' },
           { kind: 'block', type: 'k230_rtc_get_part' },
           { kind: 'block', type: 'k230_rtc_recover' },
-          { kind: 'block', type: 'k230_rtc_save' },
+          { kind: 'block', type: 'k230_rtc_save' }
+        ]
+      },
+      {
+        kind: 'category', name: '💾 文件与存储', colour: '#14B8A6',
+        contents: [
           { kind: 'block', type: 'mp_file_write', inputs: { PATH: TXT('/sdcard/log.txt'), CONTENT: TXT('hello\n') } },
           { kind: 'block', type: 'mp_file_read', inputs: { PATH: TXT('/sdcard/log.txt') } },
           { kind: 'block', type: 'k230_file_exists', inputs: { PATH: TXT('/sdcard/data.csv') } },
@@ -220,19 +172,17 @@
         ]
       },
       {
-        kind: 'category', name: '📡 串口与总线', colour: '#0EA5E9',
+        kind: 'category', name: '🔌 串口与总线', colour: '#0EA5E9',
         contents: [
           { kind: 'block', type: 'k230_i2c_init' },
           { kind: 'block', type: 'eco_generic_i2c_read' },
           { kind: 'block', type: 'k230_uart_init' },
           { kind: 'block', type: 'k230_uart_write', inputs: { DATA: TXT('Hello 01Studio!') } },
-          { kind: 'block', type: 'k230_uart_read' },
-          { kind: 'block', type: 'k230_chip_id' },
-          { kind: 'block', type: 'k230_chip_temp' }
+          { kind: 'block', type: 'k230_uart_read' }
         ]
       },
       {
-        kind: 'category', name: '📋 列表与字典', colour: '#7C3AED',
+        kind: 'category', name: '📋 列表与集合', colour: '#7C3AED',
         contents: [
           { kind: 'block', type: 'mp_list_empty' },
           { kind: 'block', type: 'lists_create_with' },
@@ -245,7 +195,12 @@
           { kind: 'block', type: 'mp_list_remove' },
           { kind: 'block', type: 'mp_list_sort' },
           { kind: 'block', type: 'mp_tuple_pair', inputs: { A: NUM(0), B: NUM(0) } },
-          { kind: 'block', type: 'mp_set_from' },
+          { kind: 'block', type: 'mp_set_from' }
+        ]
+      },
+      {
+        kind: 'category', name: '🗂️ 字典与 JSON', colour: '#6D28D9',
+        contents: [
           { kind: 'block', type: 'mp_dict_empty' },
           { kind: 'block', type: 'mp_dict_set', inputs: { KEY: TXT('temp'), VAL: NUM(25) } },
           { kind: 'block', type: 'mp_dict_get', inputs: { KEY: TXT('temp'), DEF: NUM(0) } },
@@ -255,7 +210,6 @@
           { kind: 'block', type: 'mp_json_loads', inputs: { TEXT: TXT('{"id":"pump1","action":"on"}') } }
         ]
       },
-      { kind: 'category', name: '🧩 函数', colour: '#FF6680', custom: 'PROCEDURE' },
       {
         kind: 'category', name: '🧰 底层系统', colour: '#0F766E',
         contents: [
@@ -291,12 +245,22 @@
 
       { kind: 'sep' },
 
-      // ==================== 第三层：专属课题项目积木（单独归类排在最后） ====================
+      // ==================== 第四层：官方教学案例库 ====================
       {
-        kind: 'category', name: '🌱 专题与案例', colour: '#059669',
+        kind: 'category', name: '📚 教学案例库', colour: '#059669',
         contents: [
-          { kind: 'label', text: '📚 18套官方与教学案例（点击一键载入）', 'web-class': 'k230-flyout-section-label' },
+          { kind: 'label', text: '🤖 AI 视觉与板载实验（免外接元器件）', 'web-class': 'k230-flyout-section-label' },
+          { kind: 'button', text: '▶ ⑬ AI视觉：KPU 实时人脸检测', callbackKey: 'load_ex_ai_face_detect', 'web-class': 'k230-example-flyout-btn' },
+          { kind: 'button', text: '▶ ⑭ AI视觉：KPU 老人跌倒检测报警', callbackKey: 'load_ex_ai_falldown_alarm', 'web-class': 'k230-example-flyout-btn' },
+          { kind: 'button', text: '▶ ⑮ AI视觉：KPU 手掌检测蓝灯交互', callbackKey: 'load_ex_ai_hand_gesture', 'web-class': 'k230-example-flyout-btn' },
+          { kind: 'button', text: '▶ ⑯ AI视觉：KPU 车牌检测识别', callbackKey: 'load_ex_ai_licence_plate', 'web-class': 'k230-example-flyout-btn' },
+          { kind: 'button', text: '▶ ⑰ AI视觉：YOLOv8n 物体实时检测', callbackKey: 'load_ex_ai_yolov8_object', 'web-class': 'k230-example-flyout-btn' },
+          { kind: 'button', text: '▶ ⑱ 基础实验：芯片温度与 WAV 播报', callbackKey: 'load_ex_audio_temp_monitor', 'web-class': 'k230-example-flyout-btn' },
           { kind: 'button', text: '▶ ① 入门：板载蓝灯闪烁 (GPIO52)', callbackKey: 'load_ex_blink_led', 'web-class': 'k230-example-flyout-btn' },
+          { kind: 'button', text: '▶ ⑨ 物联网：WiFi + MQTT 远程上报', callbackKey: 'load_ex_mqtt_iot', 'web-class': 'k230-example-flyout-btn' },
+          { kind: 'button', text: '▶ ⑩ 视觉：摄像头识别二维码', callbackKey: 'load_ex_vision_qrcode', 'web-class': 'k230-example-flyout-btn' },
+          { kind: 'button', text: '▶ ⑪ 视觉：摄像头红色追踪报警', callbackKey: 'load_ex_vision_color', 'web-class': 'k230-example-flyout-btn' },
+          { kind: 'label', text: '🧩 传感器综合案例（载入时自动加载对应扩展）', 'web-class': 'k230-flyout-section-label' },
           { kind: 'button', text: '▶ ② 入门：十字路口红绿灯', callbackKey: 'load_ex_traffic_light', 'web-class': 'k230-example-flyout-btn' },
           { kind: 'button', text: '▶ ③ 声光：按键控制蜂鸣器与彩灯', callbackKey: 'load_ex_neopixel_buzzer', 'web-class': 'k230-example-flyout-btn' },
           { kind: 'button', text: '▶ ④ 传感：超声波感应垃圾桶 (舵机)', callbackKey: 'load_ex_smart_trashbin', 'web-class': 'k230-example-flyout-btn' },
@@ -304,40 +268,54 @@
           { kind: 'button', text: '▶ ⑥ 传感：OLED 桌面温湿度气象站', callbackKey: 'load_ex_oled_weather', 'web-class': 'k230-example-flyout-btn' },
           { kind: 'button', text: '▶ ⑦ 语音：智能中文播报电子门铃', callbackKey: 'load_ex_voice_doorbell', 'web-class': 'k230-example-flyout-btn' },
           { kind: 'button', text: '▶ ⑧ 小车：超声波智能避障四驱车', callbackKey: 'load_ex_smart_car', 'web-class': 'k230-example-flyout-btn' },
-          { kind: 'button', text: '▶ ⑨ 物联网：WiFi + MQTT 远程上报', callbackKey: 'load_ex_mqtt_iot', 'web-class': 'k230-example-flyout-btn' },
-          { kind: 'button', text: '▶ ⑩ AI视觉：摄像头识别二维码', callbackKey: 'load_ex_vision_qrcode', 'web-class': 'k230-example-flyout-btn' },
-          { kind: 'button', text: '▶ ⑪ AI视觉：摄像头红色追踪报警', callbackKey: 'load_ex_vision_color', 'web-class': 'k230-example-flyout-btn' },
-          { kind: 'button', text: '▶ ⑫ 综合专题：智慧农业全自动监测', callbackKey: 'load_ex_smart_farm', 'web-class': 'k230-example-flyout-btn' },
-          { kind: 'button', text: '▶ ⑬ AI视觉：KPU 实时人脸检测', callbackKey: 'load_ex_ai_face_detect', 'web-class': 'k230-example-flyout-btn' },
-          { kind: 'button', text: '▶ ⑭ AI视觉：KPU 老人跌倒检测报警', callbackKey: 'load_ex_ai_falldown_alarm', 'web-class': 'k230-example-flyout-btn' },
-          { kind: 'button', text: '▶ ⑮ AI视觉：KPU 手掌检测蓝灯交互', callbackKey: 'load_ex_ai_hand_gesture', 'web-class': 'k230-example-flyout-btn' },
-          { kind: 'button', text: '▶ ⑯ AI视觉：KPU 车牌检测识别', callbackKey: 'load_ex_ai_licence_plate', 'web-class': 'k230-example-flyout-btn' },
-          { kind: 'button', text: '▶ ⑰ AI视觉：YOLOv8n 物体实时检测', callbackKey: 'load_ex_ai_yolov8_object', 'web-class': 'k230-example-flyout-btn' },
-          { kind: 'button', text: '▶ ⑱ 基础实验：芯片温度与 WAV 播报', callbackKey: 'load_ex_audio_temp_monitor', 'web-class': 'k230-example-flyout-btn' },
-          { kind: 'label', text: '🌱 智慧农业专用积木', 'web-class': 'k230-flyout-section-label' },
-          { kind: 'block', type: 'k230_cloud_config' },
-          { kind: 'block', type: 'k230_cloud_upload_sensor' },
-          { kind: 'block', type: 'k230_cloud_poll_commands' },
-          { kind: 'block', type: 'k230_soil_humidity_pct' },
-          { kind: 'block', type: 'k230_soil_voltage' },
-          { kind: 'block', type: 'k230_light_voltage' },
-          { kind: 'block', type: 'k230_motor6612_init' },
-          { kind: 'block', type: 'k230_pump_water_sec', inputs: { SEC: NUM(3) } },
-          { kind: 'block', type: 'k230_pump_control', inputs: { DUTY: NUM(80), DUR: NUM(3) } },
-          { kind: 'block', type: 'k230_fan_control', inputs: { DUTY: NUM(100), DUR: NUM(0) } },
-          { kind: 'block', type: 'k230_process_auto_off' },
-          { kind: 'block', type: 'k230_motor_cleanup' },
-          { kind: 'block', type: 'k230_hardware_control', inputs: { TARGET: TXT('pump1'), ACTION: TXT('on'), DUR: NUM(5) } },
-          { kind: 'block', type: 'k230_strategy_config' },
-          { kind: 'block', type: 'k230_strategy_levels' },
-          { kind: 'block', type: 'k230_strategy_run' },
-          { kind: 'block', type: 'k230_csv_init' },
-          { kind: 'block', type: 'k230_csv_append_sensor' },
-          { kind: 'block', type: 'k230_buffer_resend' }
+          { kind: 'button', text: '▶ ⑫ 综合专题：智慧农业全自动监测', callbackKey: 'load_ex_smart_farm', 'web-class': 'k230-example-flyout-btn' }
         ]
       }
-    ]
-  };
+  ];
+
+  // v4.0: 动态扩展持久化与按需构建积木箱
+  const EXT_STORAGE_KEY = 'k230_enabled_extensions_v1';
+  let enabledExtensions = [];
+
+  function loadEnabledExtensions() {
+    try {
+      const raw = localStorage.getItem(EXT_STORAGE_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      if (Array.isArray(parsed) && window.K230_EXTENSIONS) {
+        enabledExtensions = parsed.filter((id) => !!window.K230_EXTENSIONS.byId(id));
+        return;
+      }
+    } catch (_) {}
+    enabledExtensions = [];
+  }
+
+  function saveEnabledExtensions() {
+    try {
+      localStorage.setItem(EXT_STORAGE_KEY, JSON.stringify(enabledExtensions));
+    } catch (_) {}
+  }
+
+  function buildToolbox() {
+    const contents = BASE_TOOLBOX_CONTENTS.slice();
+    if (window.K230_EXTENSIONS && enabledExtensions.length > 0) {
+      contents.push({ kind: 'sep' });
+      enabledExtensions.forEach((id) => {
+        const ext = window.K230_EXTENSIONS.byId(id);
+        if (ext) {
+          contents.push({
+            kind: 'category',
+            name: ext.categoryName,
+            colour: ext.colour,
+            contents: ext.blocks
+          });
+        }
+      });
+    }
+    return { kind: 'categoryToolbox', contents };
+  }
+
+  loadEnabledExtensions();
+  let activeToolbox = buildToolbox();
 
   // 自定义高颜值亮色 & 暗色 Zelos 主题
   const lightTheme = Blockly.Theme.defineTheme('k230Light', {
@@ -400,7 +378,7 @@
 
   // 注入 Blockly 工作区 (Zelos 现代圆润积木)
   const workspace = Blockly.inject('blocklyDiv', {
-    toolbox: TOOLBOX,
+    toolbox: activeToolbox,
     renderer: 'apple_glass',
     theme: lightTheme,
     media: 'vendor/blockly/media/',
@@ -411,14 +389,14 @@
   });
 
 
-  // v3.7: 商业级左侧分类栏（精确同色系柔光高亮，高对比度文字永不被遮挡）
-  (function enhanceToolboxCategoryPills() {
+  // v4.0: 商业级左侧分类栏（支持动态添加/移除元器件扩展后即时重绘同色系圆点与高亮）
+  function enhanceToolboxCategoryPills(tbConfig) {
     function hexToRgb(hex) {
       const m = (hex || '#3b82f6').replace('#', '');
       const n = parseInt(m.length === 3 ? m.split('').map(c => c + c).join('') : m, 16);
       return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
     }
-    const catMeta = (TOOLBOX.contents || []).filter(c => c.kind === 'category');
+    const catMeta = ((tbConfig || activeToolbox).contents || []).filter(c => c.kind === 'category');
     const domCats = document.querySelectorAll('.blocklyToolboxCategory');
     domCats.forEach((el, idx) => {
       const col = (catMeta[idx] && catMeta[idx].colour) ? catMeta[idx].colour : '#3b82f6';
@@ -430,14 +408,16 @@
       el.style.setProperty('--cat-border-active', `rgba(${r}, ${g}, ${b}, 0.65)`);
       el.style.setProperty('--cat-dot-glow', `rgba(${r}, ${g}, ${b}, 0.24)`);
       el.style.borderLeft = 'none';
-      if (!el.querySelector('.k230-cat-dot')) {
-        const dot = document.createElement('span');
+      let dot = el.querySelector('.k230-cat-dot');
+      if (!dot) {
+        dot = document.createElement('span');
         dot.className = 'k230-cat-dot';
-        dot.style.backgroundColor = col;
         el.insertBefore(dot, el.firstChild);
       }
+      dot.style.backgroundColor = col;
     });
-  })();
+  }
+  enhanceToolboxCategoryPills(activeToolbox);
 
   // v3.6: 在 Blockly.inject() 之后动态插入最高优先级样式表（#blocklyDiv ID 权重 + 小写主题类名），彻底终结白底白字
   (function injectPostBlocklyContrastFix() {
@@ -521,7 +501,7 @@
   function refreshCode() {
     const header =
 `# -*- coding: utf-8 -*-
-# Generated by K230Blockly Studio v3.9 (01Studio CanMV K230)
+# Generated by K230Blockly Studio v4.0 (01Studio CanMV K230)
 # 教程参考: https://wiki.01studio.cc/docs/canmv_k230
 
 `;
@@ -545,11 +525,16 @@
   function loadExample(key) {
     const ex = window.K230_EXAMPLES && window.K230_EXAMPLES[key];
     if (!ex) return;
+    const autoAdded = ensureExtensionsForWorkspace(ex.workspace);
     workspace.clear();
     Blockly.serialization.workspaces.load(ex.workspace, workspace);
     workspace.scrollCenter();
     refreshCode();
-    showToast('已加载例程：' + ex.title);
+    if (autoAdded.length > 0) {
+      showToast('已加载例程：' + ex.title + '（已自动启用 ' + autoAdded.join('、') + ' 扩展）');
+    } else {
+      showToast('已加载例程：' + ex.title);
+    }
   }
 
   function downloadFile(filename, content, mime) {
@@ -661,17 +646,28 @@
     setTimeout(syncFlyoutPinDockPosition, 30);
   }
 
+  // v3.9.2: 在捕获/冒泡阶段直接拦截 pointerdown/mousedown/touchstart，彻底杜绝点击“钉住”时 Blockly 误判为点击画布外部而关闭抽屉
+  if (flyoutPinDock) {
+    ['pointerdown', 'mousedown', 'touchstart'].forEach((evtName) => {
+      flyoutPinDock.addEventListener(evtName, (e) => {
+        e.stopPropagation();
+      });
+    });
+  }
+
   if (btnPinFlyout) {
-    btnPinFlyout.addEventListener('click', (e) => {
+    btnPinFlyout.addEventListener('pointerdown', (e) => {
       e.stopPropagation();
+      e.preventDefault();
       applyFlyoutPinState(!flyoutPinned);
       showToast(flyoutPinned ? '已钉住积木区（常驻显示）' : '已取消钉住（自动收起）');
     });
   }
 
   if (btnHideFlyout) {
-    btnHideFlyout.addEventListener('click', (e) => {
+    btnHideFlyout.addEventListener('pointerdown', (e) => {
       e.stopPropagation();
+      e.preventDefault();
       if (flyoutPinned) applyFlyoutPinState(false);
       const tb = workspace.getToolbox();
       if (tb) {
@@ -729,6 +725,8 @@
     if (btnModeBlocks) btnModeBlocks.classList.toggle('active', !isCode);
     if (btnModeCode) btnModeCode.classList.toggle('active', isCode);
     if (blocklyDivEl) blocklyDivEl.style.visibility = isCode ? 'hidden' : 'visible';
+    const extDockBtn = document.getElementById('btnOpenExtensionsDock');
+    if (extDockBtn) extDockBtn.hidden = isCode;
     if (codeEditorPane) codeEditorPane.hidden = !isCode;
     if (statusModeLabel) statusModeLabel.textContent = isCode ? '代码编写模式' : '图形化模式';
 
@@ -843,6 +841,7 @@
       try {
         const json = JSON.parse(reader.result);
         setEditorMode('blocks');
+        ensureExtensionsForWorkspace(json);
         workspace.clear();
         Blockly.serialization.workspaces.load(json, workspace);
         refreshCode();
@@ -1836,9 +1835,198 @@
     });
   }
 
-  // 启动时应用已保存的软件配置
+  // ==================== v4.0: 电子元器件扩展中心（按需加载外接传感器/屏幕/电机分区） ====================
+  const extensionModal = document.getElementById('extensionModal');
+  const extSearchInput = document.getElementById('extSearchInput');
+  const extGroupTabs = document.getElementById('extGroupTabs');
+  const extCardGrid = document.getElementById('extCardGrid');
+  const extModalCountText = document.getElementById('extModalCountText');
+  const extDockCount = document.getElementById('extDockCount');
+  const btnClearAllExts = document.getElementById('btnClearAllExts');
+  let activeExtGroup = 'all';
+
+  function syncExtensionBadges() {
+    const cnt = enabledExtensions.length;
+    if (extDockCount) {
+      extDockCount.textContent = String(cnt);
+      extDockCount.classList.toggle('has-ext', cnt > 0);
+    }
+    if (extModalCountText) {
+      extModalCountText.textContent = `当前已添加 ${cnt} / ${(window.K230_EXTENSIONS ? window.K230_EXTENSIONS.CATALOG.length : 22)} 个外接元器件扩展`;
+    }
+    if (btnClearAllExts) {
+      btnClearAllExts.hidden = cnt === 0;
+    }
+  }
+
+  function refreshToolbox() {
+    activeToolbox = buildToolbox();
+    workspace.updateToolbox(activeToolbox);
+    enhanceToolboxCategoryPills(activeToolbox);
+    // 重新应用抽屉缩放比例与钉住状态
+    try {
+      const cfg = window.K230_IDE_SETTINGS || loadIdeSettings();
+      const tb = workspace.getToolbox();
+      const flyout = tb ? tb.getFlyout() : null;
+      const fws = flyout && flyout.getWorkspace ? flyout.getWorkspace() : null;
+      if (fws && fws.setScale) fws.setScale(parseFloat(cfg.flyoutScale) || 0.86);
+      if (flyout) flyout.autoClose = !flyoutPinned;
+    } catch (_) {}
+    syncExtensionBadges();
+    setTimeout(syncFlyoutPinDockPosition, 40);
+  }
+
+  function ensureExtensionsForWorkspace(wsJson) {
+    if (!window.K230_EXTENSIONS || !wsJson) return [];
+    const needed = window.K230_EXTENSIONS.detectExtensionsInWorkspaceJson(wsJson);
+    const addedNames = [];
+    needed.forEach((id) => {
+      if (!enabledExtensions.includes(id)) {
+        enabledExtensions.push(id);
+        const ext = window.K230_EXTENSIONS.byId(id);
+        if (ext) addedNames.push(ext.name);
+      }
+    });
+    if (addedNames.length > 0) {
+      saveEnabledExtensions();
+      refreshToolbox();
+    }
+    return addedNames;
+  }
+
+  function toggleExtension(extId) {
+    if (!window.K230_EXTENSIONS) return;
+    const ext = window.K230_EXTENSIONS.byId(extId);
+    if (!ext) return;
+    const idx = enabledExtensions.indexOf(extId);
+    if (idx === -1) {
+      enabledExtensions.push(extId);
+      saveEnabledExtensions();
+      refreshToolbox();
+      showToast(`已添加「${ext.categoryName}」积木分区到左侧工具栏`);
+    } else {
+      enabledExtensions.splice(idx, 1);
+      saveEnabledExtensions();
+      refreshToolbox();
+      showToast(`已移除「${ext.name}」扩展分区`);
+    }
+    renderExtensionModal();
+  }
+
+  function renderExtensionGroupTabs() {
+    if (!extGroupTabs || !window.K230_EXTENSIONS) return;
+    extGroupTabs.innerHTML = '';
+    window.K230_EXTENSIONS.GROUPS.forEach((grp) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ext-group-tab' + (grp.id === activeExtGroup ? ' active' : '');
+      const total = grp.id === 'all'
+        ? window.K230_EXTENSIONS.CATALOG.length
+        : window.K230_EXTENSIONS.CATALOG.filter((c) => c.group === grp.id).length;
+      btn.textContent = `${grp.label || grp.name} (${total})`;
+      btn.addEventListener('click', () => {
+        activeExtGroup = grp.id;
+        renderExtensionGroupTabs();
+        renderExtensionCards();
+      });
+      extGroupTabs.appendChild(btn);
+    });
+  }
+
+  function renderExtensionCards() {
+    if (!extCardGrid || !window.K230_EXTENSIONS) return;
+    const kw = (extSearchInput ? extSearchInput.value : '').trim().toLowerCase();
+    const list = window.K230_EXTENSIONS.CATALOG.filter((ext) => {
+      if (activeExtGroup !== 'all' && ext.group !== activeExtGroup) return false;
+      if (kw) {
+        const hay = `${ext.name} ${ext.categoryName} ${ext.model} ${ext.bus} ${ext.desc}`.toLowerCase();
+        if (!hay.includes(kw)) return false;
+      }
+      return true;
+    });
+
+    if (list.length === 0) {
+      extCardGrid.innerHTML = `<div class="ext-empty-state">没有找到匹配“${escapeHtml(kw)}”的电子元器件，试试搜索 DHT11、HC-SR04、OLED、SG90、MPU6050 或 RFID。</div>`;
+      return;
+    }
+
+    extCardGrid.innerHTML = '';
+    list.forEach((ext) => {
+      const isAdded = enabledExtensions.includes(ext.id);
+      const card = document.createElement('div');
+      card.className = 'ext-card' + (isAdded ? ' added' : '');
+      card.innerHTML = `
+        <div class="ext-card-media">
+          <img src="${ext.img}" alt="${escapeHtml(ext.name)} (${escapeHtml(ext.model)})" loading="lazy" />
+          ${isAdded ? '<span class="ext-added-ribbon">✓ 已添加</span>' : ''}
+          <span class="ext-bus-chip">${escapeHtml(ext.bus)}</span>
+        </div>
+        <div class="ext-card-body">
+          <div class="ext-card-top">
+            <h4 class="ext-card-title">${escapeHtml(ext.name)}</h4>
+          </div>
+          <span class="ext-card-model">型号：${escapeHtml(ext.model)}</span>
+          <p class="ext-card-desc">${escapeHtml(ext.desc)}</p>
+          <div class="ext-card-foot">
+            <span class="ext-block-count">含 ${ext.blocks.length} 个专用积木</span>
+            <button type="button" class="ext-toggle-btn ${isAdded ? 'added' : ''}" data-ext-id="${ext.id}">
+              ${isAdded ? '✓ 已添加（点击移除）' : '＋ 添加到积木区'}
+            </button>
+          </div>
+        </div>
+      `;
+      card.querySelector('.ext-toggle-btn').addEventListener('click', () => toggleExtension(ext.id));
+      extCardGrid.appendChild(card);
+    });
+  }
+
+  function renderExtensionModal() {
+    syncExtensionBadges();
+    renderExtensionGroupTabs();
+    renderExtensionCards();
+  }
+
+  function openExtensionModal() {
+    if (!extensionModal) return;
+    renderExtensionModal();
+    extensionModal.classList.add('open');
+    extensionModal.setAttribute('aria-hidden', 'false');
+    if (extSearchInput) extSearchInput.focus();
+  }
+
+  function closeExtensionModal() {
+    if (!extensionModal) return;
+    extensionModal.classList.remove('open');
+    extensionModal.setAttribute('aria-hidden', 'true');
+  }
+
+  const btnOpenExtensionsDock = document.getElementById('btnOpenExtensionsDock');
+  const btnExtensionsMenu = document.getElementById('btnExtensionsMenu');
+  const btnCloseExtensions = document.getElementById('btnCloseExtensions');
+  if (btnOpenExtensionsDock) btnOpenExtensionsDock.addEventListener('click', openExtensionModal);
+  if (btnExtensionsMenu) btnExtensionsMenu.addEventListener('click', openExtensionModal);
+  if (btnCloseExtensions) btnCloseExtensions.addEventListener('click', closeExtensionModal);
+  if (extensionModal) {
+    extensionModal.addEventListener('click', (e) => { if (e.target === extensionModal) closeExtensionModal(); });
+  }
+  if (extSearchInput) {
+    extSearchInput.addEventListener('input', renderExtensionCards);
+  }
+  if (btnClearAllExts) {
+    btnClearAllExts.addEventListener('click', () => {
+      if (enabledExtensions.length === 0) return;
+      enabledExtensions = [];
+      saveEnabledExtensions();
+      refreshToolbox();
+      renderExtensionModal();
+      showToast('已清空全部外接元器件扩展，左侧积木区恢复板载精简状态');
+    });
+  }
+
+  // 启动时应用已保存的软件配置，并默认载入免外接元器件的 KPU 人脸检测示例（保持初次启动左侧积木区清爽）
+  syncExtensionBadges();
   applyIdeSettings(loadIdeSettings());
 
-  loadExample('smart_farm');
+  loadExample('ai_face_detect');
   updateCheckerBadge();
 })();

@@ -165,7 +165,7 @@
       ],
       previousStatement: null,
       nextStatement: null,
-      colour: '#2563EB',
+      colour: '#F59E0B',
       tooltip: '01Studio CanMV K230 板载蓝色 LED 位于 GPIO52，高电平点亮。'
     },
     {

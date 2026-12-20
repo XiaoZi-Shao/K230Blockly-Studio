@@ -51,7 +51,7 @@
       inputsInline: true,
       previousStatement: null,
       nextStatement: null,
-      colour: '#F59E0B',
+      colour: '#D97706',
       tooltip: '驱动无源蜂鸣器播放标准音符（默认接 GPIO42 / PWM0）。'
     },
     {
@@ -64,7 +64,7 @@
       inputsInline: true,
       previousStatement: null,
       nextStatement: null,
-      colour: '#F59E0B',
+      colour: '#D97706',
       tooltip: '以指定频率（50% 占空比）持续驱动无源蜂鸣器发声。'
     },
     {
@@ -73,7 +73,7 @@
       args0: [{ type: 'field_k230_pin', name: 'CH', value: '0', mode: 'PWM_CH' }],
       previousStatement: null,
       nextStatement: null,
-      colour: '#F59E0B',
+      colour: '#D97706',
       tooltip: '将蜂鸣器 PWM 占空比设为 0 静音。'
     },
     {
@@ -166,7 +166,7 @@
       args0: [{ type: 'field_slider', name: 'CNT', value: 5, min: 1, max: 5, precision: 1, unit: '点' }],
       previousStatement: null,
       nextStatement: null,
-      colour: '#10B981',
+      colour: '#0284C7',
       tooltip: '从 MIPI 电容触摸屏 TOUCH(0) 读取最新触控点列表。'
     },
     {
@@ -183,7 +183,7 @@
         }
       ],
       output: null,
-      colour: '#10B981',
+      colour: '#0284C7',
       tooltip: '获取最近一次刷新后的电容触摸屏状态或坐标。'
     },
 
@@ -206,7 +206,7 @@
       inputsInline: true,
       previousStatement: null,
       nextStatement: null,
-      colour: '#F43F5E',
+      colour: '#E11D48',
       tooltip: '通过 pyMotors (I2C2) 四路差速电机一键控制 01Studio 视觉小车运动。'
     },
     {
@@ -219,7 +219,7 @@
       inputsInline: true,
       previousStatement: null,
       nextStatement: null,
-      colour: '#F43F5E',
+      colour: '#E11D48',
       tooltip: '控制 pyMotors (PCA9685) 扩展板上的 0~15 号舵机，需将 servo.py 和 pca9685.py 放入 /sdcard。'
     },
     {
@@ -232,7 +232,7 @@
       inputsInline: true,
       previousStatement: null,
       nextStatement: null,
-      colour: '#F43F5E',
+      colour: '#E11D48',
       tooltip: '单独控制 pyMotors 扩展板 M0~M3 直流电机正反转与转速。'
     },
     {
@@ -242,7 +242,7 @@
       inputsInline: true,
       previousStatement: null,
       nextStatement: null,
-      colour: '#F43F5E',
+      colour: '#E11D48',
       tooltip: '使指定通道直流电机立即刹车停止。'
     },
     {
@@ -257,7 +257,7 @@
       inputsInline: true,
       previousStatement: null,
       nextStatement: null,
-      colour: '#F43F5E',
+      colour: '#E11D48',
       tooltip: '通过 pyMotors 驱动 42 步进电机或 4 相 5 线步进电机转动指定步数。'
     },
 
@@ -551,7 +551,7 @@
       ],
       previousStatement: null,
       nextStatement: null,
-      colour: '#F59E0B',
+      colour: '#D97706',
       tooltip: '通过 K230 板载 3.5mm 音频口播放 WAV 语音文件（01Studio 官方内置示例 /sdcard/examples/utils/wozai.wav）。'
     },
     {

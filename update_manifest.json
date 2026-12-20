@@ -1,18 +1,42 @@
 {
-  "appVersion": "3.9.1",
+  "appVersion": "4.0.0",
   "minEngineVersion": "3.9.1",
-  "releaseDate": "2026-12-19",
+  "releaseDate": "2026-12-20",
   "notes": [
-    "修复代理环境下刷不出更新：底层切换至 Electron 原生 net.fetch 自动遵循 Windows 系统代理 + GitHub API 实时零缓存",
-    "修复左上角/标题栏/状态栏版本号不随热更新动态变化的问题",
-    "补充 .jpg MIME 类型与重启强制清缓存 reloadIgnoringCache()"
+    "新增「电子元器件扩展中心」：左侧积木栏底部新增「＋ 添加扩展」入口，支持按需添加 22 款外接传感器、屏幕与执行器。",
+    "扩展中心配备工业级封面图、精准实物展示图与官方型号标注，按环境传感/测距交互/灯光显示/声音语音/电机执行/专题套件 6 大类筛选。",
+    "点击添加后，左侧积木区立即生成以该元器件命名的专属分区；未添加的外接模块不会干扰学生，默认界面仅保留 CanMV K230 板载能力。",
+    "载入 18 套教学案例或打开 .k230 工程时自动识别并启用所需元器件扩展，零配置即开即用。"
   ],
   "hotUpdateFiles": [
     "app/index.html",
     "app/version.json",
+    "app/assets/ext_cover.jpg",
     "app/assets/hero_banner.jpg",
     "app/assets/k230_back.jpg",
     "app/assets/k230_front.jpg",
+    "app/assets/ext/bh1750.jpg",
+    "app/assets/ext/bmp280.jpg",
+    "app/assets/ext/buzzer.jpg",
+    "app/assets/ext/dfplayer.jpg",
+    "app/assets/ext/dht11.jpg",
+    "app/assets/ext/ds18b20.jpg",
+    "app/assets/ext/hcsr04.jpg",
+    "app/assets/ext/ir_obstacle.jpg",
+    "app/assets/ext/mpu6050.jpg",
+    "app/assets/ext/mq_gas.jpg",
+    "app/assets/ext/neopixel.jpg",
+    "app/assets/ext/oled.jpg",
+    "app/assets/ext/pir.jpg",
+    "app/assets/ext/pymotors.jpg",
+    "app/assets/ext/relay.jpg",
+    "app/assets/ext/rfid.jpg",
+    "app/assets/ext/rgb_traffic.jpg",
+    "app/assets/ext/rotary_knob.jpg",
+    "app/assets/ext/scd4x.jpg",
+    "app/assets/ext/sg90_servo.jpg",
+    "app/assets/ext/smart_farm.jpg",
+    "app/assets/ext/touch_lcd.jpg",
     "app/css/style.css",
     "app/js/app.js",
     "app/js/blocks_ecosystem.js",
@@ -22,6 +46,7 @@
     "app/js/board_3d.js",
     "app/js/demo_animator.js",
     "app/js/examples.js",
+    "app/js/extensions_catalog.js",
     "app/js/fields_apple.js",
     "app/js/generator_ecosystem.js",
     "app/js/generator_k230.js",
@@ -46,5 +71,5 @@
     "app/k230_libs/tts_gravity.py",
     "app/k230_libs/umqtt_simple.py"
   ],
-  "fullInstallerUrl": "https://github.com/XiaoZi-Shao/K230Blockly-Studio/releases/download/v3.9.1/K230Blockly_Studio_v3.9.1_Win64_Setup.exe"
+  "fullInstallerUrl": "https://github.com/XiaoZi-Shao/K230Blockly-Studio/releases/download/v4.0.0/K230Blockly_Studio_v4.0.0_Win64_Setup.exe"
 }

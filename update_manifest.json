@@ -1,12 +1,10 @@
 {
-  "appVersion": "4.1.0",
+  "appVersion": "4.2.0",
   "minEngineVersion": "3.9.1",
   "releaseDate": "2026-12-20",
   "notes": [
-    "重做积木抽屉「钉住」与收起按钮为顶部内嵌式标题栏，彻底消除遮挡「创建变量」与首个积木的问题。",
-    "重构「📦 变量」分区：新增「重命名变量」「删除变量」管理按钮，并补齐复合赋值 (+=/-=/*=/...)、del 删除变量、global 全局声明、type() 类型查看。",
-    "结合 MicroPython 语法全量补齐 22 个基础积木：print(end=)、input()、sys.exit()、链式范围比较、None/in 判断、enumerate、整除 //、abs/ceil/floor/sqrt、π/e、三角函数、hex/bin/oct 进制转换、UTF-8 bytes 编码、chr/ord、字符串索引与切片、列表 sum/max/min/clear/count/index、字典键判断与清空、ticks_us()、machine.reset()。",
-    "包含 v4.0.1 的 5 线路全自动热更新容灾与 6 并发极速下载引擎。"
+    "--notes",
+    "v4.2.0: 极简内嵌单图钉图标、顶部静默更新提醒胶囊、主板图/代码区上下自由拖拽、移除冗余40Pin页签与变量指引、现代化变量输入弹窗、资料库新增6节电子基础卡通动画课、精简工具菜单并更新完整GitHub README"
   ],
   "hotUpdateFiles": [
     "app/index.html",
@@ -45,6 +43,7 @@
     "app/js/blocks_mp_basic.js",
     "app/js/board_3d.js",
     "app/js/demo_animator.js",
+    "app/js/electronics_lab.js",
     "app/js/examples.js",
     "app/js/extensions_catalog.js",
     "app/js/fields_apple.js",
@@ -71,5 +70,5 @@
     "app/k230_libs/tts_gravity.py",
     "app/k230_libs/umqtt_simple.py"
   ],
-  "fullInstallerUrl": "https://github.com/XiaoZi-Shao/K230Blockly-Studio/releases/download/v4.1.0/K230Blockly_Studio_v4.1.0_Win64_Setup.exe"
+  "fullInstallerUrl": "https://github.com/XiaoZi-Shao/K230Blockly-Studio/releases/download/v4.2.0/K230Blockly_Studio_v4.2.0_Win64_Setup.exe"
 }

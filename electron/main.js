@@ -9,7 +9,7 @@ const { spawn } = require('child_process');
 const GITHUB_OWNER = 'XiaoZi-Shao';
 const GITHUB_REPO = 'K230Blockly-Studio';
 const GITHUB_BRANCH = 'main';
-const ENGINE_VERSION = '4.1.0';
+const ENGINE_VERSION = '4.2.0';
 
 // 极致兼容性开关：禁用 GPU 硬件加速与混合显卡合成（彻底消除 AMD 7800X3D 核显/独显切换、老旧 20 年 CPU 核显驱动导致的黑块/白屏/闪烁）
 app.disableHardwareAcceleration();

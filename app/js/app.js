@@ -444,7 +444,145 @@
   }
   enhanceToolboxCategoryPills(activeToolbox);
 
-  // v4.1: 增强版「📦 变量」动态抽屉（兼容 Blockly 13 getVariableMap API，提供 创建/重命名/删除变量 完整管理）
+  // v4.2: 现代化自定义输入/确认弹窗（替代 WinXP 原生 prompt/confirm/alert）
+  const k230Dialog = (() => {
+    const modal = document.getElementById('k230DialogModal');
+    const iconEl = document.getElementById('k230DialogIcon');
+    const titleEl = document.getElementById('k230DialogTitle');
+    const descEl = document.getElementById('k230DialogDesc');
+    const chipsEl = document.getElementById('k230DialogChips');
+    const inputWrap = document.getElementById('k230DialogInputWrap');
+    const inputEl = document.getElementById('k230DialogInput');
+    const errEl = document.getElementById('k230DialogError');
+    const okBtn = document.getElementById('k230DialogOk');
+    const cancelBtn = document.getElementById('k230DialogCancel');
+    let resolver = null;
+
+    function close(val) {
+      if (!modal) return;
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+      const fn = resolver;
+      resolver = null;
+      if (fn) fn(val);
+    }
+
+    function open(opts) {
+      return new Promise((resolve) => {
+        if (!modal) { resolve(opts.mode === 'prompt' ? opts.defaultValue || '' : true); return; }
+        resolver = resolve;
+        const mode = opts.mode || 'prompt';
+        iconEl.textContent = opts.icon || (mode === 'confirm' ? '🗑️' : mode === 'alert' ? 'ℹ️' : '📦');
+        titleEl.textContent = opts.title || '输入';
+        descEl.textContent = opts.desc || '';
+        descEl.style.display = opts.desc ? '' : 'none';
+        errEl.hidden = true;
+        okBtn.textContent = opts.okText || '确定';
+        okBtn.classList.toggle('danger', !!opts.danger);
+        cancelBtn.style.display = mode === 'alert' ? 'none' : '';
+
+        if (opts.chips && opts.chips.length) {
+          chipsEl.hidden = false;
+          chipsEl.innerHTML = '';
+          opts.chips.forEach((name) => {
+            const c = document.createElement('button');
+            c.type = 'button';
+            c.className = 'k230-dialog-chip' + (name === opts.defaultValue ? ' active' : '');
+            c.textContent = name;
+            c.addEventListener('click', () => {
+              inputEl.value = name;
+              chipsEl.querySelectorAll('.k230-dialog-chip').forEach((x) => x.classList.toggle('active', x === c));
+              inputEl.focus();
+            });
+            chipsEl.appendChild(c);
+          });
+        } else {
+          chipsEl.hidden = true;
+          chipsEl.innerHTML = '';
+        }
+
+        if (mode === 'prompt') {
+          inputWrap.style.display = '';
+          inputEl.value = opts.defaultValue || '';
+          inputEl.placeholder = opts.placeholder || '请输入名称...';
+        } else {
+          inputWrap.style.display = 'none';
+        }
+
+        modal.classList.add('open');
+        modal.setAttribute('aria-hidden', 'false');
+        setTimeout(() => {
+          if (mode === 'prompt') { inputEl.focus(); inputEl.select(); }
+          else okBtn.focus();
+        }, 20);
+      });
+    }
+
+    if (okBtn) {
+      okBtn.addEventListener('click', () => {
+        if (inputWrap.style.display !== 'none') {
+          const val = inputEl.value.trim();
+          if (!val) {
+            errEl.textContent = '名称不能为空';
+            errEl.hidden = false;
+            inputEl.focus();
+            return;
+          }
+          close(val);
+        } else {
+          close(true);
+        }
+      });
+    }
+    if (cancelBtn) cancelBtn.addEventListener('click', () => close(inputWrap.style.display !== 'none' ? null : false));
+    if (modal) modal.addEventListener('click', (e) => { if (e.target === modal) close(inputWrap.style.display !== 'none' ? null : false); });
+    if (inputEl) {
+      inputEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); okBtn.click(); }
+        else if (e.key === 'Escape') { e.preventDefault(); cancelBtn.click(); }
+      });
+    }
+    return { open };
+  })();
+
+  if (Blockly.dialog) {
+    if (Blockly.dialog.setPrompt) {
+      Blockly.dialog.setPrompt((message, defaultValue, callback) => {
+        k230Dialog.open({
+          mode: 'prompt',
+          icon: '📦',
+          title: '创建变量',
+          desc: message || '请输入变量名称（推荐使用英文字母或中文）',
+          defaultValue: defaultValue || '',
+          placeholder: '例如：count、temp、speed'
+        }).then((val) => { if (callback) callback(val); });
+      });
+    }
+    if (Blockly.dialog.setConfirm) {
+      Blockly.dialog.setConfirm((message, callback) => {
+        k230Dialog.open({
+          mode: 'confirm',
+          icon: '⚠️',
+          title: '请确认',
+          desc: message || '',
+          okText: '确定',
+          danger: /删除/.test(message || '')
+        }).then((ok) => { if (callback) callback(!!ok); });
+      });
+    }
+    if (Blockly.dialog.setAlert) {
+      Blockly.dialog.setAlert((message, callback) => {
+        k230Dialog.open({
+          mode: 'alert',
+          icon: 'ℹ️',
+          title: '提示',
+          desc: message || ''
+        }).then(() => { if (callback) callback(); });
+      });
+    }
+  }
+
+  // v4.2: 极简「📦 变量」动态抽屉（兼容 Blockly 13 getVariableMap API，无多余文字指引）
   function getWsVars(ws) {
     const vm = ws && ws.getVariableMap ? ws.getVariableMap() : null;
     if (vm && vm.getAllVariables) return vm.getAllVariables();
@@ -455,22 +593,25 @@
   workspace.registerButtonCallback('k230_var_create', () => {
     Blockly.Variables.createVariableButtonHandler(workspace);
   });
-  workspace.registerButtonCallback('k230_var_rename', () => {
+  workspace.registerButtonCallback('k230_var_rename', async () => {
     const vars = getWsVars(workspace);
-    if (!vars.length) {
-      showToast('当前还没有变量，请先点击「＋ 创建变量」');
-      return;
-    }
+    if (!vars.length) { showToast('当前还没有变量'); return; }
     const names = vars.map((v) => v.name);
     let target = vars[0];
     if (vars.length > 1) {
-      const pick = prompt('当前已有变量：' + names.join('、') + '\n请输入要重命名的变量名：', names[0]);
+      const pick = await k230Dialog.open({
+        mode: 'prompt', icon: '✏️', title: '选择要重命名的变量',
+        desc: '点击下方变量标签或输入变量名', chips: names, defaultValue: names[0], okText: '下一步'
+      });
       if (!pick) return;
       target = vars.find((v) => v.name === pick.trim());
       if (!target) { showToast('未找到变量：' + pick.trim()); return; }
     }
     const oldName = target.name;
-    const nextName = prompt(`将变量「${oldName}」重命名为：`, oldName);
+    const nextName = await k230Dialog.open({
+      mode: 'prompt', icon: '✏️', title: '重命名变量',
+      desc: `将变量「${oldName}」修改为新名称`, defaultValue: oldName, okText: '保存'
+    });
     if (!nextName || !nextName.trim() || nextName.trim() === oldName) return;
     const vm = workspace.getVariableMap();
     if (vm && vm.renameVariable) vm.renameVariable(target, nextName.trim());
@@ -479,22 +620,26 @@
     if (tb && tb.refreshSelection) tb.refreshSelection();
     showToast(`已将变量「${oldName}」重命名为「${nextName.trim()}」`);
   });
-  workspace.registerButtonCallback('k230_var_delete', () => {
+  workspace.registerButtonCallback('k230_var_delete', async () => {
     const vars = getWsVars(workspace);
-    if (!vars.length) {
-      showToast('当前没有可删除的变量');
-      return;
-    }
+    if (!vars.length) { showToast('当前没有可删除的变量'); return; }
     const names = vars.map((v) => v.name);
     let target = vars[0];
     if (vars.length > 1) {
-      const pick = prompt('当前已有变量：' + names.join('、') + '\n请输入要删除的变量名：', names[names.length - 1]);
+      const pick = await k230Dialog.open({
+        mode: 'prompt', icon: '🗑️', title: '选择要删除的变量',
+        desc: '点击下方变量标签选择要删除的变量', chips: names, defaultValue: names[names.length - 1], okText: '下一步', danger: true
+      });
       if (!pick) return;
       target = vars.find((v) => v.name === pick.trim());
       if (!target) { showToast('未找到变量：' + pick.trim()); return; }
     }
     const delName = target.name;
-    if (!confirm(`确定要删除变量「${delName}」及其在画布中的所有引用积木吗？`)) return;
+    const ok = await k230Dialog.open({
+      mode: 'confirm', icon: '🗑️', title: '删除变量',
+      desc: `确定删除变量「${delName}」及其在画布中的全部引用吗？`, okText: '确认删除', danger: true
+    });
+    if (!ok) return;
     const vm = workspace.getVariableMap();
     if (vm && vm.deleteVariable) vm.deleteVariable(target);
     else if (workspace.deleteVariableById) workspace.deleteVariableById(target.getId());
@@ -520,16 +665,12 @@
       vars.forEach((v) => {
         list.push({ kind: 'block', type: 'variables_get', fields: { VAR: { id: v.getId(), name: v.name } } });
       });
-    } else {
-      list.push({ kind: 'label', text: '💡 点击上方「＋ 创建变量」后即可使用赋值、增减与删除积木', 'web-class': 'k230-flyout-section-label' });
     }
-    list.push({ kind: 'label', text: '🔎 MicroPython 类型与转换', 'web-class': 'k230-flyout-section-label' });
     list.push({ kind: 'block', type: 'mp_type_of' });
     list.push({ kind: 'block', type: 'mp_isinstance' });
     list.push({ kind: 'block', type: 'mp_type_cast', inputs: { VAL: NUM(0) } });
     return list;
   });
-
 
   // v3.6: 在 Blockly.inject() 之后动态插入最高优先级样式表（#blocklyDiv ID 权重 + 小写主题类名），彻底终结白底白字
   (function injectPostBlocklyContrastFix() {
@@ -705,20 +846,17 @@
     }
   });
 
-  // v3.8: 悬浮于积木抽屉右上角的钉住/隐藏图标（实时对齐抽屉位置）
+  // v4.2: 极简单图钉图标（精准内嵌于二级菜单右上角）
   let flyoutPinned = false;
   const flyoutPinDock = document.getElementById('flyoutPinDock');
   const btnPinFlyout = document.getElementById('btnPinFlyout');
-  const btnHideFlyout = document.getElementById('btnHideFlyout');
-
-  const flyoutHeaderTitle = document.getElementById('flyoutHeaderTitle');
   const mainEditorPaneEl = document.getElementById('mainEditorPane');
 
   function syncFlyoutPinDockPosition() {
-    if (!flyoutPinDock) return;
+    if (!flyoutPinDock || !mainEditorPaneEl) return;
     if (editorMode === 'code') {
       flyoutPinDock.classList.remove('visible');
-      if (mainEditorPaneEl) mainEditorPaneEl.classList.remove('flyout-header-open');
+      mainEditorPaneEl.classList.remove('flyout-header-open');
       return;
     }
     const tb = workspace.getToolbox();
@@ -727,79 +865,51 @@
     if (!isOpen) {
       flyoutPinDock.classList.remove('visible');
       flyoutPinDock.setAttribute('aria-hidden', 'true');
-      if (mainEditorPaneEl) mainEditorPaneEl.classList.remove('flyout-header-open');
+      mainEditorPaneEl.classList.remove('flyout-header-open');
       return;
     }
     const paneRect = mainEditorPaneEl.getBoundingClientRect();
     const flySvg = document.querySelector('#blocklyDiv svg.blocklyFlyout');
     if (flySvg) {
       const r = flySvg.getBoundingClientRect();
-      if (r.width > 30) {
-        const leftPos = Math.max(0, r.left - paneRect.left);
-        const barW = Math.min(r.width, Math.max(160, paneRect.width - leftPos));
+      if (r.width > 40) {
+        const rightInPane = Math.min(r.right - paneRect.left, paneRect.width - 6);
+        const leftPos = Math.max(8, rightInPane - 38);
         flyoutPinDock.style.left = leftPos + 'px';
-        flyoutPinDock.style.width = barW + 'px';
-        flyoutPinDock.style.top = '0px';
-        const selItem = tb && tb.getSelectedItem ? tb.getSelectedItem() : null;
-        if (flyoutHeaderTitle) {
-          flyoutHeaderTitle.textContent = (selItem && selItem.getName) ? selItem.getName() : '积木抽屉';
-        }
+        flyoutPinDock.style.top = '6px';
         flyoutPinDock.classList.add('visible');
         flyoutPinDock.setAttribute('aria-hidden', 'false');
-        if (mainEditorPaneEl) mainEditorPaneEl.classList.add('flyout-header-open');
+        mainEditorPaneEl.classList.add('flyout-header-open');
         return;
       }
     }
     flyoutPinDock.classList.remove('visible');
-    if (mainEditorPaneEl) mainEditorPaneEl.classList.remove('flyout-header-open');
+    mainEditorPaneEl.classList.remove('flyout-header-open');
   }
 
   function applyFlyoutPinState(pinned) {
     flyoutPinned = !!pinned;
     const tb = workspace.getToolbox();
     const flyout = tb ? tb.getFlyout() : null;
-    if (flyout) {
-      flyout.autoClose = !flyoutPinned;
-    }
+    if (flyout) flyout.autoClose = !flyoutPinned;
     if (btnPinFlyout) {
       btnPinFlyout.classList.toggle('pinned', flyoutPinned);
-      btnPinFlyout.title = flyoutPinned ? '已钉住积木区（点击恢复自动收起）' : '钉住积木区常驻显示';
-      const txtEl = document.getElementById('pinFlyoutText');
-      if (txtEl) txtEl.textContent = flyoutPinned ? '已钉住' : '钉住';
+      btnPinFlyout.title = flyoutPinned ? '已钉住积木区（点击恢复自动收起）' : '钉住积木区';
     }
     setTimeout(syncFlyoutPinDockPosition, 30);
   }
 
-  // v3.9.2: 在捕获/冒泡阶段直接拦截 pointerdown/mousedown/touchstart，彻底杜绝点击“钉住”时 Blockly 误判为点击画布外部而关闭抽屉
   if (flyoutPinDock) {
     ['pointerdown', 'mousedown', 'touchstart'].forEach((evtName) => {
-      flyoutPinDock.addEventListener(evtName, (e) => {
-        e.stopPropagation();
-      });
+      flyoutPinDock.addEventListener(evtName, (e) => e.stopPropagation());
     });
   }
-
   if (btnPinFlyout) {
     btnPinFlyout.addEventListener('pointerdown', (e) => {
       e.stopPropagation();
       e.preventDefault();
       applyFlyoutPinState(!flyoutPinned);
-      showToast(flyoutPinned ? '已钉住积木区（常驻显示）' : '已取消钉住（自动收起）');
-    });
-  }
-
-  if (btnHideFlyout) {
-    btnHideFlyout.addEventListener('pointerdown', (e) => {
-      e.stopPropagation();
-      e.preventDefault();
-      if (flyoutPinned) applyFlyoutPinState(false);
-      const tb = workspace.getToolbox();
-      if (tb) {
-        tb.clearSelection();
-        const flyout = tb.getFlyout();
-        if (flyout && flyout.hide) flyout.hide();
-      }
-      syncFlyoutPinDockPosition();
+      showToast(flyoutPinned ? '已钉住积木区' : '已取消钉住');
     });
   }
 
@@ -1017,6 +1127,77 @@
   // 拖拽调整右侧宽度
   const resizer = document.getElementById('resizer');
   const sidePane = document.getElementById('sidePane');
+  // v4.2: 右侧栏上下拖拽分隔条（自由拉大主板图以看清排针孔位）
+  (function initSideVerticalResizer() {
+    const vResizer = document.getElementById('sideVResizer');
+    const stageEl = document.getElementById('boardStage');
+    const spEl = document.getElementById('sidePane');
+    if (!vResizer || !stageEl || !spEl) return;
+    try {
+      const savedH = parseInt(localStorage.getItem('k230_board_stage_h') || '', 10);
+      if (savedH >= 170 && savedH <= 640) stageEl.style.height = savedH + 'px';
+    } catch (_) {}
+    let vDrag = false;
+    vResizer.addEventListener('mousedown', (e) => {
+      e.preventDefault();
+      vDrag = true;
+      vResizer.classList.add('dragging');
+      document.body.style.cursor = 'row-resize';
+    });
+    window.addEventListener('mousemove', (e) => {
+      if (!vDrag) return;
+      const rect = spEl.getBoundingClientRect();
+      const maxH = Math.max(260, rect.height - 170);
+      const nextH = Math.max(170, Math.min(maxH, Math.round(e.clientY - rect.top)));
+      stageEl.style.height = nextH + 'px';
+    });
+    window.addEventListener('mouseup', () => {
+      if (!vDrag) return;
+      vDrag = false;
+      vResizer.classList.remove('dragging');
+      document.body.style.cursor = '';
+      try { localStorage.setItem('k230_board_stage_h', String(parseInt(stageEl.style.height, 10) || 290)); } catch (_) {}
+      window.dispatchEvent(new Event('resize'));
+    });
+  })();
+
+  // v4.2: 电子基础动画课弹窗控制（资料库 ▾ → ⚡ 电子基础动画课）
+  (function initElectronicsLabModal() {
+    const btnOpen = document.getElementById('btnElectronicsLab');
+    const modal = document.getElementById('electronicsModal');
+    const btnClose = document.getElementById('btnCloseElectronics');
+    if (!btnOpen || !modal) return;
+    let ctrl = null;
+    function openLab() {
+      if (typeof closeAllDropdowns === 'function') closeAllDropdowns();
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
+      if (!ctrl && window.K230ElectronicsLab && window.K230ElectronicsLab.LabController) {
+        ctrl = new window.K230ElectronicsLab.LabController({
+          navEl: document.getElementById('elabNav'),
+          canvas: document.getElementById('elabCanvas'),
+          titleEl: document.getElementById('elabTitle'),
+          analogyEl: document.getElementById('elabAnalogy'),
+          summaryEl: document.getElementById('elabSummary'),
+          takeawayEl: document.getElementById('elabTakeaway'),
+          controlsEl: document.getElementById('elabControls')
+        });
+      }
+      if (ctrl && ctrl.start) ctrl.start();
+    }
+    function closeLab() {
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+      if (ctrl && ctrl.stop) ctrl.stop();
+    }
+    btnOpen.addEventListener('click', openLab);
+    if (btnClose) btnClose.addEventListener('click', closeLab);
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeLab(); });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modal.classList.contains('open')) closeLab();
+    });
+  })();
+
   let dragging = false;
   resizer.addEventListener('mousedown', () => { dragging = true; document.body.style.cursor = 'col-resize'; });
   window.addEventListener('mousemove', (e) => {

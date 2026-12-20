@@ -187,6 +187,27 @@
     await fetch('/api/update/reload', { method: 'POST' });
   });
 
+
+  // v4.2: 启动时静默检查 GitHub 更新，有新版则在顶部工具栏显示「↑ 新版 vX.Y」提醒胶囊
+  const btnUpdateNotify = document.getElementById('btnUpdateNotify');
+  const updateNotifyText = document.getElementById('updateNotifyText');
+  if (btnUpdateNotify) {
+    btnUpdateNotify.addEventListener('click', openModal);
+    setTimeout(async () => {
+      try {
+        const resp = await fetch('/api/update/check?silent=1&t=' + Date.now(), { cache: 'no-store' });
+        if (!resp.ok) return;
+        const data = await resp.json();
+        if (data && data.ok && data.updateType && data.updateType !== 'none' && data.remote && data.remote.appVersion) {
+          const ver = String(data.remote.appVersion).replace(/^v/i, '');
+          if (updateNotifyText) updateNotifyText.textContent = `新版 v${ver}`;
+          btnUpdateNotify.title = `发现新版本 v${ver}，点击查看更新内容并一键升级`;
+          btnUpdateNotify.hidden = false;
+        }
+      } catch (_) {}
+    }, 2500);
+  }
+
   btnCheckUpdate.addEventListener('click', openModal);
   btnCloseUpdate.addEventListener('click', closeModal);
   btnCloseUpdate2.addEventListener('click', closeModal);

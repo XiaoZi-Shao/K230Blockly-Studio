@@ -1,0 +1,78 @@
+name: 自动打包并发布 Windows 安装包 (EXE)
+
+on:
+  # 方式 1：推送包含 update_manifest.json 变更到 main 分支时自动触发
+  push:
+    branches: [ main ]
+    paths:
+      - 'update_manifest.json'
+      - 'electron/**'
+    tags:
+      - 'v*'
+  # 方式 2：在 GitHub 网页 Actions 页面随时手动点击「Run workflow」一键打包
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+    steps:
+      - name: 1. 拉取仓库代码
+        uses: actions/checkout@v4
+
+      - name: 2. 安装 Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 3. 读取 update_manifest.json 中的版本号并同步到 electron/package.json
+        id: ver
+        shell: pwsh
+        run: |
+          $manifest = Get-Content -Raw -Encoding UTF8 "update_manifest.json" | ConvertFrom-Json
+          $ver = $manifest.appVersion.TrimStart('v', 'V')
+          echo "version=$ver" >> $env:GITHUB_OUTPUT
+          echo "tag=v$ver" >> $env:GITHUB_OUTPUT
+          echo "exe_name=K230Blockly_Studio_v${ver}_Win64_Setup.exe" >> $env:GITHUB_OUTPUT
+          $pkgPath = "electron/package.json"
+          $pkg = Get-Content -Raw -Encoding UTF8 $pkgPath | ConvertFrom-Json
+          $pkg.version = $ver
+          $pkg | ConvertTo-Json -Depth 10 | Set-Content -Encoding UTF8 $pkgPath
+          Write-Host "Target Release Version: v$ver"
+
+      - name: 4. 安装 Electron 打包依赖
+        working-directory: electron
+        run: npm install --no-audit --no-fund
+
+      - name: 5. 云端打包 Windows 64 位中文安装包 (.exe)
+        working-directory: electron
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+        run: npm run build:win
+
+      - name: 6. 校验生成的 EXE 文件
+        shell: pwsh
+        run: |
+          $exe = "dist_exe/${{ steps.ver.outputs.exe_name }}"
+          if (-not (Test-Path $exe)) {
+            Write-Error "未找到预期的安装包: $exe"
+            Get-ChildItem dist_exe
+            exit 1
+          }
+          Get-Item $exe | Format-Table Name, Length
+
+      - name: 7. 自动创建/更新 GitHub Release 并上传 EXE
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.ver.outputs.tag }}
+          name: K230Blockly Studio ${{ steps.ver.outputs.tag }}
+          body: |
+            ## K230Blockly Studio ${{ steps.ver.outputs.tag }}
+            由 GitHub Actions 自动构建的 Windows 64 位独立安装包（兼容 Win10/11 全平台 CPU）。
+
+            - 直接下载下方 `${{ steps.ver.outputs.exe_name }}` 双击覆盖安装即可；
+            - 老版本软件点击「工具 → 检查更新」也将自动识别本 Release 并一键下载。
+          files: dist_exe/${{ steps.ver.outputs.exe_name }}
+          make_latest: true

@@ -171,6 +171,64 @@ window.K230Serial = (function () {
     }
   }
 
+  let camStreamBuf = '';
+  function processLiveStreamChunk(chunk) {
+    if (!camStreamBuf && !chunk.includes('@@K230_')) {
+      log(chunk, 'rx');
+      return;
+    }
+    camStreamBuf += chunk;
+    // 1. 解析摄像头 JPEG 帧: @@K230_CAM_START@@<b64>@@K230_CAM_END@@
+    while (true) {
+      const sIdx = camStreamBuf.indexOf('@@K230_CAM_START@@');
+      const aIdx = camStreamBuf.indexOf('@@K230_AI_BOX@@');
+      const nextIdx = (sIdx === -1) ? aIdx : (aIdx === -1 ? sIdx : Math.min(sIdx, aIdx));
+      if (nextIdx === -1) {
+        // 保留尾部可能被截断的标记前缀（最多 20 字节）
+        const keep = camStreamBuf.lastIndexOf('@');
+        if (keep !== -1 && camStreamBuf.length - keep < 20) {
+          const safeOut = camStreamBuf.slice(0, keep);
+          if (safeOut) log(safeOut, 'rx');
+          camStreamBuf = camStreamBuf.slice(keep);
+        } else {
+          if (camStreamBuf) log(camStreamBuf, 'rx');
+          camStreamBuf = '';
+        }
+        break;
+      }
+      if (nextIdx > 0) {
+        log(camStreamBuf.slice(0, nextIdx), 'rx');
+        camStreamBuf = camStreamBuf.slice(nextIdx);
+      }
+      if (camStreamBuf.startsWith('@@K230_CAM_START@@')) {
+        const eIdx = camStreamBuf.indexOf('@@K230_CAM_END@@', 18);
+        if (eIdx === -1) {
+          if (camStreamBuf.length > 180000) camStreamBuf = ''; // 防止异常残帧占内存
+          break;
+        }
+        const b64 = camStreamBuf.slice(18, eIdx);
+        camStreamBuf = camStreamBuf.slice(eIdx + 16).replace(/^\r?\n/, '');
+        if (window.K230CameraViewer && window.K230CameraViewer.onFrame) {
+          window.K230CameraViewer.onFrame(b64);
+        }
+      } else if (camStreamBuf.startsWith('@@K230_AI_BOX@@')) {
+        const eIdx = camStreamBuf.indexOf('@@', 15);
+        if (eIdx === -1) {
+          if (camStreamBuf.length > 16000) camStreamBuf = '';
+          break;
+        }
+        const rawJson = camStreamBuf.slice(15, eIdx);
+        camStreamBuf = camStreamBuf.slice(eIdx + 2).replace(/^\r?\n/, '');
+        try {
+          const boxes = JSON.parse(rawJson);
+          if (window.K230CameraViewer && window.K230CameraViewer.onAiBoxes) {
+            window.K230CameraViewer.onAiBoxes(boxes);
+          }
+        } catch (_) {}
+      }
+    }
+  }
+
   async function readLoop() {
     try {
       while (port && port.readable && keepReading) {
@@ -191,7 +249,7 @@ window.K230Serial = (function () {
                   if (res) res(out);
                 }
               } else {
-                log(text, 'rx');
+                processLiveStreamChunk(text);
               }
             }
           }
@@ -266,23 +324,35 @@ window.K230Serial = (function () {
   }
 
   // ==================== 2. 工业级 MicroPython Raw REPL 协议引擎 ====================
+  // v4.2.3: 参照 MicroPython 官方 mpremote/pyboard.py 的工业级 Raw REPL 切入序列
+  // 彻底解决 K230 第二遍下发时因仍在 Raw REPL 或 PipeLine/MediaManager 正在 finally 释放导致无法进入 Raw REPL 的问题
   async function enterRawRepl() {
     captureActive = true;
     captureBuf = '';
-    // 三连 Ctrl+C 强制打断死循环脚本
-    for (let attempt = 0; attempt < 3; attempt++) {
-      await writeBytesRaw(new Uint8Array([0x03, 0x03]));
-      await sleep(90);
+    for (let attempt = 0; attempt < 4; attempt++) {
+      // Step 1: 连续发送 Ctrl+C 中断当前运行中的脚本（含 while True / AI 视觉循环）
+      await writeBytesRaw(new Uint8Array([0x0d, 0x03, 0x03]));
+      await sleep(attempt === 0 ? 280 : 500);
+
+      // Step 2: 若上次停留在 Raw REPL 状态，先发 Ctrl+B 退回普通 REPL，并再次 Ctrl+C 等待 K230 finally 清理完毕
+      await writeBytesRaw(new Uint8Array([0x02]));
+      await sleep(140);
+      await writeBytesRaw(new Uint8Array([0x03, 0x03, 0x0d]));
+      await sleep(attempt === 0 ? 260 : 450);
+
+      // Step 3: 清空缓冲后发送 CR + Ctrl+A 切入 Raw REPL
       captureBuf = '';
-      await writeBytesRaw(new Uint8Array([0x01])); // Ctrl+A 进入 Raw REPL
+      await writeBytesRaw(new Uint8Array([0x0d, 0x01]));
       try {
-        await waitForPattern((b) => b.includes('raw REPL; CTRL-B to exit') && b.includes('>'), 1200);
+        await waitForPattern((b) => b.includes('raw REPL; CTRL-B to exit') && b.includes('>'), 2200);
         captureBuf = '';
         return;
       } catch {
-        // 如果已经在 Raw REPL 状态下发 \x02 退出后再重进
-        await writeBytesRaw(new Uint8Array([0x02]));
-        await sleep(80);
+        // 第 3 次仍未响应时，尝试发一次软复位 Ctrl+D（普通 REPL 下）释放卡死的媒体/视觉管线
+        if (attempt === 2) {
+          await writeBytesRaw(new Uint8Array([0x02, 0x0d, 0x04]));
+          await sleep(900);
+        }
       }
     }
     captureActive = false;
@@ -360,7 +430,11 @@ window.K230Serial = (function () {
       log('\n🚀 [临时运行] 正在通过 Raw REPL 下发程序到 K230 内存执行（不修改 main.py）...\n', 'sys');
       try {
         await enterRawRepl();
-        await writeBytesRaw(encoder.encode(code));
+        const payload = encoder.encode(code);
+        for (let off = 0; off < payload.length; off += 256) {
+          await writeBytesRaw(payload.subarray(off, off + 256));
+          if (off + 256 < payload.length) await sleep(8);
+        }
         // 解除静默捕获，让主板运行时的实时 print() 和任何英文报错直接流入串口终端与中英排错医生！
         captureActive = false;
         captureBuf = '';

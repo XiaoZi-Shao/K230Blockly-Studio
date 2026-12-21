@@ -1683,7 +1683,7 @@
       lastDiagnosedKey = '';
       renderErrorDoctor([]);
       switchToSerialTab();
-      await K230Serial.runCode(currentCode);
+      await K230Serial.runCode((window.K230CameraViewer && window.K230CameraViewer.wrapCodeWithPreviewHook) ? window.K230CameraViewer.wrapCodeWithPreviewHook(currentCode) : currentCode);
     });
   });
 
@@ -2420,6 +2420,7 @@
   syncExtensionBadges();
   applyIdeSettings(loadIdeSettings());
 
+  if (window.K230CameraViewer && window.K230CameraViewer.init) window.K230CameraViewer.init();
   loadExample('ai_face_detect');
   updateCheckerBadge();
 })();

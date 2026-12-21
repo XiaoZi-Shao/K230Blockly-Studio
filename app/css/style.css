@@ -3287,3 +3287,109 @@ html[data-theme="dark"] .av-desc strong { color: #f8fafc; }
 html[data-theme="dark"] .about-intro-card p,
 html[data-theme="dark"] .av-desc { color: #cbd5e1; }
 html[data-theme="dark"] .av-tag { background: #1e293b; color: #e2e8f0; }
+
+/* ============================================================================
+   v4.3.0 可拖拽实时摄像头与 AI 算法画面独立浮窗
+   ============================================================================ */
+.tb-btn-cam.active {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border-color: #93c5fd;
+}
+html[data-theme="dark"] .tb-btn-cam.active {
+  background: rgba(37, 99, 235, 0.25);
+  color: #93c5fd;
+  border-color: rgba(96, 165, 250, 0.45);
+}
+.cam-viewer-win {
+  position: fixed;
+  right: 26px;
+  bottom: 42px;
+  width: 504px;
+  max-width: 94vw;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  border-radius: 16px;
+  box-shadow: 0 22px 54px rgba(15, 23, 42, 0.28);
+  z-index: 9980;
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+  color: #0f172a;
+}
+.cam-viewer-win.open { display: flex; }
+html[data-theme="dark"] .cam-viewer-win {
+  background: #1e293b;
+  border-color: rgba(148, 163, 184, 0.22);
+  color: #f8fafc;
+}
+.cam-viewer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: #0f172a;
+  color: #f8fafc;
+  cursor: move;
+  user-select: none;
+}
+.cam-title-left { display: flex; align-items: center; gap: 8px; font-size: 13.5px; }
+.cam-live-dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; }
+.cam-meta-pill {
+  font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 99px;
+  background: rgba(148, 163, 184, 0.22); color: #e2e8f0;
+}
+.cam-header-btns { display: flex; gap: 6px; }
+.cam-ico-btn {
+  width: 26px; height: 26px; border-radius: 7px; border: none;
+  background: rgba(255, 255, 255, 0.12); color: #f8fafc; cursor: pointer;
+  font-size: 13px; display: inline-flex; align-items: center; justify-content: center;
+}
+.cam-ico-btn:hover { background: rgba(255, 255, 255, 0.24); }
+.cam-mode-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 12px; background: #f8fafc; border-bottom: 1px solid #e2e8f0;
+}
+html[data-theme="dark"] .cam-mode-bar { background: #0f172a; border-bottom-color: #334155; }
+.cam-seg-group { display: inline-flex; background: #e2e8f0; border-radius: 8px; padding: 2px; }
+html[data-theme="dark"] .cam-seg-group { background: #1e293b; }
+.cam-seg {
+  border: none; background: transparent; color: #475569; font-size: 12px; font-weight: 700;
+  padding: 4px 10px; border-radius: 6px; cursor: pointer;
+}
+.cam-seg.active { background: #ffffff; color: #1d4ed8; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+html[data-theme="dark"] .cam-seg { color: #94a3b8; }
+html[data-theme="dark"] .cam-seg.active { background: #2563eb; color: #ffffff; }
+.cam-auto-check { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; cursor: pointer; }
+.cam-wifi-bar {
+  display: flex; gap: 6px; padding: 7px 12px; background: #f1f5f9; border-bottom: 1px solid #e2e8f0;
+}
+.cam-wifi-bar[hidden] { display: none; }
+.cam-wifi-bar input {
+  flex: 1; height: 30px; padding: 0 10px; border-radius: 7px; border: 1px solid #cbd5e1; font-size: 12px;
+}
+.cam-wifi-bar button {
+  height: 30px; padding: 0 12px; border-radius: 7px; border: none; background: #2563eb; color: #fff; font-size: 12px; font-weight: 700; cursor: pointer;
+}
+.cam-stage {
+  background: #0f172a; display: flex; align-items: center; justify-content: center; padding: 8px;
+}
+#camViewerCanvas, .cam-mjpeg-img[hidden] { display: none !important; }
+.cam-mjpeg-img {
+  width: 100%; max-width: 480px; height: auto; border-radius: 8px; display: block; cursor: crosshair;
+}
+.cam-footer {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 8px 12px; background: #f8fafc; border-top: 1px solid #e2e8f0;
+}
+html[data-theme="dark"] .cam-footer { background: #0f172a; border-top-color: #334155; }
+.cam-footer-left { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cam-status-text { font-size: 12px; font-weight: 700; color: #334155; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cam-color-readout { font-size: 11px; font-family: ui-monospace, Consolas, monospace; color: #64748b; }
+html[data-theme="dark"] .cam-status-text { color: #e2e8f0; }
+html[data-theme="dark"] .cam-color-readout { color: #94a3b8; }
+.cam-demo-btn {
+  flex: 0 0 auto; height: 28px; padding: 0 11px; border-radius: 8px;
+  border: 1px solid #bfdbfe; background: #eff6ff; color: #1d4ed8; font-size: 12px; font-weight: 700; cursor: pointer;
+}
+.cam-demo-btn.active { background: #dc2626; border-color: #dc2626; color: #ffffff; }

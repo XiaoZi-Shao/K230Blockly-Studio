@@ -166,7 +166,7 @@ window.K230Serial = (function () {
       } else {
         log('❌ 串口连接失败：' + msg + '\n👉 请确认已安装 USB 驱动，且数据线支持数据传输。\n', 'error');
       }
-      setStatus(false, '未连接电脑');
+      setStatus(false, '未连接');
       return false;
     }
   }
@@ -283,7 +283,7 @@ window.K230Serial = (function () {
       reader = null;
       keepReading = false;
       captureActive = false;
-      setStatus(false, '未连接电脑');
+      setStatus(false, '未连接');
     }
   }
 
@@ -294,7 +294,7 @@ window.K230Serial = (function () {
     try { if (writer) { writer.releaseLock(); writer = null; } } catch {}
     try { if (port) { await port.close(); port = null; } } catch {}
     log('\n🔌 已断开 K230 串口连接。\n', 'sys');
-    setStatus(false, '未连接电脑');
+    setStatus(false, '未连接');
   }
 
   async function writeBytesRaw(bytes) {

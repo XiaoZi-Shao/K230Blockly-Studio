@@ -471,17 +471,20 @@ except Exception:
     const disp = block.getFieldValue('DISP') || 'lcd3_5';
     const res = parseInt(block.getFieldValue('RES') || '320', 10);
     addImport(g, 'gc', 'import gc');
+    addImport(g, 'media_sensor', 'from media.sensor import *');
     addImport(g, 'ai_pipeline', 'from libs.PipeLine import PipeLine');
+    addImport(g, 'media_mgr', 'from media.media import *');
     addImport(g, 'ai_base', 'from libs.AIBase import AIBase');
     addImport(g, 'ai_2d', 'from libs.AI2D import Ai2d');
     addImport(g, 'ulab_np', 'import ulab.numpy as np');
-    addImport(g, 'os', 'import os');
     const dispMode = disp === 'hdmi' ? 'hdmi' : (disp === 'virt' ? 'virt' : 'st7701');
     const dispSize = disp === 'hdmi' ? '[1920, 1080]' : ((disp === 'lcd2_4' || disp === 'virt') ? '[640, 480]' : '[800, 480]');
+    const rgbSize = disp === 'virt' ? '[640, 480]' : `[${res}, ${res}]`;
+    const createLine = disp === 'virt' ? '_ai_pl.create(Sensor(width=640, height=480))' : '_ai_pl.create()';
     g.definitions_['ai_state'] = `_ai_pl = None\n_ai_app = None\n_ai_res = []\n_ai_labels = []`;
     return (
-`_ai_pl = PipeLine(rgb888p_size=[${res}, ${res}], display_size=${dispSize}, display_mode="${dispMode}")
-_ai_pl.create()
+`_ai_pl = PipeLine(rgb888p_size=${rgbSize}, display_size=${dispSize}, display_mode="${dispMode}")
+${createLine}
 `
     );
   };
@@ -490,107 +493,222 @@ _ai_pl.create()
     const model = block.getFieldValue('MODEL') || 'face_det';
     const conf = (parseInt(block.getFieldValue('CONF') || '50', 10) / 100).toFixed(2);
     addImport(g, 'gc', 'import gc');
+    addImport(g, 'os', 'import os');
+    addImport(g, 'media_mgr', 'from media.media import *');
     addImport(g, 'ai_base', 'from libs.AIBase import AIBase');
     addImport(g, 'ai_2d', 'from libs.AI2D import Ai2d');
+    addImport(g, 'nncase_rt', 'import nncase_runtime as nn');
     addImport(g, 'ulab_np', 'import ulab.numpy as np');
 
     const modelMap = {
       face_det: {
         path: '/sdcard/examples/kmodel/face_detection_320.kmodel',
         input: '[320, 320]',
-        labels: '["face"]',
-        post: 'aidemo'
+        labels: '["人脸"]',
+        post: 'face_det',
+        color: '#22c55e'
       },
       falldown: {
         path: '/sdcard/examples/kmodel/yolov5n-falldown.kmodel',
         input: '[640, 640]',
-        labels: '["Fall", "NoFall"]',
-        post: 'aicube'
+        labels: '["跌倒警报", "正常"]',
+        post: 'anchor_det',
+        color: '#ef4444'
       },
       hand_det: {
         path: '/sdcard/examples/kmodel/hand_det.kmodel',
         input: '[512, 512]',
-        labels: '["hand"]',
-        post: 'aicube'
+        labels: '["手掌"]',
+        post: 'anchor_det',
+        color: '#38bdf8'
       },
       licence_det: {
         path: '/sdcard/examples/kmodel/LPD_640.kmodel',
         input: '[640, 640]',
-        labels: '["plate"]',
-        post: 'aidemo'
+        labels: '["车牌"]',
+        post: 'licence_det',
+        color: '#f59e0b'
       },
       yolov8n: {
         path: '/sdcard/examples/kmodel/yolov8n_320.kmodel',
         input: '[320, 320]',
-        labels: '["人","自行车","汽车","摩托车","公交车","卡车","猫","狗","水瓶","杯子","手机","笔记本","键盘","书","椅子","背包","雨伞","苹果","香蕉","时钟"]',
-        post: 'aicube'
+        labels: '["人","自行车","汽车","摩托车","飞机","公交车","火车","卡车","船","红绿灯","消防栓","停车牌","停车表","长凳","鸟","猫","狗","马","羊","牛","大象","熊","斑马","长颈鹿","背包","雨伞","手提包","领带","行李箱","飞盘","滑雪板","雪板","运动球","风筝","棒球棒","手套","滑板","冲浪板","网球拍","水瓶","酒杯","杯子","叉子","刀","勺子","碗","香蕉","苹果","三明治","橙子","西兰花","胡萝卜","热狗","披萨","甜甜圈","蛋糕","椅子","沙发","盆栽","床","餐桌","马桶","电视","笔记本","鼠标","遥控器","键盘","手机","微波炉","烤箱","烤面包机","水槽","冰箱","书","时钟","花瓶","剪刀","泰迪熊","吹风机","牙刷"]',
+        post: 'yolov8',
+        color: '#a855f7'
       },
       pose: {
         path: '/sdcard/examples/kmodel/yolov8n-pose.kmodel',
         input: '[320, 320]',
         labels: '["人体姿态"]',
-        post: 'aicube'
+        post: 'yolov8',
+        color: '#06b6d4'
       },
       face_landmark: {
-        path: '/sdcard/examples/kmodel/face_landmark.kmodel',
-        input: '[192, 192]',
-        labels: '["表情/关键点"]',
-        post: 'aidemo'
+        path: '/sdcard/examples/kmodel/face_detection_320.kmodel',
+        input: '[320, 320]',
+        labels: '["人脸表情"]',
+        post: 'face_det',
+        color: '#ec4899'
       },
       ocr_det: {
         path: '/sdcard/examples/kmodel/ocr_det_int16.kmodel',
         input: '[640, 640]',
         labels: '["文字区域"]',
-        post: 'aidemo'
+        post: 'yolov8',
+        color: '#14b8a6'
       },
       face_mask: {
         path: '/sdcard/examples/kmodel/face_mask.kmodel',
         input: '[320, 320]',
-        labels: '["已戴口罩","未戴口罩"]',
-        post: 'aicube'
+        labels: '["已戴口罩", "未戴口罩"]',
+        post: 'yolov8',
+        color: '#22c55e'
       }
     };
     const cfg = modelMap[model] || modelMap.face_det;
-    if (cfg.post === 'aidemo') {
+    if (cfg.post === 'face_det' || cfg.post === 'licence_det') {
       addImport(g, 'aidemo', 'import aidemo');
-    } else {
+    } else if (cfg.post === 'anchor_det') {
       addImport(g, 'aicube', 'import aicube');
     }
+
     g.definitions_['cls_k230_ai_runner'] =
 `class _K230AIRunner(AIBase):
-    def __init__(self, kmodel_path, model_input_size, labels, rgb888p_size, display_size, conf=0.5, mode="aidemo"):
+    def __init__(self, kmodel_path, model_input_size, labels, rgb888p_size, display_size, conf=0.5, mode="face_det", box_color="#22c55e"):
         try:
             os.stat(kmodel_path)
         except Exception:
-            print("⚠️ SD卡缺少模型文件:", kmodel_path, "请将该 .kmodel 放入主板 /sdcard/examples/kmodel/ 目录")
+            print("⚠️ SD卡缺少模型文件:", kmodel_path, "请放入 /sdcard/examples/kmodel/")
             raise
         super().__init__(kmodel_path, model_input_size, rgb888p_size, debug_mode=0)
         self.labels = labels
         self.conf = conf
+        self.nms_thresh = 0.25
         self.mode = mode
-        self.display_size = display_size
+        self.box_color = box_color
+        self.model_input_size = model_input_size
+        self.rgb888p_size = [ALIGN_UP(rgb888p_size[0], 16), rgb888p_size[1]]
+        self.display_size = [ALIGN_UP(display_size[0], 16), display_size[1]]
+        self.x_factor = float(self.rgb888p_size[0]) / self.model_input_size[0]
+        self.y_factor = float(self.rgb888p_size[1]) / self.model_input_size[1]
+        self.anchors = None
+        if self.mode == "face_det":
+            try:
+                self.anchors = np.fromfile("/sdcard/examples/utils/prior_data_320.bin", dtype=np.float).reshape((4200, 4))
+            except Exception as e:
+                print("⚠️ 缺少 prior_data_320.bin:", e)
+        elif self.mode == "anchor_det":
+            self.anchors = [26, 27, 53, 52, 75, 71, 80, 99, 106, 82, 99, 134, 140, 113, 161, 172, 245, 276]
         self.ai2d = Ai2d(0)
         self.ai2d.set_ai2d_dtype(nn.ai2d_format.NCHW_FMT, nn.ai2d_format.NCHW_FMT, np.uint8, np.uint8)
+        self.config_preprocess()
+
+    def _pad_param(self):
+        dw_t, dh_t = self.model_input_size[0], self.model_input_size[1]
+        rw, rh = self.rgb888p_size[0], self.rgb888p_size[1]
+        ratio = min(dw_t / rw, dh_t / rh)
+        nw, nh = int(ratio * rw), int(ratio * rh)
+        dw, dh = (dw_t - nw) / 2.0, (dh_t - nh) / 2.0
+        return 0, int(round(dh * 2 + 0.1)), 0, int(round(dw * 2 - 0.1))
+
+    def config_preprocess(self, input_image_size=None):
+        sz = input_image_size if input_image_size else self.rgb888p_size
+        if self.mode in ("face_det", "anchor_det"):
+            top, bottom, left, right = self._pad_param()
+            self.ai2d.pad([0, 0, 0, 0, top, bottom, left, right], 0, [104, 117, 123])
         self.ai2d.resize(nn.interp_method.tf_bilinear, nn.interp_mode.half_pixel)
-        self.ai2d.build([1, 3, rgb888p_size[1], rgb888p_size[0]], [1, 3, model_input_size[1], model_input_size[0]])
+        self.ai2d.build([1, 3, sz[1], sz[0]], [1, 3, self.model_input_size[1], self.model_input_size[0]])
+
+    def _nms(self, boxes, scores, thresh):
+        x1, y1, x2, y2 = boxes[:, 0], boxes[:, 1], boxes[:, 2], boxes[:, 3]
+        areas = (x2 - x1 + 1) * (y2 - y1 + 1)
+        order = np.argsort(scores, axis=0)[::-1]
+        keep = []
+        while order.size > 0:
+            i = int(order[0])
+            keep.append(i)
+            if order.size == 1:
+                break
+            rem = order[1:]
+            xx1 = np.maximum(x1[i], np.array([x1[int(k)] for k in rem]))
+            yy1 = np.maximum(y1[i], np.array([y1[int(k)] for k in rem]))
+            xx2 = np.minimum(x2[i], np.array([x2[int(k)] for k in rem]))
+            yy2 = np.minimum(y2[i], np.array([y2[int(k)] for k in rem]))
+            w = np.maximum(0.0, xx2 - xx1 + 1)
+            h = np.maximum(0.0, yy2 - yy1 + 1)
+            inter = w * h
+            rem_a = np.array([areas[int(k)] for k in rem])
+            ovr = inter / (areas[i] + rem_a - inter + 1e-6)
+            order = np.array([int(rem[j]) for j in range(len(ovr)) if ovr[j] < thresh], dtype=np.uint8)
+        return keep
+
     def postprocess(self, results):
         dets = []
-        if results and len(results) > 0:
-            dets = results[0] if isinstance(results[0], list) else []
+        try:
+            if self.mode == "face_det" and self.anchors is not None:
+                post_ret = aidemo.face_det_post_process(self.conf, self.nms_thresh, self.model_input_size[1], self.anchors, self.rgb888p_size, results)
+                if post_ret and len(post_ret) > 0:
+                    for d in post_ret[0]:
+                        if len(d) >= 4:
+                            sc = float(d[4]) if len(d) >= 5 else 0.9
+                            dets.append([float(d[0]), float(d[1]), float(d[2]), float(d[3]), sc, 0])
+            elif self.mode == "yolov8":
+                r0 = results[0]
+                r0 = r0.reshape((r0.shape[0] * r0.shape[1], r0.shape[2])).transpose()
+                b_ori = r0[:, 0:4]
+                s_ori = r0[:, 4:]
+                confs = np.max(s_ori, axis=-1)
+                inds = np.argmax(s_ori, axis=-1)
+                boxes, scores, cids = [], [], []
+                for i in range(len(b_ori)):
+                    if confs[i] > self.conf:
+                        cx, cy, bw, bh = b_ori[i, 0], b_ori[i, 1], b_ori[i, 2], b_ori[i, 3]
+                        x1 = int((cx - 0.5 * bw) * self.x_factor)
+                        y1 = int((cy - 0.5 * bh) * self.y_factor)
+                        x2 = int((cx + 0.5 * bw) * self.x_factor)
+                        y2 = int((cy + 0.5 * bh) * self.y_factor)
+                        boxes.append([x1, y1, x2, y2])
+                        scores.append(float(confs[i]))
+                        cids.append(int(inds[i]))
+                if boxes:
+                    keep = self._nms(np.array(boxes), np.array(scores), self.nms_thresh)
+                    for ki in keep[:15]:
+                        x1, y1, x2, y2 = boxes[ki]
+                        dets.append([float(x1), float(y1), float(max(1, x2 - x1)), float(max(1, y2 - y1)), scores[ki], cids[ki]])
+            elif self.mode == "anchor_det":
+                raw = aicube.anchorbasedet_post_process(results[0], results[1], results[2], self.model_input_size, self.rgb888p_size, [8, 16, 32], len(self.labels), self.conf, self.nms_thresh, self.anchors, False)
+                if raw:
+                    for d in raw[:15]:
+                        if len(d) >= 6:
+                            x1, y1, x2, y2 = float(d[2]), float(d[3]), float(d[4]), float(d[5])
+                            dets.append([x1, y1, max(1.0, x2 - x1), max(1.0, y2 - y1), float(d[1]), int(d[0])])
+            elif self.mode == "licence_det":
+                raw = aidemo.licence_det_post_process(results, self.rgb888p_size, self.model_input_size, self.conf, self.nms_thresh)
+                if raw:
+                    for d in raw[:10]:
+                        if len(d) >= 4:
+                            dets.append([float(d[0]), float(d[1]), float(d[2]), float(d[3]), 0.9, 0])
+        except Exception as e:
+            print("AI postprocess err:", e)
         return dets
+
     def draw_result(self, pl, dets):
         pl.osd_img.clear()
+        rw, rh = max(1, self.rgb888p_size[0]), max(1, self.rgb888p_size[1])
+        dw, dh = self.display_size[0], self.display_size[1]
         for d in dets:
-            if len(d) >= 4:
-                x, y, w, h = int(d[0]), int(d[1]), int(d[2]), int(d[3])
-                pl.osd_img.draw_rectangle(x, y, w, h, color=(255, 0, 255, 0), thickness=3)
-                lbl = self.labels[0] if self.labels else "obj"
-                pl.osd_img.draw_string_advanced(x, max(0, y - 28), 24, str(lbl), color=(255, 255, 255, 0))`;
-    addImport(g, 'nncase_rt', 'import nncase_runtime as nn');
+            x = int(d[0] * dw // rw)
+            y = int(d[1] * dh // rh)
+            w = int(d[2] * dw // rw)
+            h = int(d[3] * dh // rh)
+            pl.osd_img.draw_rectangle(x, y, w, h, color=(255, 0, 255, 0), thickness=3)
+            ci = int(d[5]) if len(d) >= 6 else 0
+            lbl = self.labels[ci] if 0 <= ci < len(self.labels) else (self.labels[0] if self.labels else "AI")
+            pl.osd_img.draw_string_advanced(x, max(0, y - 28), 24, str(lbl), color=(255, 255, 255, 0))`;
     g.definitions_['ai_state'] = `_ai_pl = None\n_ai_app = None\n_ai_res = []\n_ai_labels = ${cfg.labels}`;
     return (
 `_ai_labels = ${cfg.labels}
-_ai_app = _K230AIRunner("${cfg.path}", ${cfg.input}, _ai_labels, _ai_pl.rgb888p_size, _ai_pl.display_size, conf=${conf}, mode="${cfg.post}")
+_ai_app = _K230AIRunner("${cfg.path}", ${cfg.input}, _ai_labels, _ai_pl.rgb888p_size, _ai_pl.display_size, conf=${conf}, mode="${cfg.post}", box_color="${cfg.color}")
 `
     );
   };
@@ -615,7 +733,7 @@ gc.collect()
     const iv = block.getFieldValue('INTERVAL') || 220;
     g.definitions_['fn_k230_ai_usb_stream'] =
 `_k230_ai_usb_last = 0
-def k230_ai_usb_send(pl, dets, labels, quality=42, interval_ms=220):
+def k230_ai_usb_send(pl, app, dets, labels, quality=42, interval_ms=220):
     global _k230_ai_usb_last
     now = time.ticks_ms()
     if time.ticks_diff(now, _k230_ai_usb_last) < interval_ms:
@@ -639,31 +757,29 @@ def k230_ai_usb_send(pl, dets, labels, quality=42, interval_ms=220):
             print("@@K230_CAM_START@@" + b64 + "@@K230_CAM_END@@")
         boxes = []
         if dets:
-            dw = pl.display_size[0] if pl and hasattr(pl, "display_size") else 640
-            dh = pl.display_size[1] if pl and hasattr(pl, "display_size") else 480
+            rw = app.rgb888p_size[0] if app and hasattr(app, "rgb888p_size") else 640
+            rh = app.rgb888p_size[1] if app and hasattr(app, "rgb888p_size") else 480
+            col = app.box_color if app and hasattr(app, "box_color") else "#22c55e"
             for d in dets[:12]:
                 if len(d) >= 4:
-                    lbl = labels[0] if labels else "AI"
-                    if len(d) >= 6:
-                        try:
-                            ci = int(d[5])
-                            if 0 <= ci < len(labels):
-                                lbl = labels[ci]
-                        except Exception:
-                            pass
+                    ci = int(d[5]) if len(d) >= 6 else 0
+                    lbl = labels[ci] if 0 <= ci < len(labels) else (labels[0] if labels else "AI")
+                    sc = round(float(d[4]), 2) if len(d) >= 5 else 0.9
                     boxes.append({
-                        "x": int(d[0] * 320 / max(1, dw)),
-                        "y": int(d[1] * 240 / max(1, dh)),
-                        "w": int(d[2] * 320 / max(1, dw)),
-                        "h": int(d[3] * 240 / max(1, dh)),
+                        "norm": True,
+                        "x": round(max(0.0, min(1.0, float(d[0]) / max(1, rw))), 4),
+                        "y": round(max(0.0, min(1.0, float(d[1]) / max(1, rh))), 4),
+                        "w": round(max(0.01, min(1.0, float(d[2]) / max(1, rw))), 4),
+                        "h": round(max(0.01, min(1.0, float(d[3]) / max(1, rh))), 4),
                         "label": str(lbl),
-                        "color": "#22c55e"
+                        "score": sc,
+                        "color": col
                     })
         print("@@K230_AI_BOX@@" + ujson.dumps(boxes) + "@@")
-    except Exception:
-        pass
+    except Exception as e:
+        print("USB stream err:", e)
 `;
-    return `k230_ai_usb_send(_ai_pl, _ai_res, _ai_labels, quality=${q}, interval_ms=${iv})\n`;
+    return `k230_ai_usb_send(_ai_pl, _ai_app, _ai_res, _ai_labels, quality=${q}, interval_ms=${iv})\n`;
   };
 
   py.forBlock['k230_ai_detected'] = function (block, g) {

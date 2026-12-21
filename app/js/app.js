@@ -1261,7 +1261,7 @@
 
   function updateBoardVisual(isConnected, statusText) {
     boardStage.setAttribute('data-connected', isConnected ? 'true' : 'false');
-    statusPill.textContent = isConnected ? ('✅ ' + statusText) : '未连接电脑';
+    statusPill.textContent = isConnected ? ('✅ ' + statusText) : '未连接';
     statusPill.className = 'stage-pill ' + (isConnected ? 'pill-on' : 'pill-off');
     btnConnect.textContent = isConnected && K230Serial.isConnected() ? '🔌 断开主板' : '🔌 连接主板';
     btnConnect.classList.toggle('connected', isConnected);
@@ -1316,7 +1316,7 @@
     },
     onStatus(connected, label) {
       demoConnected = false;
-      btnDemoConnect.textContent = '🎬 动画演示';
+      // keep compact SVG + 演示 label
       updateBoardVisual(connected, label || '已连接 (115200)');
       if (connected) { showToast('🎉 K230 主板已接入！Type-C 已点亮，可运行、烧录并管理板载文件'); refreshFileList(); }
     }
@@ -2036,7 +2036,7 @@
     btnBoardFlip.addEventListener('click', () => {
       const side = board3d.toggleSide();
       const sp = btnBoardFlip.querySelector('span');
-      if (sp) sp.textContent = side === 'back' ? '翻正面' : '翻背面';
+      if (sp) sp.textContent = side === 'back' ? '正面' : '背面';
     });
   }
 

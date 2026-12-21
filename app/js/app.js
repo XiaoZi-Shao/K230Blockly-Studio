@@ -1261,7 +1261,8 @@
 
   function updateBoardVisual(isConnected, statusText) {
     boardStage.setAttribute('data-connected', isConnected ? 'true' : 'false');
-    statusPill.textContent = isConnected ? ('✅ ' + statusText) : '未连接';
+    statusPill.textContent = isConnected ? '已连接' : '未连接';
+    statusPill.title = isConnected ? statusText : '尚未连接主板';
     statusPill.className = 'stage-pill ' + (isConnected ? 'pill-on' : 'pill-off');
     btnConnect.textContent = isConnected && K230Serial.isConnected() ? '🔌 断开主板' : '🔌 连接主板';
     btnConnect.classList.toggle('connected', isConnected);

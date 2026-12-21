@@ -173,7 +173,7 @@ window.K230Serial = (function () {
 
   let camStreamBuf = '';
   function processLiveStreamChunk(chunk) {
-    if (!camStreamBuf && !chunk.includes('@@K230_')) {
+    if (!camStreamBuf && !chunk.includes('@')) {
       log(chunk, 'rx');
       return;
     }
@@ -196,9 +196,10 @@ window.K230Serial = (function () {
       const aIdx = camStreamBuf.indexOf('@@K230_AI_BOX@@');
       const nextIdx = (sIdx === -1) ? aIdx : (aIdx === -1 ? sIdx : Math.min(sIdx, aIdx));
       if (nextIdx === -1) {
-        // 保留尾部可能被截断的标记前缀（最多 20 字节）
-        const keep = camStreamBuf.lastIndexOf('@');
-        if (keep !== -1 && camStreamBuf.length - keep < 20) {
+        // 保留尾部可能被截断的标记前缀（从末尾 18 字节内第一个 '@' 起保留，防 @@K230_CAM_START@ 拆包泄露）
+        const tailStart = Math.max(0, camStreamBuf.length - 18);
+        const keep = camStreamBuf.indexOf('@', tailStart);
+        if (keep !== -1) {
           const safeOut = camStreamBuf.slice(0, keep);
           if (safeOut) log(safeOut, 'rx');
           camStreamBuf = camStreamBuf.slice(keep);

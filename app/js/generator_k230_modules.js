@@ -602,6 +602,7 @@ ${createLine}
         self.ai2d = Ai2d(0)
         self.ai2d.set_ai2d_dtype(nn.ai2d_format.NCHW_FMT, nn.ai2d_format.NCHW_FMT, np.uint8, np.uint8)
         self.config_preprocess()
+        print("🤖 AI 模型已就绪:", kmodel_path)
 
     def _pad_param(self):
         dw_t, dh_t = self.model_input_size[0], self.model_input_size[1]
@@ -729,17 +730,35 @@ gc.collect()
     addImport(g, 'time', 'import time');
     addImport(g, 'ubinascii', 'import ubinascii');
     addImport(g, 'ujson', 'import ujson');
-    const q = block.getFieldValue('QUALITY') || 42;
+    const q = Math.min(40, parseInt(block.getFieldValue('QUALITY') || '35', 10));
     const iv = block.getFieldValue('INTERVAL') || 220;
     g.definitions_['fn_k230_ai_usb_stream'] =
 `_k230_ai_usb_last = 0
-def k230_ai_usb_send(pl, app, dets, labels, quality=42, interval_ms=220):
-    global _k230_ai_usb_last
+_k230_ai_log_last = 0
+def k230_ai_usb_send(pl, app, dets, labels, quality=35, interval_ms=220):
+    global _k230_ai_usb_last, _k230_ai_log_last
     now = time.ticks_ms()
     if time.ticks_diff(now, _k230_ai_usb_last) < interval_ms:
         return
     _k230_ai_usb_last = now
     try:
+        rw = app.rgb888p_size[0] if app and hasattr(app, "rgb888p_size") else 640
+        rh = app.rgb888p_size[1] if app and hasattr(app, "rgb888p_size") else 480
+        col = app.box_color if app and hasattr(app, "box_color") else "#22c55e"
+        boxes = []
+        summary = []
+        if dets:
+            for d in dets[:12]:
+                if len(d) >= 4:
+                    ci = int(d[5]) if len(d) >= 6 else 0
+                    lbl = labels[ci] if 0 <= ci < len(labels) else (labels[0] if labels else "AI")
+                    sc = round(float(d[4]), 2) if len(d) >= 5 else 0.9
+                    nx = round(max(0.0, min(1.0, float(d[0]) / max(1, rw))), 4)
+                    ny = round(max(0.0, min(1.0, float(d[1]) / max(1, rh))), 4)
+                    nw = round(max(0.01, min(1.0, float(d[2]) / max(1, rw))), 4)
+                    nh = round(max(0.01, min(1.0, float(d[3]) / max(1, rh))), 4)
+                    boxes.append({"norm": True, "x": nx, "y": ny, "w": nw, "h": nh, "label": str(lbl), "score": sc, "color": col})
+                    summary.append(str(lbl) + " " + str(int(sc * 100)) + "%")
         frame = None
         try:
             frame = pl.sensor.snapshot(chn=0)
@@ -749,33 +768,23 @@ def k230_ai_usb_send(pl, app, dets, labels, quality=42, interval_ms=220):
             except Exception:
                 frame = pl.osd_img
         if frame is not None:
+            if boxes:
+                fw, fh = frame.width(), frame.height()
+                for b in boxes:
+                    try:
+                        frame.draw_rectangle(int(b["x"] * fw), int(b["y"] * fh), int(b["w"] * fw), int(b["h"] * fh), color=(0, 255, 100), thickness=3)
+                    except Exception:
+                        pass
             try:
                 jpg = frame.to_jpeg(quality=quality)
             except Exception:
                 jpg = frame.compress(quality=quality)
             b64 = ubinascii.b2a_base64(jpg).decode().replace("\\n", "")
             print("@@K230_CAM_START@@" + b64 + "@@K230_CAM_END@@")
-        boxes = []
-        if dets:
-            rw = app.rgb888p_size[0] if app and hasattr(app, "rgb888p_size") else 640
-            rh = app.rgb888p_size[1] if app and hasattr(app, "rgb888p_size") else 480
-            col = app.box_color if app and hasattr(app, "box_color") else "#22c55e"
-            for d in dets[:12]:
-                if len(d) >= 4:
-                    ci = int(d[5]) if len(d) >= 6 else 0
-                    lbl = labels[ci] if 0 <= ci < len(labels) else (labels[0] if labels else "AI")
-                    sc = round(float(d[4]), 2) if len(d) >= 5 else 0.9
-                    boxes.append({
-                        "norm": True,
-                        "x": round(max(0.0, min(1.0, float(d[0]) / max(1, rw))), 4),
-                        "y": round(max(0.0, min(1.0, float(d[1]) / max(1, rh))), 4),
-                        "w": round(max(0.01, min(1.0, float(d[2]) / max(1, rw))), 4),
-                        "h": round(max(0.01, min(1.0, float(d[3]) / max(1, rh))), 4),
-                        "label": str(lbl),
-                        "score": sc,
-                        "color": col
-                    })
         print("@@K230_AI_BOX@@" + ujson.dumps(boxes) + "@@")
+        if summary and time.ticks_diff(now, _k230_ai_log_last) >= 1000:
+            _k230_ai_log_last = now
+            print("✅ 实时识别到", len(summary), "个目标:", ", ".join(summary[:4]))
     except Exception as e:
         print("USB stream err:", e)
 `;

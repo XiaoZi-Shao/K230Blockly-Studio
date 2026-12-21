@@ -3,7 +3,7 @@
 > **专为 01Studio CanMV K230 打造的图形化 + MicroPython 双模式桌面编程环境**  
 > **桌面版 · Powered by Shawn & Neom**
 
-[![Version](https://img.shields.io/badge/version-v4.5.1-2563eb.svg)](https://github.com/XiaoZi-Shao/K230Blockly-Studio)
+[![Version](https://img.shields.io/badge/version-v4.5.2-2563eb.svg)](https://github.com/XiaoZi-Shao/K230Blockly-Studio)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-0f172a.svg)](https://github.com/XiaoZi-Shao/K230Blockly-Studio/releases)
 [![Hardware](https://img.shields.io/badge/hardware-01Studio%20CanMV%20K230-10b981.svg)](https://wiki.01studio.cc/docs/canmv_k230)
 
@@ -33,7 +33,7 @@
 
 ---
 
-## 迭代历程（v1.0 → v4.5.1）
+## 迭代历程（v1.0 → v4.5.2）
 
 | 版本 | 核心迭代内容 |
 | :--- | :--- |
@@ -51,7 +51,7 @@
 
 | **v4.2.2** | **串口设备选择与握手校验 + 关于日志**：连接主板强制弹出串口设备列表并执行 CanMV K230 MicroPython 握手校验，杜绝误连无效 COM 口；修复数学独立「0」积木与文本积木白底；新增软件内置「关于与历代更新日志」窗口。 |
 
-| **v4.5.1** | **独立「实时视觉案例」分区 + 10 个 USB/WiFi AI 图传方案 + 硬件舞台按钮重构**：在教学案例下方新增独立「📡 实时视觉案例」分类，将人脸/跌倒/手掌/车牌/YOLOv8n 万物识别全部升级为 USB 实时图传版，并拓展人体骨骼姿态(Pose)、人脸106关键点表情互动、口罩检测等衍生方案；将「实时画面」按钮从顶部执行区移至右侧主板硬件舞台标题栏，信息架构更清爽。 |
+| **v4.5.2** | **独立「实时视觉案例」分区 + 10 个 USB/WiFi AI 图传方案 + 硬件舞台按钮重构**：在教学案例下方新增独立「📡 实时视觉案例」分类，将人脸/跌倒/手掌/车牌/YOLOv8n 万物识别全部升级为 USB 实时图传版，并拓展人体骨骼姿态(Pose)、人脸106关键点表情互动、口罩检测等衍生方案；将「实时画面」按钮从顶部执行区移至右侧主板硬件舞台标题栏，信息架构更清爽。 |
 | **v4.4.1** | **实时视觉窗 UI 重设计 + 统一串口选择弹窗 + USB/WiFi 图传案例**：重设计浮动「K230 实时视觉窗」与主界面 Apple 液态玻璃风格统一并修复画布显示问题；彻底替换原生 Win 风格串口弹窗为内置现代化设备选择卡片；在案例库与离线案例包中新增「USB 串口画面+红色识别回传」与「WiFi 局域网高清 MJPEG 视频流」两个开箱即用案例及专用积木（支持自动识别主板 WiFi 视频流地址）。 |
 | **v4.3.0** | **新增浮动「K230 实时视觉窗」+ 修复第二次下发 Raw REPL 失败**：顶栏新增「画面」按钮，支持 USB 串口自动回传 K230 摄像头画面与 AI 识别框（不改动 `/sdcard/main.py`）、WiFi MJPEG 高帧率视频流、90° 旋转、PNG 截图、点击读取 RGB/LAB 阈值及离线模拟演示；参照 MicroPython 官方 `mpremote/pyboard.py` 重构 `enterRawRepl()` 并采用 256 字节分包发送，彻底解决二次下发卡死与串口 FIFO 溢出；同步内置 GitHub Actions 云端自动打包 EXE 工作流。 |
 | **v4.2.3** | **自动打包工作流升级**：参照 MicroPython 官方 `mpremote/pyboard.py` 重构 `enterRawRepl()`（先 Ctrl+C 中断 + Ctrl+B 退出残留 Raw REPL + 等待 K230 视觉管线释放 + 软复位兜底），并将脚本下发改为 256 字节分包防串口 FIFO 溢出；同步新增 GitHub Actions 云端自动打包 EXE 工作流。 |
@@ -60,7 +60,7 @@
 
 ## 安装与使用
 
-1. 前往 [Releases](https://github.com/XiaoZi-Shao/K230Blockly-Studio/releases) 下载最新的 `K230Blockly_Studio_v4.5.1_Win64_Setup.exe`；
+1. 前往 [Releases](https://github.com/XiaoZi-Shao/K230Blockly-Studio/releases) 下载最新的 `K230Blockly_Studio_v4.5.2_Win64_Setup.exe`；
 2. 双击完成安装（支持全中文向导，覆盖安装自动保留个人工程）；
 3. 用 Type-C 数据线连接 01Studio CanMV K230，点击顶部 **「连接主板」** 即可开始积木编程、实时运行或一键写入 `/sdcard/main.py` 开机自启。
 

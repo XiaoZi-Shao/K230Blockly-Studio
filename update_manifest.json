@@ -1,9 +1,9 @@
 {
-  "appVersion": "4.5.1",
+  "appVersion": "4.5.2",
   "minEngineVersion": "3.9.1",
   "releaseDate": "2026-12-21",
   "notes": [
-    "K230Blockly Studio v4.5.1 离线积木与体验优化"
+    "K230Blockly Studio v4.5.2 离线积木与体验优化"
   ],
   "hotUpdateFiles": [
     "app/index.html",
@@ -70,5 +70,5 @@
     "app/k230_libs/tts_gravity.py",
     "app/k230_libs/umqtt_simple.py"
   ],
-  "fullInstallerUrl": "https://github.com/XiaoZi-Shao/K230Blockly-Studio/releases/download/v4.5.1/K230Blockly_Studio_v4.5.1_Win64_Setup.exe"
+  "fullInstallerUrl": "https://github.com/XiaoZi-Shao/K230Blockly-Studio/releases/download/v4.5.2/K230Blockly_Studio_v4.5.2_Win64_Setup.exe"
 }

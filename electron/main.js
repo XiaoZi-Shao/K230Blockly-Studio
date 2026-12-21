@@ -9,7 +9,7 @@ const { spawn } = require('child_process');
 const GITHUB_OWNER = 'XiaoZi-Shao';
 const GITHUB_REPO = 'K230Blockly-Studio';
 const GITHUB_BRANCH = 'main';
-const ENGINE_VERSION = '4.5.1';
+const ENGINE_VERSION = '4.5.2';
 
 // 极致兼容性开关：禁用 GPU 硬件加速与混合显卡合成（彻底消除 AMD 7800X3D 核显/独显切换、老旧 20 年 CPU 核显驱动导致的黑块/白屏/闪烁）
 app.disableHardwareAcceleration();
@@ -407,7 +407,7 @@ async function createWindow() {
       productId: p.productId || ''
     }));
     try {
-      // v4.5.1: 优先调用软件内置 Apple 液态玻璃风格串口选择弹窗，彻底告别原生 Win 弹窗
+      // v4.5.2: 优先调用软件内置 Apple 液态玻璃风格串口选择弹窗，彻底告别原生 Win 弹窗
       const hasCustom = await mainWin.webContents.executeJavaScript(
         'typeof window.__k230ShowSerialPortPicker === "function"',
         true

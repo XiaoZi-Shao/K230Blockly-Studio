@@ -3044,3 +3044,246 @@ html[data-theme="dark"] .elab-controls button.active {
   color: #ffffff;
   border-color: #2563eb;
 }
+
+/* ============================================================================
+   v4.2.1 统一菜单图标、放大并统一创建变量按钮、重构添加扩展悬浮卡片样式
+   ============================================================================ */
+
+/* 1. 下拉菜单统一线性图标布局 */
+.tb-menu-item {
+  display: flex !important;
+  align-items: center !important;
+  gap: 9px !important;
+}
+.tb-mi-ico {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 15px;
+  color: #64748b;
+}
+.tb-menu-item:hover .tb-mi-ico {
+  color: #2563eb;
+}
+html[data-theme="dark"] .tb-mi-ico {
+  color: #94a3b8;
+}
+html[data-theme="dark"] .tb-menu-item:hover .tb-mi-ico {
+  color: #60a5fa;
+}
+.tb-menu-danger {
+  color: #dc2626 !important;
+}
+.tb-menu-danger .tb-mi-ico {
+  color: #dc2626 !important;
+}
+.tb-menu-danger:hover {
+  background: rgba(220, 38, 38, 0.08) !important;
+}
+.apple-btn-danger-ghost {
+  background: rgba(220, 38, 38, 0.07);
+  color: #dc2626;
+  border: 1px solid rgba(220, 38, 38, 0.24);
+}
+.apple-btn-danger-ghost:hover {
+  background: rgba(220, 38, 38, 0.14);
+}
+
+/* 2. 添加扩展按钮：全新极简柔和卡片风（替换旧款厚重深蓝拼图按钮） */
+.ext-toolbox-dock {
+  background: #ffffff !important;
+  color: #1e293b !important;
+  border: 1.5px solid rgba(37, 99, 235, 0.24) !important;
+  border-radius: 12px !important;
+  padding: 6px 10px 6px 7px !important;
+  height: 40px !important;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08) !important;
+  gap: 8px !important;
+}
+.ext-toolbox-dock:hover {
+  background: #f8fbff !important;
+  border-color: #2563eb !important;
+  box-shadow: 0 6px 18px rgba(37, 99, 235, 0.16) !important;
+  transform: translateY(-1px);
+}
+.ext-dock-ico-box {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #2563eb, #4f46e5);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 26px;
+}
+.ext-dock-label {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+}
+.ext-dock-badge {
+  margin-left: auto;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 99px;
+  background: #eff6ff !important;
+  color: #2563eb !important;
+  font-size: 11.5px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.ext-dock-badge.has-ext {
+  background: #2563eb !important;
+  color: #ffffff !important;
+}
+html[data-theme="dark"] .ext-toolbox-dock {
+  background: #1e293b !important;
+  color: #f1f5f9 !important;
+  border-color: rgba(96, 165, 250, 0.30) !important;
+}
+html[data-theme="dark"] .ext-toolbox-dock:hover {
+  background: #26354d !important;
+  border-color: #60a5fa !important;
+}
+html[data-theme="dark"] .ext-dock-badge {
+  background: rgba(59, 130, 246, 0.22) !important;
+  color: #93c5fd !important;
+}
+
+/* 3. 创建变量 / 重命名 / 删除变量按钮：放大尺寸、与积木块视觉高度/圆角完全统一 */
+.k230-var-btn > rect.blocklyFlyoutButtonBackground {
+  fill: #FF8C1A !important;
+  stroke: #e07000 !important;
+  stroke-width: 1.5px !important;
+  rx: 10px !important;
+  ry: 10px !important;
+  height: 38px !important;
+  y: -5px !important;
+}
+.k230-var-btn:hover > rect.blocklyFlyoutButtonBackground {
+  fill: #f07b08 !important;
+}
+.k230-var-btn > text.blocklyText {
+  fill: #ffffff !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.3px;
+}
+.k230-var-sec-btn > rect.blocklyFlyoutButtonBackground {
+  fill: #ffffff !important;
+  stroke: #FF8C1A !important;
+  stroke-width: 1.5px !important;
+  rx: 10px !important;
+  ry: 10px !important;
+  height: 36px !important;
+  y: -4px !important;
+}
+.k230-var-sec-btn:hover > rect.blocklyFlyoutButtonBackground {
+  fill: #fff7ed !important;
+}
+.k230-var-sec-btn > text.blocklyText {
+  fill: #c2410c !important;
+  font-size: 13.5px !important;
+  font-weight: 700 !important;
+}
+.k230-var-del-btn > rect.blocklyFlyoutButtonBackground {
+  fill: #fff1f2 !important;
+  stroke: #fda4af !important;
+  stroke-width: 1.5px !important;
+  rx: 10px !important;
+  ry: 10px !important;
+  height: 36px !important;
+  y: -4px !important;
+}
+.k230-var-del-btn:hover > rect.blocklyFlyoutButtonBackground {
+  fill: #ffe4e6 !important;
+  stroke: #f43f5e !important;
+}
+.k230-var-del-btn > text.blocklyText {
+  fill: #be123c !important;
+  font-size: 13.5px !important;
+  font-weight: 700 !important;
+}
+html[data-theme="dark"] .k230-var-sec-btn > rect.blocklyFlyoutButtonBackground {
+  fill: #1e293b !important;
+  stroke: #fb923c !important;
+}
+html[data-theme="dark"] .k230-var-sec-btn > text.blocklyText {
+  fill: #fdba74 !important;
+}
+html[data-theme="dark"] .k230-var-del-btn > rect.blocklyFlyoutButtonBackground {
+  fill: rgba(225, 29, 72, 0.16) !important;
+  stroke: rgba(251, 113, 133, 0.5) !important;
+}
+html[data-theme="dark"] .k230-var-del-btn > text.blocklyText {
+  fill: #fda4af !important;
+}
+
+.tb-menu-item.tb-menu-link { justify-content: flex-start !important; }
+#blocklyDiv svg g.k230-var-btn > text.blocklyText { fill: #ffffff !important; }
+
+/* ============================================================================
+   v4.2.2 修复数学独立「0」积木与文本积木白底 + 关于与历代更新日志弹窗
+   ============================================================================ */
+
+/* 仅针对顶层独立放置的 math_number(0) / text 积木恢复彩色积木底（嵌入其它积木槽位时仍保持白底黑字输入框） */
+#blocklyDiv svg .blocklyBlockCanvas > g.math_number > path.blocklyPath {
+  fill: #59C059 !important;
+  stroke: #389438 !important;
+  stroke-width: 1.5px !important;
+}
+#blocklyDiv svg .blocklyBlockCanvas > g.math_number > g.blocklyEditableField > text.blocklyText,
+#blocklyDiv svg .blocklyBlockCanvas > g.math_number > g.blocklyFullBlockField > text.blocklyText {
+  fill: #ffffff !important;
+  font-weight: 800 !important;
+}
+#blocklyDiv svg .blocklyBlockCanvas > g.text > path.blocklyPath {
+  fill: #9966FF !important;
+  stroke: #774DCB !important;
+  stroke-width: 1.5px !important;
+}
+#blocklyDiv svg .blocklyBlockCanvas > g.text > g.blocklyEditableField > text.blocklyText,
+#blocklyDiv svg .blocklyBlockCanvas > g.text > g.blocklyFullBlockField > text.blocklyText {
+  fill: #ffffff !important;
+  font-weight: 700 !important;
+}
+
+/* 关于与更新日志弹窗 */
+.about-dialog { width: min(680px, 94vw); max-height: 86vh; }
+.about-body { padding: 16px 20px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+.about-intro-card {
+  background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px 16px;
+}
+.about-intro-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.about-badge {
+  font-size: 12px; font-weight: 700; color: #1d4ed8; background: #eff6ff;
+  border: 1px solid #bfdbfe; padding: 3px 10px; border-radius: 99px;
+}
+.about-gh-link { font-size: 12.5px; font-weight: 700; color: #2563eb; text-decoration: none; }
+.about-gh-link:hover { text-decoration: underline; }
+.about-intro-card p { margin: 0; font-size: 13px; line-height: 1.6; color: #475569; }
+.about-section-title { margin: 2px 0 0; font-size: 13.5px; font-weight: 800; color: #0f172a; }
+.about-timeline { display: flex; flex-direction: column; gap: 9px; }
+.about-ver-item {
+  display: flex; align-items: flex-start; gap: 12px;
+  background: #ffffff; border: 1px solid #e2e8f0; border-radius: 11px; padding: 10px 13px;
+}
+.about-ver-item.latest { border-color: #93c5fd; background: #f8fbff; }
+.av-tag {
+  flex: 0 0 74px; text-align: center; font-size: 11.5px; font-weight: 800;
+  color: #1e293b; background: #f1f5f9; border-radius: 7px; padding: 3px 6px; margin-top: 1px;
+}
+.about-ver-item.latest .av-tag { background: #2563eb; color: #ffffff; }
+.av-desc { font-size: 12.5px; line-height: 1.55; color: #475569; }
+.av-desc strong { color: #0f172a; }
+html[data-theme="dark"] .about-intro-card,
+html[data-theme="dark"] .about-ver-item { background: #0f172a; border-color: #334155; }
+html[data-theme="dark"] .about-ver-item.latest { background: rgba(37, 99, 235, 0.12); border-color: rgba(96, 165, 250, 0.45); }
+html[data-theme="dark"] .about-section-title,
+html[data-theme="dark"] .av-desc strong { color: #f8fafc; }
+html[data-theme="dark"] .about-intro-card p,
+html[data-theme="dark"] .av-desc { color: #cbd5e1; }
+html[data-theme="dark"] .av-tag { background: #1e293b; color: #e2e8f0; }

@@ -163,10 +163,22 @@ window.K230Board3D = (function () {
               tip.textContent = `Pin ${info.pin} (${info.label})：${info.role}` + (info.warn ? ` — ${info.warn}` : '');
             }
           });
+          g.addEventListener('mouseleave', () => {
+            this.highlightPin(null);
+            this._resetTip();
+          });
           this.pinLayer.appendChild(g);
           this.pinNodes[num] = { x: px, y: py, info };
         });
       }
+    }
+
+    _resetTip() {
+      const tip = document.getElementById('boardTip');
+      if (!tip) return;
+      tip.textContent = this.connected
+        ? 'CanMV K230 已连接，支持运行、下载自启与文件管理'
+        : '悬停主板接口或 40-Pin 排针查看引脚定义';
     }
 
     _bindHotspots() {
@@ -176,11 +188,12 @@ window.K230Board3D = (function () {
           if (tip) tip.textContent = el.getAttribute('data-tip');
         });
         el.addEventListener('mouseleave', () => {
-          if (!tip) return;
-          tip.textContent = this.connected
-            ? 'CanMV K230 已接入 Type-C，支持临时运行、下载自启与文件管理'
-            : '悬停主板接口或 40-Pin 排针查看引脚定义，可点击右上角翻转背面';
+          this._resetTip();
         });
+      });
+      this.svg.addEventListener('mouseleave', () => {
+        this.highlightPin(null);
+        this._resetTip();
       });
     }
 

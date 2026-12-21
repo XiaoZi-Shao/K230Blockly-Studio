@@ -9,7 +9,7 @@ const { spawn } = require('child_process');
 const GITHUB_OWNER = 'XiaoZi-Shao';
 const GITHUB_REPO = 'K230Blockly-Studio';
 const GITHUB_BRANCH = 'main';
-const ENGINE_VERSION = '4.2.0';
+const ENGINE_VERSION = '4.2.2';
 
 // 极致兼容性开关：禁用 GPU 硬件加速与混合显卡合成（彻底消除 AMD 7800X3D 核显/独显切换、老旧 20 年 CPU 核显驱动导致的黑块/白屏/闪烁）
 app.disableHardwareAcceleration();
@@ -402,24 +402,29 @@ async function createWindow() {
     if (!portList || portList.length === 0) {
       dialog.showMessageBox(mainWin, {
         type: 'info',
-        title: '未检测到 K230 串口设备',
-        message: '未找到已连接的串口 (COM 口)',
-        detail: '请确认：\n1. 已使用带数据传输功能的 Type-C 线连接 CanMV K230 到电脑；\n2. 主板电源灯已亮起；\n3. 没有被其他软件占用串口。',
+        title: '未检测到串口设备',
+        message: '未找到任何已连接的串口 (COM 口)',
+        detail: '请确认：\n1. 已使用带数据传输功能的 Type-C 线连接 CanMV K230 到电脑；\n2. 主板电源灯已亮起；\n3. 串口未被 CanMV IDE / Thonny / 串口助手占用。',
         buttons: ['知道了']
       });
       callback('');
       return;
     }
-    if (portList.length === 1) {
-      callback(portList[0].portId);
-      return;
-    }
-    const labels = portList.map((p) => `${p.portName || p.portId} (${p.displayName || 'USB 串行设备'})`);
+    // v4.2.2: 无论检测到 1 个还是多个串口，均强制弹出设备选择框，防止误连电脑自带 COM1/蓝牙串口
+    const labels = portList.map((p) => {
+      const name = p.portName || p.portId;
+      const desc = p.displayName || 'USB 串行设备';
+      const vid = p.vendorId ? `VID:${p.vendorId}` : '';
+      const pid = p.productId ? `PID:${p.productId}` : '';
+      const ids = [vid, pid].filter(Boolean).join(' ');
+      return ids ? `${name} · ${desc} (${ids})` : `${name} · ${desc}`;
+    });
     labels.push('取消连接');
     const res = await dialog.showMessageBox(mainWin, {
       type: 'question',
-      title: '选择 CanMV K230 串口',
-      message: '检测到多个串口设备，请选择你的 CanMV K230 主板：',
+      title: '选择要连接的 CanMV K230 设备',
+      message: `检测到 ${portList.length} 个串口设备，请选择你的 CanMV K230 主板：`,
+      detail: '连接后软件将自动校验 MicroPython 通信握手，若选错非 K230 设备会自动断开。',
       buttons: labels,
       defaultId: 0,
       cancelId: labels.length - 1

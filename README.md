@@ -3,7 +3,7 @@
 > **专为 01Studio CanMV K230 打造的图形化 + MicroPython 双模式桌面编程环境**  
 > **桌面版 · Powered by Shawn & Neom**
 
-[![Version](https://img.shields.io/badge/version-v4.2.0-2563eb.svg)](https://github.com/XiaoZi-Shao/K230Blockly-Studio)
+[![Version](https://img.shields.io/badge/version-v4.2.2-2563eb.svg)](https://github.com/XiaoZi-Shao/K230Blockly-Studio)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-0f172a.svg)](https://github.com/XiaoZi-Shao/K230Blockly-Studio/releases)
 [![Hardware](https://img.shields.io/badge/hardware-01Studio%20CanMV%20K230-10b981.svg)](https://wiki.01studio.cc/docs/canmv_k230)
 
@@ -47,11 +47,15 @@
 | **v4.1.0** | 全面补齐 MicroPython 核心语法积木（`+=` / `del` / `global` / `type` / `isinstance` / 字典 / 集合 / 列表切片 / 字符串格式化 / `try-except` / `lambda` / `time` 计时等 22 个基础指令），新增变量的完整创建、重命名与删除管理。 |
 | **v4.2.0** | **体验与教学全面打磨**：<br>• 积木二级菜单右上角改为**极简单图钉图标**，清爽且绝不遮挡顶部按钮；<br>• 顶部工具栏新增**静默更新提醒胶囊**（发现新版自动亮起提示）；<br>• 右侧主板图与下方代码/串口区新增**上下拖拽分隔条**，可自由拉大主板看清排针孔位；<br>• 移除底部冗余的 `40Pin` 标签页与变量区多余指引文字，界面更精炼；<br>• 全面替换原生 WinXP 风格输入弹窗为**现代化自定义模态框**；<br>• `资料库` 重磅上线 **⚡ 电子基础动画课**（6 节互动卡通动画 + 生活比喻）；<br>• 精简 `文件` / `资料库` / `工具` 全部菜单文案。 |
 
+| **v4.2.1** | **细节统一与救砖恢复**：统一 `文件`/`资料库`/`工具` 全部菜单线性图标；放大并统一「＋ 创建新变量」按钮视觉；重构左下角「添加扩展」卡片与模块化图标；新增「清理主板程序 / 驱动（救砖）」与「软件一键恢复出厂设置」。 |
+
+| **v4.2.2** | **串口设备选择与握手校验 + 关于日志**：连接主板强制弹出串口设备列表并执行 CanMV K230 MicroPython 握手校验，杜绝误连无效 COM 口；修复数学独立「0」积木与文本积木白底；新增软件内置「关于与历代更新日志」窗口。 |
+
 ---
 
 ## 安装与使用
 
-1. 前往 [Releases](https://github.com/XiaoZi-Shao/K230Blockly-Studio/releases) 下载最新的 `K230Blockly_Studio_v4.2_Win64_Setup.exe`；
+1. 前往 [Releases](https://github.com/XiaoZi-Shao/K230Blockly-Studio/releases) 下载最新的 `K230Blockly_Studio_v4.2.2_Win64_Setup.exe`；
 2. 双击完成安装（支持全中文向导，覆盖安装自动保留个人工程）；
 3. 用 Type-C 数据线连接 01Studio CanMV K230，点击顶部 **「连接主板」** 即可开始积木编程、实时运行或一键写入 `/sdcard/main.py` 开机自启。
 

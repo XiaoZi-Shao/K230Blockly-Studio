@@ -93,9 +93,41 @@ window.K230Serial = (function () {
     });
   }
 
+  async function verifyK230Handshake(timeoutMs = 2000) {
+    return new Promise((resolve) => {
+      let done = false;
+      const finish = (ok, detail) => {
+        if (done) return;
+        done = true;
+        captureActive = false;
+        captureResolver = null;
+        captureMatcher = null;
+        resolve({ ok, detail });
+      };
+      captureBuf = '';
+      captureActive = true;
+      captureMatcher = (buf) => buf.includes('__K230_OK__') || buf.includes('>>>') || /CanMV|MicroPython|K230/i.test(buf);
+      captureResolver = (buf) => finish(true, buf);
+      setTimeout(() => {
+        const hit = captureBuf && (captureBuf.includes('__K230_OK__') || captureBuf.includes('>>>') || /CanMV|MicroPython|K230/i.test(captureBuf));
+        finish(!!hit, captureBuf);
+      }, timeoutMs);
+      (async () => {
+        try {
+          // 中断可能正在运行的脚本并发送轻量 MicroPython 握手探针
+          await writeRaw('\x03\x03\r\n');
+          await new Promise((r) => setTimeout(r, 220));
+          await writeRaw("print('__K230_OK__')\r\n");
+        } catch (_) {
+          finish(false, '');
+        }
+      })();
+    });
+  }
+
   async function connect() {
     if (!isSupported()) {
-      log('⚠️ 当前浏览器不支持 Web Serial API，请使用 Windows 自带 Microsoft Edge 或 Chrome 浏览器打开。\n', 'error');
+      log('⚠️ 当前环境不支持 Web Serial API。\n', 'error');
       return false;
     }
     try {
@@ -106,19 +138,33 @@ window.K230Serial = (function () {
       demoMode = false;
       const info = port.getInfo ? port.getInfo() : {};
       const vidStr = info.usbVendorId ? `VID:0x${info.usbVendorId.toString(16)}` : 'USB-CDC';
-      setStatus(true, `已连接 K230 (${vidStr})`);
-      log(`✅ 已稳定连接到 CanMV K230 串口 (115200 bps · ${vidStr})\n`, 'sys');
-      log('💡 提示：支持「▶ 临时运行(RAM)」、「⚡ 烧录 /sdcard/main.py 长期自启」以及「📂 主板文件管理」。\n', 'sys');
+      setStatus(false, '校验主板中...');
+      log(`🔍 已打开串口 (${vidStr})，正在校验 CanMV K230 MicroPython 握手...\n`, 'sys');
       readLoop();
+
+      // v4.2.2: 强制握手校验，杜绝误连电脑自带无效 COM 口
+      const probe = await verifyK230Handshake(2000);
+      if (!probe.ok) {
+        log('❌ 主板校验失败：该串口未返回 CanMV K230 MicroPython 响应！\n👉 已自动断开连接。请确认：\n  1) 选择的是 CanMV K230 对应的 USB 串口（非电脑自带 COM1 / 蓝牙串口）；\n  2) 主板已通过 Type-C 数据线正常供电并开机。\n', 'error');
+        await disconnect();
+        if (typeof window.showToast === 'function') {
+          window.showToast('未检测到 CanMV K230 响应，已自动断开，请重新选择正确串口');
+        }
+        return false;
+      }
+
+      setStatus(true, `已连接 K230 (${vidStr})`);
+      log(`✅ 校验通过！已稳定连接到 CanMV K230 串口 (115200 bps · ${vidStr})\n`, 'sys');
+      log('💡 提示：支持「▶ 运行」、「⚡ 下载自启 (/sdcard/main.py)」以及「📂 主板文件管理」。\n', 'sys');
       return true;
     } catch (err) {
       const msg = String(err && err.message || err);
       if (msg.includes('No port selected')) {
         log('ℹ️ 已取消串口选择。\n', 'sys');
       } else if (msg.includes('Failed to open') || msg.includes('in use') || msg.includes('Access')) {
-        log('❌ 串口打开失败：该 COM 口正被其他软件占用！\n👉 请先关闭 VS Code (CanMV插件)、CanMV IDE、Thonny 或串口助手后再点击连接。\n', 'error');
+        log('❌ 串口打开失败：该 COM 口正被其他软件占用！\n👉 请先关闭 CanMV IDE、Thonny、VS Code 或串口助手后再重试。\n', 'error');
       } else {
-        log('❌ 串口连接失败：' + msg + '\n👉 请确认已安装 CH342/USB 驱动，且数据线支持数据传输（非纯充电线）。\n', 'error');
+        log('❌ 串口连接失败：' + msg + '\n👉 请确认已安装 USB 驱动，且数据线支持数据传输。\n', 'error');
       }
       setStatus(false, '未连接电脑');
       return false;

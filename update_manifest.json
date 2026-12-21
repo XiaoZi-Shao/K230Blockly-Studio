@@ -1,10 +1,10 @@
 {
-  "appVersion": "4.2.0",
+  "appVersion": "4.2.2",
   "minEngineVersion": "3.9.1",
   "releaseDate": "2026-12-20",
   "notes": [
     "--notes",
-    "v4.2.0: 极简内嵌单图钉图标、顶部静默更新提醒胶囊、主板图/代码区上下自由拖拽、移除冗余40Pin页签与变量指引、现代化变量输入弹窗、资料库新增6节电子基础卡通动画课、精简工具菜单并更新完整GitHub README"
+    "v4.2.2 量产版: 强制串口设备选择与K230 MicroPython握手校验、主板排针悬停移走即消、统一菜单图标与创建变量/添加扩展样式、修复独立数字0白底、内置关于与历代更新日志、一键清理主板程序与恢复出厂设置"
   ],
   "hotUpdateFiles": [
     "app/index.html",
@@ -70,5 +70,5 @@
     "app/k230_libs/tts_gravity.py",
     "app/k230_libs/umqtt_simple.py"
   ],
-  "fullInstallerUrl": "https://github.com/XiaoZi-Shao/K230Blockly-Studio/releases/download/v4.2.0/K230Blockly_Studio_v4.2.0_Win64_Setup.exe"
+  "fullInstallerUrl": "https://github.com/XiaoZi-Shao/K230Blockly-Studio/releases/download/v4.2.2/K230Blockly_Studio_v4.2.2_Win64_Setup.exe"
 }

@@ -149,6 +149,7 @@
           { kind: 'block', type: 'k230_ai_pipeline_init' },
           { kind: 'block', type: 'k230_ai_load_model' },
           { kind: 'block', type: 'k230_ai_run_frame' },
+          { kind: 'block', type: 'k230_ai_usb_stream' },
           { kind: 'block', type: 'k230_ai_detected' },
           { kind: 'block', type: 'k230_ai_result_count' },
           { kind: 'block', type: 'k230_ai_cleanup' }
@@ -277,8 +278,6 @@
         kind: 'category', name: '📚 教学案例库', colour: '#059669',
         contents: [
           { kind: 'label', text: '🤖 AI 视觉与板载实验（免外接元器件）', 'web-class': 'k230-flyout-section-label' },
-          { kind: 'button', text: '▶ ⑲ 实时图传：USB 串口画面 + 红色识别回传', callbackKey: 'load_ex_usb_cam_stream', 'web-class': 'k230-example-flyout-btn' },
-          { kind: 'button', text: '▶ ⑳ 实时图传：WiFi 局域网高清视频流', callbackKey: 'load_ex_wifi_mjpeg_stream', 'web-class': 'k230-example-flyout-btn' },
           { kind: 'button', text: '▶ ⑬ AI视觉：KPU 实时人脸检测', callbackKey: 'load_ex_ai_face_detect', 'web-class': 'k230-example-flyout-btn' },
           { kind: 'button', text: '▶ ⑭ AI视觉：KPU 老人跌倒检测报警', callbackKey: 'load_ex_ai_falldown_alarm', 'web-class': 'k230-example-flyout-btn' },
           { kind: 'button', text: '▶ ⑮ AI视觉：KPU 手掌检测蓝灯交互', callbackKey: 'load_ex_ai_hand_gesture', 'web-class': 'k230-example-flyout-btn' },
@@ -298,6 +297,21 @@
           { kind: 'button', text: '▶ ⑦ 语音：智能中文播报电子门铃', callbackKey: 'load_ex_voice_doorbell', 'web-class': 'k230-example-flyout-btn' },
           { kind: 'button', text: '▶ ⑧ 小车：超声波智能避障四驱车', callbackKey: 'load_ex_smart_car', 'web-class': 'k230-example-flyout-btn' },
           { kind: 'button', text: '▶ ⑫ 综合专题：智慧农业全自动监测', callbackKey: 'load_ex_smart_farm', 'web-class': 'k230-example-flyout-btn' }
+        ]
+      },
+      {
+        kind: 'category', name: '📡 实时视觉案例', colour: '#6366F1',
+        contents: [
+          { kind: 'button', text: '▶ ① USB 图传：红色目标追踪回传（免模型）', callbackKey: 'load_ex_usb_cam_stream', 'web-class': 'k230-example-flyout-btn' },
+          { kind: 'button', text: '▶ ② WiFi 图传：局域网高清 MJPEG 视频流', callbackKey: 'load_ex_wifi_mjpeg_stream', 'web-class': 'k230-example-flyout-btn' },
+          { kind: 'button', text: '▶ ③ USB AI：KPU 实时人脸检测', callbackKey: 'load_ex_usb_ai_face', 'web-class': 'k230-example-flyout-btn' },
+          { kind: 'button', text: '▶ ④ USB AI：KPU 老人跌倒检测报警', callbackKey: 'load_ex_usb_ai_falldown', 'web-class': 'k230-example-flyout-btn' },
+          { kind: 'button', text: '▶ ⑤ USB AI：KPU 手掌与手势蓝灯交互', callbackKey: 'load_ex_usb_ai_hand', 'web-class': 'k230-example-flyout-btn' },
+          { kind: 'button', text: '▶ ⑥ USB AI：KPU 车牌检测识别', callbackKey: 'load_ex_usb_ai_plate', 'web-class': 'k230-example-flyout-btn' },
+          { kind: 'button', text: '▶ ⑦ USB AI：YOLOv8n 万物实时识别 (80类)', callbackKey: 'load_ex_usb_ai_yolov8', 'web-class': 'k230-example-flyout-btn' },
+          { kind: 'button', text: '▶ ⑧ USB AI：人体骨骼姿态检测 (Pose)', callbackKey: 'load_ex_usb_ai_pose', 'web-class': 'k230-example-flyout-btn' },
+          { kind: 'button', text: '▶ ⑨ USB AI：人脸关键点与表情趣味互动', callbackKey: 'load_ex_usb_ai_emotion', 'web-class': 'k230-example-flyout-btn' },
+          { kind: 'button', text: '▶ ⑩ USB AI：口罩佩戴检测（需自备模型）', callbackKey: 'load_ex_usb_ai_mask', 'web-class': 'k230-example-flyout-btn' }
         ]
       }
   ];
@@ -802,7 +816,7 @@
     a.download = filename;
     a.click();
     URL.revokeObjectURL(a.href);
-    if (key === 'usb_cam_stream' && window.K230CameraViewer) {
+    if (key.startsWith('usb_') && window.K230CameraViewer) {
       window.K230CameraViewer.open('usb');
     } else if (key === 'wifi_mjpeg_stream' && window.K230CameraViewer) {
       window.K230CameraViewer.open('wifi');

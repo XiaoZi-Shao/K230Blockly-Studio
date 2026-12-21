@@ -1616,3 +1616,789 @@ Object.assign(window.K230_EXAMPLES, {
 }
   }
 });
+
+Object.assign(window.K230_EXAMPLES, {
+  usb_ai_face: {
+    title: "📡 USB 实时 AI：KPU 人脸检测与画框回传",
+    workspace: {
+  "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+      {
+        "type": "k230_program_start",
+        "x": 36,
+        "y": 24,
+        "inputs": {
+          "SETUP": {
+            "block": {
+              "type": "k230_ai_pipeline_init",
+              "fields": {
+                "DISP": "virt",
+                "RES": "320"
+              },
+              "next": {
+                "block": {
+                  "type": "k230_ai_load_model",
+                  "fields": {
+                    "MODEL": "face_det",
+                    "CONF": 50
+                  },
+                  "next": {
+                    "block": {
+                      "type": "mp_while_true",
+                      "inputs": {
+                        "DO": {
+                          "block": {
+                            "type": "k230_ai_run_frame",
+                            "next": {
+                              "block": {
+                                "type": "k230_ai_usb_stream",
+                                "fields": {
+                                  "QUALITY": 42,
+                                  "INTERVAL": 220
+                                },
+                                "next": {
+                                  "block": {
+                                    "type": "controls_if",
+                                    "extraState": {
+                                      "hasElse": true
+                                    },
+                                    "inputs": {
+                                      "IF0": {
+                                        "block": {
+                                          "type": "k230_ai_detected",
+                                          "fields": {
+                                            "LABEL": ""
+                                          }
+                                        }
+                                      },
+                                      "DO0": {
+                                        "block": {
+                                          "type": "k230_led_set",
+                                          "fields": {
+                                            "STATE": "1"
+                                          },
+                                          "next": {
+                                            "block": {
+                                              "type": "k230_print",
+                                              "inputs": {
+                                                "TEXT": {
+                                                  "block": {
+                                                    "type": "text",
+                                                    "fields": {
+                                                      "TEXT": "检测到人脸！"
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "ELSE": {
+                                        "block": {
+                                          "type": "k230_led_set",
+                                          "fields": {
+                                            "STATE": "0"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}
+  },
+  usb_ai_falldown: {
+    title: "📡 USB 实时 AI：KPU 老人跌倒检测报警",
+    workspace: {
+  "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+      {
+        "type": "k230_program_start",
+        "x": 36,
+        "y": 24,
+        "inputs": {
+          "SETUP": {
+            "block": {
+              "type": "k230_ai_pipeline_init",
+              "fields": {
+                "DISP": "virt",
+                "RES": "640"
+              },
+              "next": {
+                "block": {
+                  "type": "k230_ai_load_model",
+                  "fields": {
+                    "MODEL": "falldown",
+                    "CONF": 45
+                  },
+                  "next": {
+                    "block": {
+                      "type": "mp_while_true",
+                      "inputs": {
+                        "DO": {
+                          "block": {
+                            "type": "k230_ai_run_frame",
+                            "next": {
+                              "block": {
+                                "type": "k230_ai_usb_stream",
+                                "fields": {
+                                  "QUALITY": 42,
+                                  "INTERVAL": 220
+                                },
+                                "next": {
+                                  "block": {
+                                    "type": "controls_if",
+                                    "extraState": {
+                                      "hasElse": true
+                                    },
+                                    "inputs": {
+                                      "IF0": {
+                                        "block": {
+                                          "type": "k230_ai_detected",
+                                          "fields": {
+                                            "LABEL": ""
+                                          }
+                                        }
+                                      },
+                                      "DO0": {
+                                        "block": {
+                                          "type": "k230_led_set",
+                                          "fields": {
+                                            "STATE": "1"
+                                          },
+                                          "next": {
+                                            "block": {
+                                              "type": "k230_print",
+                                              "inputs": {
+                                                "TEXT": {
+                                                  "block": {
+                                                    "type": "text",
+                                                    "fields": {
+                                                      "TEXT": "⚠️ 检测到跌倒风险！"
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "ELSE": {
+                                        "block": {
+                                          "type": "k230_led_set",
+                                          "fields": {
+                                            "STATE": "0"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}
+  },
+  usb_ai_hand: {
+    title: "📡 USB 实时 AI：KPU 手掌与手势蓝灯交互",
+    workspace: {
+  "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+      {
+        "type": "k230_program_start",
+        "x": 36,
+        "y": 24,
+        "inputs": {
+          "SETUP": {
+            "block": {
+              "type": "k230_ai_pipeline_init",
+              "fields": {
+                "DISP": "virt",
+                "RES": "320"
+              },
+              "next": {
+                "block": {
+                  "type": "k230_ai_load_model",
+                  "fields": {
+                    "MODEL": "hand_det",
+                    "CONF": 50
+                  },
+                  "next": {
+                    "block": {
+                      "type": "mp_while_true",
+                      "inputs": {
+                        "DO": {
+                          "block": {
+                            "type": "k230_ai_run_frame",
+                            "next": {
+                              "block": {
+                                "type": "k230_ai_usb_stream",
+                                "fields": {
+                                  "QUALITY": 42,
+                                  "INTERVAL": 220
+                                },
+                                "next": {
+                                  "block": {
+                                    "type": "controls_if",
+                                    "extraState": {
+                                      "hasElse": true
+                                    },
+                                    "inputs": {
+                                      "IF0": {
+                                        "block": {
+                                          "type": "k230_ai_detected",
+                                          "fields": {
+                                            "LABEL": ""
+                                          }
+                                        }
+                                      },
+                                      "DO0": {
+                                        "block": {
+                                          "type": "k230_led_set",
+                                          "fields": {
+                                            "STATE": "1"
+                                          },
+                                          "next": {
+                                            "block": {
+                                              "type": "k230_print",
+                                              "inputs": {
+                                                "TEXT": {
+                                                  "block": {
+                                                    "type": "text",
+                                                    "fields": {
+                                                      "TEXT": "检测到手掌，点亮蓝灯！"
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "ELSE": {
+                                        "block": {
+                                          "type": "k230_led_set",
+                                          "fields": {
+                                            "STATE": "0"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}
+  },
+  usb_ai_plate: {
+    title: "📡 USB 实时 AI：KPU 车牌检测识别回传",
+    workspace: {
+  "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+      {
+        "type": "k230_program_start",
+        "x": 36,
+        "y": 24,
+        "inputs": {
+          "SETUP": {
+            "block": {
+              "type": "k230_ai_pipeline_init",
+              "fields": {
+                "DISP": "virt",
+                "RES": "640"
+              },
+              "next": {
+                "block": {
+                  "type": "k230_ai_load_model",
+                  "fields": {
+                    "MODEL": "licence_det",
+                    "CONF": 50
+                  },
+                  "next": {
+                    "block": {
+                      "type": "mp_while_true",
+                      "inputs": {
+                        "DO": {
+                          "block": {
+                            "type": "k230_ai_run_frame",
+                            "next": {
+                              "block": {
+                                "type": "k230_ai_usb_stream",
+                                "fields": {
+                                  "QUALITY": 42,
+                                  "INTERVAL": 220
+                                },
+                                "next": {
+                                  "block": {
+                                    "type": "controls_if",
+                                    "inputs": {
+                                      "IF0": {
+                                        "block": {
+                                          "type": "k230_ai_detected",
+                                          "fields": {
+                                            "LABEL": ""
+                                          }
+                                        }
+                                      },
+                                      "DO0": {
+                                        "block": {
+                                          "type": "k230_print",
+                                          "inputs": {
+                                            "TEXT": {
+                                              "block": {
+                                                "type": "text",
+                                                "fields": {
+                                                  "TEXT": "发现车牌目标！"
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}
+  },
+  usb_ai_yolov8: {
+    title: "📡 USB 实时 AI：YOLOv8n 万物实时识别 (80类)",
+    workspace: {
+  "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+      {
+        "type": "k230_program_start",
+        "x": 36,
+        "y": 24,
+        "inputs": {
+          "SETUP": {
+            "block": {
+              "type": "k230_ai_pipeline_init",
+              "fields": {
+                "DISP": "virt",
+                "RES": "320"
+              },
+              "next": {
+                "block": {
+                  "type": "k230_ai_load_model",
+                  "fields": {
+                    "MODEL": "yolov8n",
+                    "CONF": 45
+                  },
+                  "next": {
+                    "block": {
+                      "type": "mp_while_true",
+                      "inputs": {
+                        "DO": {
+                          "block": {
+                            "type": "k230_ai_run_frame",
+                            "next": {
+                              "block": {
+                                "type": "k230_ai_usb_stream",
+                                "fields": {
+                                  "QUALITY": 42,
+                                  "INTERVAL": 220
+                                },
+                                "next": {
+                                  "block": {
+                                    "type": "controls_if",
+                                    "inputs": {
+                                      "IF0": {
+                                        "block": {
+                                          "type": "k230_ai_detected",
+                                          "fields": {
+                                            "LABEL": ""
+                                          }
+                                        }
+                                      },
+                                      "DO0": {
+                                        "block": {
+                                          "type": "k230_print",
+                                          "inputs": {
+                                            "TEXT": {
+                                              "block": {
+                                                "type": "text",
+                                                "fields": {
+                                                  "TEXT": "识别到日常物体！"
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}
+  },
+  usb_ai_pose: {
+    title: "📡 USB 实时 AI：人体骨骼姿态检测 (Pose)",
+    workspace: {
+  "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+      {
+        "type": "k230_program_start",
+        "x": 36,
+        "y": 24,
+        "inputs": {
+          "SETUP": {
+            "block": {
+              "type": "k230_ai_pipeline_init",
+              "fields": {
+                "DISP": "virt",
+                "RES": "320"
+              },
+              "next": {
+                "block": {
+                  "type": "k230_ai_load_model",
+                  "fields": {
+                    "MODEL": "pose",
+                    "CONF": 40
+                  },
+                  "next": {
+                    "block": {
+                      "type": "mp_while_true",
+                      "inputs": {
+                        "DO": {
+                          "block": {
+                            "type": "k230_ai_run_frame",
+                            "next": {
+                              "block": {
+                                "type": "k230_ai_usb_stream",
+                                "fields": {
+                                  "QUALITY": 42,
+                                  "INTERVAL": 220
+                                },
+                                "next": {
+                                  "block": {
+                                    "type": "controls_if",
+                                    "extraState": {
+                                      "hasElse": true
+                                    },
+                                    "inputs": {
+                                      "IF0": {
+                                        "block": {
+                                          "type": "k230_ai_detected",
+                                          "fields": {
+                                            "LABEL": ""
+                                          }
+                                        }
+                                      },
+                                      "DO0": {
+                                        "block": {
+                                          "type": "k230_led_set",
+                                          "fields": {
+                                            "STATE": "1"
+                                          },
+                                          "next": {
+                                            "block": {
+                                              "type": "k230_print",
+                                              "inputs": {
+                                                "TEXT": {
+                                                  "block": {
+                                                    "type": "text",
+                                                    "fields": {
+                                                      "TEXT": "检测到人体姿态！"
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "ELSE": {
+                                        "block": {
+                                          "type": "k230_led_set",
+                                          "fields": {
+                                            "STATE": "0"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}
+  },
+  usb_ai_emotion: {
+    title: "📡 USB 实时 AI：人脸106关键点与表情互动",
+    workspace: {
+  "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+      {
+        "type": "k230_program_start",
+        "x": 36,
+        "y": 24,
+        "inputs": {
+          "SETUP": {
+            "block": {
+              "type": "k230_ai_pipeline_init",
+              "fields": {
+                "DISP": "virt",
+                "RES": "320"
+              },
+              "next": {
+                "block": {
+                  "type": "k230_ai_load_model",
+                  "fields": {
+                    "MODEL": "face_landmark",
+                    "CONF": 50
+                  },
+                  "next": {
+                    "block": {
+                      "type": "mp_while_true",
+                      "inputs": {
+                        "DO": {
+                          "block": {
+                            "type": "k230_ai_run_frame",
+                            "next": {
+                              "block": {
+                                "type": "k230_ai_usb_stream",
+                                "fields": {
+                                  "QUALITY": 42,
+                                  "INTERVAL": 220
+                                },
+                                "next": {
+                                  "block": {
+                                    "type": "controls_if",
+                                    "inputs": {
+                                      "IF0": {
+                                        "block": {
+                                          "type": "k230_ai_detected",
+                                          "fields": {
+                                            "LABEL": ""
+                                          }
+                                        }
+                                      },
+                                      "DO0": {
+                                        "block": {
+                                          "type": "k230_print",
+                                          "inputs": {
+                                            "TEXT": {
+                                              "block": {
+                                                "type": "text",
+                                                "fields": {
+                                                  "TEXT": "正在追踪人脸关键点与表情变化！"
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}
+  },
+  usb_ai_mask: {
+    title: "📡 USB 实时 AI：口罩佩戴检测（需自备 kmodel）",
+    workspace: {
+  "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+      {
+        "type": "k230_program_start",
+        "x": 36,
+        "y": 24,
+        "inputs": {
+          "SETUP": {
+            "block": {
+              "type": "k230_ai_pipeline_init",
+              "fields": {
+                "DISP": "virt",
+                "RES": "320"
+              },
+              "next": {
+                "block": {
+                  "type": "k230_ai_load_model",
+                  "fields": {
+                    "MODEL": "face_mask",
+                    "CONF": 50
+                  },
+                  "next": {
+                    "block": {
+                      "type": "mp_while_true",
+                      "inputs": {
+                        "DO": {
+                          "block": {
+                            "type": "k230_ai_run_frame",
+                            "next": {
+                              "block": {
+                                "type": "k230_ai_usb_stream",
+                                "fields": {
+                                  "QUALITY": 42,
+                                  "INTERVAL": 220
+                                },
+                                "next": {
+                                  "block": {
+                                    "type": "controls_if",
+                                    "extraState": {
+                                      "hasElse": true
+                                    },
+                                    "inputs": {
+                                      "IF0": {
+                                        "block": {
+                                          "type": "k230_ai_detected",
+                                          "fields": {
+                                            "LABEL": ""
+                                          }
+                                        }
+                                      },
+                                      "DO0": {
+                                        "block": {
+                                          "type": "k230_led_set",
+                                          "fields": {
+                                            "STATE": "1"
+                                          },
+                                          "next": {
+                                            "block": {
+                                              "type": "k230_print",
+                                              "inputs": {
+                                                "TEXT": {
+                                                  "block": {
+                                                    "type": "text",
+                                                    "fields": {
+                                                      "TEXT": "已完成口罩佩戴状态检测！"
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "ELSE": {
+                                        "block": {
+                                          "type": "k230_led_set",
+                                          "fields": {
+                                            "STATE": "0"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}
+  }
+});

@@ -475,8 +475,9 @@ except Exception:
     addImport(g, 'ai_base', 'from libs.AIBase import AIBase');
     addImport(g, 'ai_2d', 'from libs.AI2D import Ai2d');
     addImport(g, 'ulab_np', 'import ulab.numpy as np');
-    const dispMode = disp === 'hdmi' ? 'hdmi' : 'st7701';
-    const dispSize = disp === 'hdmi' ? '[1920, 1080]' : (disp === 'lcd2_4' ? '[640, 480]' : '[800, 480]');
+    addImport(g, 'os', 'import os');
+    const dispMode = disp === 'hdmi' ? 'hdmi' : (disp === 'virt' ? 'virt' : 'st7701');
+    const dispSize = disp === 'hdmi' ? '[1920, 1080]' : ((disp === 'lcd2_4' || disp === 'virt') ? '[640, 480]' : '[800, 480]');
     g.definitions_['ai_state'] = `_ai_pl = None\n_ai_app = None\n_ai_res = []\n_ai_labels = []`;
     return (
 `_ai_pl = PipeLine(rgb888p_size=[${res}, ${res}], display_size=${dispSize}, display_mode="${dispMode}")
@@ -521,7 +522,31 @@ _ai_pl.create()
       yolov8n: {
         path: '/sdcard/examples/kmodel/yolov8n_320.kmodel',
         input: '[320, 320]',
-        labels: '["person","bicycle","car","motorcycle","bus","truck","cat","dog","bottle","cup"]',
+        labels: '["人","自行车","汽车","摩托车","公交车","卡车","猫","狗","水瓶","杯子","手机","笔记本","键盘","书","椅子","背包","雨伞","苹果","香蕉","时钟"]',
+        post: 'aicube'
+      },
+      pose: {
+        path: '/sdcard/examples/kmodel/yolov8n-pose.kmodel',
+        input: '[320, 320]',
+        labels: '["人体姿态"]',
+        post: 'aicube'
+      },
+      face_landmark: {
+        path: '/sdcard/examples/kmodel/face_landmark.kmodel',
+        input: '[192, 192]',
+        labels: '["表情/关键点"]',
+        post: 'aidemo'
+      },
+      ocr_det: {
+        path: '/sdcard/examples/kmodel/ocr_det_int16.kmodel',
+        input: '[640, 640]',
+        labels: '["文字区域"]',
+        post: 'aidemo'
+      },
+      face_mask: {
+        path: '/sdcard/examples/kmodel/face_mask.kmodel',
+        input: '[320, 320]',
+        labels: '["已戴口罩","未戴口罩"]',
         post: 'aicube'
       }
     };
@@ -534,6 +559,11 @@ _ai_pl.create()
     g.definitions_['cls_k230_ai_runner'] =
 `class _K230AIRunner(AIBase):
     def __init__(self, kmodel_path, model_input_size, labels, rgb888p_size, display_size, conf=0.5, mode="aidemo"):
+        try:
+            os.stat(kmodel_path)
+        except Exception:
+            print("⚠️ SD卡缺少模型文件:", kmodel_path, "请将该 .kmodel 放入主板 /sdcard/examples/kmodel/ 目录")
+            raise
         super().__init__(kmodel_path, model_input_size, rgb888p_size, debug_mode=0)
         self.labels = labels
         self.conf = conf
@@ -575,6 +605,65 @@ _ai_pl.show_image()
 gc.collect()
 `
     );
+  };
+
+  py.forBlock['k230_ai_usb_stream'] = function (block, g) {
+    addImport(g, 'time', 'import time');
+    addImport(g, 'ubinascii', 'import ubinascii');
+    addImport(g, 'ujson', 'import ujson');
+    const q = block.getFieldValue('QUALITY') || 42;
+    const iv = block.getFieldValue('INTERVAL') || 220;
+    g.definitions_['fn_k230_ai_usb_stream'] =
+`_k230_ai_usb_last = 0
+def k230_ai_usb_send(pl, dets, labels, quality=42, interval_ms=220):
+    global _k230_ai_usb_last
+    now = time.ticks_ms()
+    if time.ticks_diff(now, _k230_ai_usb_last) < interval_ms:
+        return
+    _k230_ai_usb_last = now
+    try:
+        frame = None
+        try:
+            frame = pl.sensor.snapshot(chn=0)
+        except Exception:
+            try:
+                frame = pl.sensor.snapshot()
+            except Exception:
+                frame = pl.osd_img
+        if frame is not None:
+            try:
+                jpg = frame.to_jpeg(quality=quality)
+            except Exception:
+                jpg = frame.compress(quality=quality)
+            b64 = ubinascii.b2a_base64(jpg).decode().replace("\\n", "")
+            print("@@K230_CAM_START@@" + b64 + "@@K230_CAM_END@@")
+        boxes = []
+        if dets:
+            dw = pl.display_size[0] if pl and hasattr(pl, "display_size") else 640
+            dh = pl.display_size[1] if pl and hasattr(pl, "display_size") else 480
+            for d in dets[:12]:
+                if len(d) >= 4:
+                    lbl = labels[0] if labels else "AI"
+                    if len(d) >= 6:
+                        try:
+                            ci = int(d[5])
+                            if 0 <= ci < len(labels):
+                                lbl = labels[ci]
+                        except Exception:
+                            pass
+                    boxes.append({
+                        "x": int(d[0] * 320 / max(1, dw)),
+                        "y": int(d[1] * 240 / max(1, dh)),
+                        "w": int(d[2] * 320 / max(1, dw)),
+                        "h": int(d[3] * 240 / max(1, dh)),
+                        "label": str(lbl),
+                        "color": "#22c55e"
+                    })
+        print("@@K230_AI_BOX@@" + ujson.dumps(boxes) + "@@")
+    except Exception:
+        pass
+`;
+    return `k230_ai_usb_send(_ai_pl, _ai_res, _ai_labels, quality=${q}, interval_ms=${iv})\n`;
   };
 
   py.forBlock['k230_ai_detected'] = function (block, g) {

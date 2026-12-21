@@ -1,0 +1,102 @@
+{
+  "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+      {
+        "type": "k230_program_start",
+        "x": 36,
+        "y": 24,
+        "inputs": {
+          "SETUP": {
+            "block": {
+              "type": "k230_ai_pipeline_init",
+              "fields": {
+                "DISP": "virt",
+                "RES": "320"
+              },
+              "next": {
+                "block": {
+                  "type": "k230_ai_load_model",
+                  "fields": {
+                    "MODEL": "pose",
+                    "CONF": 40
+                  },
+                  "next": {
+                    "block": {
+                      "type": "mp_while_true",
+                      "inputs": {
+                        "DO": {
+                          "block": {
+                            "type": "k230_ai_run_frame",
+                            "next": {
+                              "block": {
+                                "type": "k230_ai_usb_stream",
+                                "fields": {
+                                  "QUALITY": 42,
+                                  "INTERVAL": 220
+                                },
+                                "next": {
+                                  "block": {
+                                    "type": "controls_if",
+                                    "extraState": {
+                                      "hasElse": true
+                                    },
+                                    "inputs": {
+                                      "IF0": {
+                                        "block": {
+                                          "type": "k230_ai_detected",
+                                          "fields": {
+                                            "LABEL": ""
+                                          }
+                                        }
+                                      },
+                                      "DO0": {
+                                        "block": {
+                                          "type": "k230_led_set",
+                                          "fields": {
+                                            "STATE": "1"
+                                          },
+                                          "next": {
+                                            "block": {
+                                              "type": "k230_print",
+                                              "inputs": {
+                                                "TEXT": {
+                                                  "block": {
+                                                    "type": "text",
+                                                    "fields": {
+                                                      "TEXT": "检测到人体姿态！"
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "ELSE": {
+                                        "block": {
+                                          "type": "k230_led_set",
+                                          "fields": {
+                                            "STATE": "0"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

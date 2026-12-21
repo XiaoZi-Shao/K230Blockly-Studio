@@ -477,7 +477,8 @@
           type: 'field_dropdown', name: 'DISP', options: [
             ['3.5寸 LCD (800x480)', 'lcd3_5'],
             ['2.4寸 LCD (640x480)', 'lcd2_4'],
-            ['HDMI 屏幕 (1920x1080)', 'hdmi']
+            ['HDMI 屏幕 (1920x1080)', 'hdmi'],
+            ['仅 USB/电脑实时预览 (无外接屏)', 'virt']
           ]
         },
         {
@@ -502,7 +503,11 @@
             ['老人跌倒检测 (yolov5n-falldown)', 'falldown'],
             ['手掌检测 (hand_det)', 'hand_det'],
             ['车牌检测 (LPD_640)', 'licence_det'],
-            ['YOLOv8n 80类物体检测', 'yolov8n']
+            ['YOLOv8n 万物识别 (80类物体)', 'yolov8n'],
+            ['人体骨骼姿态检测 (yolov8n-pose)', 'pose'],
+            ['人脸关键点与表情互动 (face_landmark)', 'face_landmark'],
+            ['文字区域检测 OCR (ocr_det_int16)', 'ocr_det'],
+            ['口罩佩戴检测 (需自备 face_mask.kmodel)', 'face_mask']
           ]
         }
       ],
@@ -522,6 +527,19 @@
       nextStatement: null,
       colour: '#0891B2',
       tooltip: '从 PipeLine 获取摄像头帧 -> KPU 推理 -> 绘制识别框与标签 -> 输出到屏幕。'
+    },
+    {
+      type: 'k230_ai_usb_stream',
+      message0: '📡 USB 串口回传 AI 画面与识别框到电脑：画质 %1 限帧 %2 ms',
+      args0: [
+        { type: 'field_number', name: 'QUALITY', value: 42, min: 15, max: 85, precision: 5 },
+        { type: 'field_number', name: 'INTERVAL', value: 220, min: 100, max: 2000, precision: 20 }
+      ],
+      inputsInline: true,
+      previousStatement: null,
+      nextStatement: null,
+      colour: '#0891B2',
+      tooltip: '将当前 KPU AI 视觉画面与识别结果框通过 Type-C 串口实时回传到软件「实时画面」窗口显示。'
     },
     {
       type: 'k230_ai_detected',

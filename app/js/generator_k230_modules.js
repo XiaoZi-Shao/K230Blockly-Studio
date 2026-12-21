@@ -273,12 +273,12 @@ def k230_usb_send_img(frame_img, quality=45, interval_ms=180):
     _k230_usb_last_ms = now
     try:
         jpg = frame_img.to_jpeg(quality=quality)
-        b64 = ubinascii.b2a_base64(jpg).decode().replace("\n", "")
+        b64 = ubinascii.b2a_base64(jpg).decode().replace("\\n", "")
         print("@@K230_CAM_START@@" + b64 + "@@K230_CAM_END@@")
     except Exception:
         try:
             jpg = frame_img.compress(quality=quality)
-            b64 = ubinascii.b2a_base64(jpg).decode().replace("\n", "")
+            b64 = ubinascii.b2a_base64(jpg).decode().replace("\\n", "")
             print("@@K230_CAM_START@@" + b64 + "@@K230_CAM_END@@")
         except Exception:
             pass
@@ -310,17 +310,17 @@ def k230_usb_send_img(frame_img, quality=45, interval_ms=180):
             print("客户端已接入视频流:", addr)
             try:
                 conn.recv(1024)
-                conn.send(b"HTTP/1.1 200 OK\r\nContent-Type: multipart/x-mixed-replace; boundary=frame\r\nCache-Control: no-cache\r\nConnection: close\r\n\r\n")
+                conn.send(b"HTTP/1.1 200 OK\\r\\nContent-Type: multipart/x-mixed-replace; boundary=frame\\r\\nCache-Control: no-cache\\r\\nConnection: close\\r\\n\\r\\n")
                 while True:
                     frame = sensor.snapshot()
                     try:
                         jpg = frame.to_jpeg(quality=quality)
                     except Exception:
                         jpg = frame.compress(quality=quality)
-                    hdr = b"--frame\r\nContent-Type: image/jpeg\r\nContent-Length: " + str(len(jpg)).encode() + b"\r\n\r\n"
+                    hdr = b"--frame\\r\\nContent-Type: image/jpeg\\r\\nContent-Length: " + str(len(jpg)).encode() + b"\\r\\n\\r\\n"
                     conn.send(hdr)
                     conn.send(jpg)
-                    conn.send(b"\r\n")
+                    conn.send(b"\\r\\n")
             except Exception:
                 pass
             finally:

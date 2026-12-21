@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>K230Blockly Studio v4.4.0 — CanMV K230 桌面编程环境</title>
-  <link rel="stylesheet" href="css/style.css?v=4.4.0" />
+  <title>K230Blockly Studio v4.4.1 — CanMV K230 桌面编程环境</title>
+  <link rel="stylesheet" href="css/style.css?v=4.4.1" />
 </head>
 <body>
   <!-- Apple 2026 Liquid Glass 悬浮毛玻璃顶栏 -->
@@ -13,7 +13,7 @@
       <div class="brand-logo">K230</div>
       <div class="brand-text">
         <h1>K230Blockly</h1>
-        <span class="badge" id="appVersionBadge">v4.4.0 · 桌面版</span>
+        <span class="badge" id="appVersionBadge">v4.4.1 · 桌面版</span>
       </div>
     </div>
 
@@ -74,7 +74,7 @@
       <button id="btnConnect" class="tb-btn tb-btn-connect" title="通过 Type-C 串口连接 CanMV K230"><svg class="ui-ico" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg><span>连接主板</span></button>
       <button id="btnRunBoard" class="tb-btn tb-btn-run" title="在主板内存临时运行当前程序"><svg class="ui-ico" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg><span>运行</span></button>
       <button id="btnFlashMain" class="tb-btn tb-btn-flash" title="写入 /sdcard/main.py 上电自启"><svg class="ui-ico" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span>下载自启</span></button>
-      <button id="btnCameraPreview" class="tb-btn tb-btn-cam" title="打开实时摄像头与 AI 算法画面监视窗"><svg class="ui-ico" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span>画面</span></button>
+      <button id="btnCameraPreview" class="tb-btn tb-btn-cam" title="打开 K230 实时摄像头与 AI 画面窗"><svg class="ui-ico" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="2.5" y="6" width="13.5" height="12" rx="3"/><path d="m16 10.2 5.2-3a.6.6 0 0 1 .8.5v8.6a.6.6 0 0 1-.8.5L16 13.8z"/></svg><span>画面</span></button>
       <button id="btnTheme" class="tb-btn tb-icon-btn" title="切换亮色 / 暗色主题"><svg class="ui-ico" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
     </div>
   </header>
@@ -223,7 +223,7 @@
     <div class="sb-right">
       <span class="sb-brand">Powered by <strong>Shawn &amp; Neom</strong></span>
       <span class="sb-sep">|</span>
-      <span class="sb-item" id="statusVersionLabel">v4.4.0</span>
+      <span class="sb-item" id="statusVersionLabel">v4.4.1</span>
     </div>
   </footer>
 
@@ -353,7 +353,7 @@
           <span class="checker-icon">🔄</span>
           <div>
             <h2>检查软件更新 (GitHub)</h2>
-            <p id="updateVersionMeta">当前版本 v4.4.0 · XiaoZi-Shao/K230Blockly-Studio</p>
+            <p id="updateVersionMeta">当前版本 v4.4.1 · XiaoZi-Shao/K230Blockly-Studio</p>
           </div>
         </div>
         <button id="btnCloseUpdate" class="close-modal-btn" title="关闭">✕</button>
@@ -376,7 +376,7 @@
           <svg class="ui-ico" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;color:var(--accent);" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           <div>
             <h2>软件配置与关于</h2>
-            <p id="settingsVersionSub">K230Blockly Studio v4.4.0 · 桌面版 · Powered by Shawn &amp; Neom</p>
+            <p id="settingsVersionSub">K230Blockly Studio v4.4.1 · 桌面版 · Powered by Shawn &amp; Neom</p>
           </div>
         </div>
         <button id="btnCloseSettings" class="close-modal-btn" title="关闭">✕</button>
@@ -386,7 +386,7 @@
           <img src="assets/hero_banner.jpg" alt="K230Blockly Studio 设计主视觉" class="settings-hero-img" />
           <div class="settings-hero-overlay">
             <span class="settings-hero-tag">CanMV K230 · RISC-V + KPU</span>
-            <strong id="settingsHeroVer">K230Blockly Studio v4.4.0</strong>
+            <strong id="settingsHeroVer">K230Blockly Studio v4.4.1</strong>
             <span>Powered by Shawn &amp; Neom</span>
           </div>
         </div>
@@ -566,7 +566,7 @@
     </div>
   </div>
 
-  <!-- v4.4.0: 统一 Apple 液态玻璃风格串口设备选择弹窗 -->
+  <!-- v4.4.1: 统一 Apple 液态玻璃风格串口设备选择弹窗 -->
   <div id="serialPortModal" class="modal-backdrop k230-dialog-backdrop" aria-hidden="true">
     <div class="serial-picker-card" role="dialog" aria-modal="true" aria-labelledby="serialPickerTitle">
       <div class="serial-picker-head">
@@ -589,7 +589,7 @@
     </div>
   </div>
 
-  <!-- v4.4.0: 关于与历代版本更新日志弹窗 -->
+  <!-- v4.4.1: 关于与历代版本更新日志弹窗 -->
   <div id="aboutModal" class="modal-backdrop" aria-hidden="true">
     <div class="checker-dialog about-dialog">
       <div class="checker-header" style="padding:14px 20px;">
@@ -597,7 +597,7 @@
           <svg class="ui-ico" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;color:var(--accent);" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
           <div>
             <h2>关于 K230Blockly Studio</h2>
-            <p id="aboutVerLine">v4.4.0 · 桌面版 · Powered by Shawn &amp; Neom</p>
+            <p id="aboutVerLine">v4.4.1 · 桌面版 · Powered by Shawn &amp; Neom</p>
           </div>
         </div>
         <button id="btnCloseAbout" class="close-modal-btn" title="关闭">✕</button>
@@ -611,9 +611,9 @@
           <p>专为 01Studio CanMV K230 双核 RISC-V AI 视觉开发板打造，开箱即用、支持完全离线教学，融合图形化积木、MicroPython 代码编写、按需硬件扩展、真实互动主板与卡通电子基础动画课。</p>
         </div>
 
-        <h4 class="about-section-title">历代版本更新日志（v1.0 → v4.4.0）</h4>
+        <h4 class="about-section-title">历代版本更新日志（v1.0 → v4.4.1）</h4>
         <div class="about-timeline">
-          <div class="about-ver-item latest"><span class="av-tag">v4.4.0</span><div class="av-desc"><strong>实时视觉窗 UI 重设计 + 统一串口选择弹窗 + USB/WiFi 图传案例</strong>：重设计浮动「K230 实时视觉窗」与主界面 Apple 液态玻璃风格统一，彻底替换原生 Win 风格串口弹窗为内置现代化设备选择卡片，并在案例库新增「USB 串口实时画面回传」与「WiFi 高清 MJPEG 视频流」两个开箱即用案例及专用积木。</div></div>
+          <div class="about-ver-item latest"><span class="av-tag">v4.4.1</span><div class="av-desc"><strong>实时视觉窗 UI 重设计 + 统一串口选择弹窗 + USB/WiFi 图传案例</strong>：重设计浮动「K230 实时视觉窗」与主界面 Apple 液态玻璃风格统一，彻底替换原生 Win 风格串口弹窗为内置现代化设备选择卡片，并在案例库新增「USB 串口实时画面回传」与「WiFi 高清 MJPEG 视频流」两个开箱即用案例及专用积木。</div></div>
           <div class="about-ver-item"><span class="av-tag">v4.3.0</span><div class="av-desc"><strong>修复二次下发 Raw REPL 失败 + 初版实时视觉窗</strong>：参照 MicroPython mpremote 重构 Raw REPL 握手与 256B 分块下发，并新增浮动视觉监控窗口。</div></div>
           <div class="about-ver-item"><span class="av-tag">v4.2.2</span><div class="av-desc"><strong>串口设备选择与握手校验 + 关于日志</strong>：连接主板强制弹出设备列表并执行 MicroPython 握手校验，杜绝误连无效 COM 口；修复数学独立「0」与文本积木白底问题；新增关于与历代更新日志窗口。</div></div>
           <div class="about-ver-item"><span class="av-tag">v4.2.1</span><div class="av-desc"><strong>界面统一与救砖恢复</strong>：统一文件/资料库/工具全部线性图标；放大并统一「＋ 创建新变量」按钮；重构左下角「添加扩展」卡片；新增「清理主板程序 / 驱动（救砖）」与「一键恢复出厂设置」。</div></div>
@@ -629,12 +629,12 @@
     </div>
   </div>
 
-  <!-- v4.4.0: 可拖拽实时摄像头与 AI 算法画面独立浮窗 -->
+  <!-- v4.4.1: 可拖拽实时摄像头与 AI 算法画面独立浮窗 -->
   <div id="cameraViewerWin" class="cam-viewer-win" aria-hidden="true">
     <div id="camViewerHeader" class="cam-viewer-header" title="按住顶部栏可拖拽移动窗口">
       <div class="cam-title-left">
         <div class="cam-brand-ico">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="13.5" height="12" rx="3"/><path d="m16 10.2 5.2-3a.6.6 0 0 1 .8.5v8.6a.6.6 0 0 1-.8.5L16 13.8z"/></svg>
         </div>
         <span class="cam-title-text">K230 实时视觉窗</span>
         <span class="cam-live-dot" title="实时监控"></span>
@@ -699,31 +699,31 @@
   <script src="vendor/blockly/msg/zh-hans.js"></script>
 
   <!-- v2.0 核心引擎：40Pin 数据 + Apple 液态玻璃渲染器/滑动器/选针脚 + 3D主板 + 排错医生 -->
-  <script src="js/k230_pinout_data.js?v=4.4.0"></script>
-  <script src="js/pinout_diagram.js?v=4.4.0"></script>
-  <script src="js/fields_apple.js?v=4.4.0"></script>
-  <script src="js/board_3d.js?v=4.4.0"></script>
-  <script src="js/demo_animator.js?v=4.4.0"></script>
-  <script src="js/k230_checker.js?v=4.4.0"></script>
+  <script src="js/k230_pinout_data.js?v=4.4.1"></script>
+  <script src="js/pinout_diagram.js?v=4.4.1"></script>
+  <script src="js/fields_apple.js?v=4.4.1"></script>
+  <script src="js/board_3d.js?v=4.4.1"></script>
+  <script src="js/demo_animator.js?v=4.4.1"></script>
+  <script src="js/k230_checker.js?v=4.4.1"></script>
 
   <!-- K230 积木、生态传感器积木、代码生成器、例程、教程、串口与应用逻辑 -->
-  <script src="js/blocks_k230.js?v=4.4.0"></script>
-  <script src="js/blocks_mp_basic.js?v=4.4.0"></script>
-  <script src="js/blocks_k230_modules.js?v=4.4.0"></script>
-  <script src="js/blocks_ecosystem.js?v=4.4.0"></script>
-  <script src="js/generator_k230.js?v=4.4.0"></script>
-  <script src="js/generator_mp_basic.js?v=4.4.0"></script>
-  <script src="js/generator_k230_modules.js?v=4.4.0"></script>
-  <script src="js/generator_ecosystem.js?v=4.4.0"></script>
-  <script src="js/examples.js?v=4.4.0"></script>
-  <script src="js/tutorial_data.js?v=4.4.0"></script>
-  <script src="js/k230_libs_bundle.js?v=4.4.0"></script>
-  <script src="js/serial_k230.js?v=4.4.0"></script>
-  <script src="js/option_tooltips.js?v=4.4.0"></script>
-  <script src="js/updater_ui.js?v=4.4.0"></script>
-  <script src="js/extensions_catalog.js?v=4.4.0"></script>
-  <script src="js/electronics_lab.js?v=4.4.0"></script>
-  <script src="js/camera_viewer.js?v=4.4.0"></script>
-  <script src="js/app.js?v=4.4.0"></script>
+  <script src="js/blocks_k230.js?v=4.4.1"></script>
+  <script src="js/blocks_mp_basic.js?v=4.4.1"></script>
+  <script src="js/blocks_k230_modules.js?v=4.4.1"></script>
+  <script src="js/blocks_ecosystem.js?v=4.4.1"></script>
+  <script src="js/generator_k230.js?v=4.4.1"></script>
+  <script src="js/generator_mp_basic.js?v=4.4.1"></script>
+  <script src="js/generator_k230_modules.js?v=4.4.1"></script>
+  <script src="js/generator_ecosystem.js?v=4.4.1"></script>
+  <script src="js/examples.js?v=4.4.1"></script>
+  <script src="js/tutorial_data.js?v=4.4.1"></script>
+  <script src="js/k230_libs_bundle.js?v=4.4.1"></script>
+  <script src="js/serial_k230.js?v=4.4.1"></script>
+  <script src="js/option_tooltips.js?v=4.4.1"></script>
+  <script src="js/updater_ui.js?v=4.4.1"></script>
+  <script src="js/extensions_catalog.js?v=4.4.1"></script>
+  <script src="js/electronics_lab.js?v=4.4.1"></script>
+  <script src="js/camera_viewer.js?v=4.4.1"></script>
+  <script src="js/app.js?v=4.4.1"></script>
 </body>
 </html>

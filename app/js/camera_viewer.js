@@ -375,6 +375,7 @@ window.K230CameraViewer = (function () {
   function wrapCodeWithPreviewHook(pyCode) {
     if (!isOpen || !streamEnabled || mode !== 'usb') return pyCode;
     // 仅当脚本涉及摄像头/Display/PipeLine 视觉时才注入，避免干扰纯点灯/传感器脚本
+    if (pyCode.includes('k230_usb_send_img') || pyCode.includes('k230_start_wifi_mjpeg')) return pyCode;
     if (!/(Display\.show_image|sensor\.snapshot|PipeLine|image\.)/.test(pyCode)) return pyCode;
     const hook = `# --- K230Blockly Studio 自动视觉回传钩子（仅临时运行生效，不影响 main.py） ---
 try:
@@ -388,7 +389,7 @@ try:
             _now = _k_tm.ticks_ms()
             if _k_tm.ticks_diff(_now, _k_last_t[0]) >= 220:
                 _k_last_t[0] = _now
-                _jpg = img.compress(quality=42)
+                _jpg = img.to_jpeg(quality=42) if hasattr(img, 'to_jpeg') else img.compress(quality=42)
                 print("@@K230_CAM_START@@" + _k_b64.b2a_base64(_jpg).decode().replace("\\n", "") + "@@K230_CAM_END@@")
         except Exception:
             pass
@@ -410,6 +411,7 @@ except Exception:
     startDemo,
     stopDemo,
     isStreamEnabled: () => isOpen && streamEnabled && mode === 'usb',
+    setWifiUrl,
     wrapCodeWithPreviewHook
   };
 })();

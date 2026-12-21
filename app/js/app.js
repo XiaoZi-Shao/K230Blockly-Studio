@@ -131,6 +131,8 @@
           { kind: 'block', type: 'k230_cam_init' },
           { kind: 'block', type: 'k230_cam_snapshot' },
           { kind: 'block', type: 'k230_disp_show' },
+          { kind: 'block', type: 'k230_usb_stream_send' },
+          { kind: 'block', type: 'k230_wifi_mjpeg_server' },
           { kind: 'block', type: 'k230_img_draw_text', inputs: { X: NUM(10), Y: NUM(10), TEXT: TXT('CanMV K230') } },
           { kind: 'block', type: 'k230_img_draw_rect', inputs: { X: NUM(50), Y: NUM(50), W: NUM(120), H: NUM(80) } },
           { kind: 'block', type: 'k230_vision_find_color' },
@@ -275,6 +277,8 @@
         kind: 'category', name: '📚 教学案例库', colour: '#059669',
         contents: [
           { kind: 'label', text: '🤖 AI 视觉与板载实验（免外接元器件）', 'web-class': 'k230-flyout-section-label' },
+          { kind: 'button', text: '▶ ⑲ 实时图传：USB 串口画面 + 红色识别回传', callbackKey: 'load_ex_usb_cam_stream', 'web-class': 'k230-example-flyout-btn' },
+          { kind: 'button', text: '▶ ⑳ 实时图传：WiFi 局域网高清视频流', callbackKey: 'load_ex_wifi_mjpeg_stream', 'web-class': 'k230-example-flyout-btn' },
           { kind: 'button', text: '▶ ⑬ AI视觉：KPU 实时人脸检测', callbackKey: 'load_ex_ai_face_detect', 'web-class': 'k230-example-flyout-btn' },
           { kind: 'button', text: '▶ ⑭ AI视觉：KPU 老人跌倒检测报警', callbackKey: 'load_ex_ai_falldown_alarm', 'web-class': 'k230-example-flyout-btn' },
           { kind: 'button', text: '▶ ⑮ AI视觉：KPU 手掌检测蓝灯交互', callbackKey: 'load_ex_ai_hand_gesture', 'web-class': 'k230-example-flyout-btn' },
@@ -798,6 +802,11 @@
     a.download = filename;
     a.click();
     URL.revokeObjectURL(a.href);
+    if (key === 'usb_cam_stream' && window.K230CameraViewer) {
+      window.K230CameraViewer.open('usb');
+    } else if (key === 'wifi_mjpeg_stream' && window.K230CameraViewer) {
+      window.K230CameraViewer.open('wifi');
+    }
   }
 
   // 顶部按钮事件
@@ -2423,4 +2432,87 @@
   if (window.K230CameraViewer && window.K230CameraViewer.init) window.K230CameraViewer.init();
   loadExample('ai_face_detect');
   updateCheckerBadge();
+
+  // ==================== v4.4.0 统一 Apple 液态玻璃风格串口设备选择弹窗 ====================
+  window.__k230ShowSerialPortPicker = function (portList) {
+    return new Promise((resolve) => {
+      const modal = document.getElementById('serialPortModal');
+      const body = document.getElementById('serialPickerBody');
+      const titleEl = document.getElementById('serialPickerTitle');
+      const subEl = document.getElementById('serialPickerSubtitle');
+      const btnClose = document.getElementById('btnCloseSerialPicker');
+      const btnCancel = document.getElementById('btnCancelSerialPicker');
+      if (!modal || !body) { resolve(''); return; }
+
+      const ports = Array.isArray(portList) ? portList : [];
+      const esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const knownVids = new Set(['1209', '29f1', '1a86', '10c4', '0403', '303a']);
+
+      if (ports.length === 0) {
+        if (titleEl) titleEl.textContent = '未检测到串口设备';
+        if (subEl) subEl.textContent = '未发现已连接的 CanMV K230 主板或 USB 串口';
+        if (btnCancel) btnCancel.textContent = '知道了';
+        body.innerHTML = `
+          <div class="serial-empty-box">
+            <strong>请按以下 3 点快速排查：</strong>
+            <ul>
+              <li>使用带<strong>数据传输功能</strong>的 Type-C 线连接 K230 到电脑；</li>
+              <li>确认主板电源灯已正常亮起；</li>
+              <li>确认串口未被 CanMV IDE / Thonny / 串口助手占用。</li>
+            </ul>
+          </div>`;
+      } else {
+        if (titleEl) titleEl.textContent = `选择 CanMV K230 串口设备（共 ${ports.length} 个）`;
+        if (subEl) subEl.textContent = '连接后将自动校验 MicroPython 通信握手，选错非 K230 设备会自动断开';
+        if (btnCancel) btnCancel.textContent = '取消连接';
+        body.innerHTML = ports.map((p) => {
+          const comName = esc(p.portName || p.portId || 'COM');
+          const desc = esc(p.displayName || 'USB 串行设备');
+          const vidRaw = String(p.vendorId || '').toLowerCase();
+          const pidRaw = String(p.productId || '').toLowerCase();
+          const isRec = knownVids.has(vidRaw) || /k230|canmv|ch340|cp210|usb/i.test(desc);
+          const meta = [vidRaw ? `VID:${vidRaw.toUpperCase()}` : '', pidRaw ? `PID:${pidRaw.toUpperCase()}` : ''].filter(Boolean).join(' · ') || '标准串口设备';
+          return `
+            <button type="button" class="serial-port-item" data-port-id="${esc(p.portId)}">
+              <div class="serial-port-left">
+                <span class="serial-com-badge">${comName}</span>
+                <div class="serial-port-info">
+                  <span class="serial-port-name">${desc}${isRec ? '<span class="serial-rec-tag">推荐</span>' : ''}</span>
+                  <span class="serial-port-meta">${meta}</span>
+                </div>
+              </div>
+              <span class="serial-port-arrow">›</span>
+            </button>`;
+        }).join('');
+      }
+
+      let done = false;
+      const finish = (portId) => {
+        if (done) return;
+        done = true;
+        modal.classList.remove('open');
+        modal.setAttribute('aria-hidden', 'true');
+        document.removeEventListener('keydown', onKey);
+        modal.removeEventListener('click', onBackdrop);
+        if (btnClose) btnClose.onclick = null;
+        if (btnCancel) btnCancel.onclick = null;
+        resolve(portId || '');
+      };
+
+      const onKey = (e) => { if (e.key === 'Escape') finish(''); };
+      const onBackdrop = (e) => { if (e.target === modal) finish(''); };
+
+      body.querySelectorAll('.serial-port-item').forEach((btn) => {
+        btn.addEventListener('click', () => finish(btn.getAttribute('data-port-id') || ''));
+      });
+      if (btnClose) btnClose.onclick = () => finish('');
+      if (btnCancel) btnCancel.onclick = () => finish('');
+      document.addEventListener('keydown', onKey);
+      modal.addEventListener('click', onBackdrop);
+
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
+    });
+  };
+
 })();

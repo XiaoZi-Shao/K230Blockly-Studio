@@ -180,6 +180,18 @@ window.K230Serial = (function () {
     camStreamBuf += chunk;
     // 1. 解析摄像头 JPEG 帧: @@K230_CAM_START@@<b64>@@K230_CAM_END@@
     while (true) {
+      // 0. 自动识别 WiFi MJPEG 视频流地址: @@K230_WIFI_URL@@http://...@@
+      let wIdx = camStreamBuf.indexOf('@@K230_WIFI_URL@@');
+      while (wIdx !== -1) {
+        const wEnd = camStreamBuf.indexOf('@@', wIdx + 17);
+        if (wEnd === -1) break;
+        const url = camStreamBuf.slice(wIdx + 17, wEnd).trim();
+        if (url && window.K230CameraViewer && window.K230CameraViewer.setWifiUrl) {
+          window.K230CameraViewer.setWifiUrl(url, true);
+        }
+        camStreamBuf = camStreamBuf.slice(0, wIdx) + camStreamBuf.slice(wEnd + 2);
+        wIdx = camStreamBuf.indexOf('@@K230_WIFI_URL@@');
+      }
       const sIdx = camStreamBuf.indexOf('@@K230_CAM_START@@');
       const aIdx = camStreamBuf.indexOf('@@K230_AI_BOX@@');
       const nextIdx = (sIdx === -1) ? aIdx : (aIdx === -1 ? sIdx : Math.min(sIdx, aIdx));

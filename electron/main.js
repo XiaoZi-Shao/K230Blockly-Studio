@@ -9,7 +9,7 @@ const { spawn } = require('child_process');
 const GITHUB_OWNER = 'XiaoZi-Shao';
 const GITHUB_REPO = 'K230Blockly-Studio';
 const GITHUB_BRANCH = 'main';
-const ENGINE_VERSION = '4.3.0';
+const ENGINE_VERSION = '4.4.0';
 
 // 极致兼容性开关：禁用 GPU 硬件加速与混合显卡合成（彻底消除 AMD 7800X3D 核显/独显切换、老旧 20 年 CPU 核显驱动导致的黑块/白屏/闪烁）
 app.disableHardwareAcceleration();
@@ -399,37 +399,51 @@ async function createWindow() {
 
   ses.on('select-serial-port', async (event, portList, webContents, callback) => {
     event.preventDefault();
-    if (!portList || portList.length === 0) {
+    const cleanPorts = (portList || []).map((p) => ({
+      portId: p.portId || '',
+      portName: p.portName || p.portId || '',
+      displayName: p.displayName || 'USB 串行设备',
+      vendorId: p.vendorId || '',
+      productId: p.productId || ''
+    }));
+    try {
+      // v4.4.0: 优先调用软件内置 Apple 液态玻璃风格串口选择弹窗，彻底告别原生 Win 弹窗
+      const hasCustom = await mainWin.webContents.executeJavaScript(
+        'typeof window.__k230ShowSerialPortPicker === "function"',
+        true
+      );
+      if (hasCustom) {
+        const picked = await mainWin.webContents.executeJavaScript(
+          `window.__k230ShowSerialPortPicker(${JSON.stringify(cleanPorts)})`,
+          true
+        );
+        callback(typeof picked === 'string' ? picked : '');
+        return;
+      }
+    } catch (_) {
+      // 渲染进程尚未就绪时安全降级到系统弹窗
+    }
+    if (cleanPorts.length === 0) {
       dialog.showMessageBox(mainWin, {
         type: 'info',
         title: '未检测到串口设备',
         message: '未找到任何已连接的串口 (COM 口)',
-        detail: '请确认：\n1. 已使用带数据传输功能的 Type-C 线连接 CanMV K230 到电脑；\n2. 主板电源灯已亮起；\n3. 串口未被 CanMV IDE / Thonny / 串口助手占用。',
         buttons: ['知道了']
       });
       callback('');
       return;
     }
-    // v4.2.2: 无论检测到 1 个还是多个串口，均强制弹出设备选择框，防止误连电脑自带 COM1/蓝牙串口
-    const labels = portList.map((p) => {
-      const name = p.portName || p.portId;
-      const desc = p.displayName || 'USB 串行设备';
-      const vid = p.vendorId ? `VID:${p.vendorId}` : '';
-      const pid = p.productId ? `PID:${p.productId}` : '';
-      const ids = [vid, pid].filter(Boolean).join(' ');
-      return ids ? `${name} · ${desc} (${ids})` : `${name} · ${desc}`;
-    });
+    const labels = cleanPorts.map((p) => `${p.portName} · ${p.displayName}`);
     labels.push('取消连接');
     const res = await dialog.showMessageBox(mainWin, {
       type: 'question',
       title: '选择要连接的 CanMV K230 设备',
-      message: `检测到 ${portList.length} 个串口设备，请选择你的 CanMV K230 主板：`,
-      detail: '连接后软件将自动校验 MicroPython 通信握手，若选错非 K230 设备会自动断开。',
+      message: `检测到 ${cleanPorts.length} 个串口设备，请选择你的 CanMV K230 主板：`,
       buttons: labels,
       defaultId: 0,
       cancelId: labels.length - 1
     });
-    callback(res.response >= 0 && res.response < portList.length ? portList[res.response].portId : '');
+    callback(res.response >= 0 && res.response < cleanPorts.length ? cleanPorts[res.response].portId : '');
   });
 
   mainWin.loadURL(`http://127.0.0.1:${port}/`);

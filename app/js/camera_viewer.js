@@ -172,7 +172,16 @@ window.K230CameraViewer = (function () {
     if (statusEl) statusEl.textContent = msg;
   }
 
-  function open() {
+  function setWifiUrl(url, autoSwitch) {
+    if (!url) return;
+    if (wifiUrlInput) wifiUrlInput.value = url;
+    if (autoSwitch) {
+      open('wifi');
+      setStatus('已自动获取 K230 视频流地址，点击「连接」即可观看');
+    }
+  }
+
+  function open(targetMode) {
     if (!winEl) return;
     isOpen = true;
     winEl.classList.add('open');

@@ -1506,3 +1506,113 @@ Object.assign(window.K230_EXAMPLES, {
     }
   }
 });
+
+Object.assign(window.K230_EXAMPLES, {
+  usb_cam_stream: {
+    title: '📡 实时图传：USB 串口画面 + 红色目标检测回传',
+    workspace: {
+  "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+      {
+        "type": "k230_program_start",
+        "x": 36,
+        "y": 24,
+        "inputs": {
+          "SETUP": {
+            "block": {
+              "type": "k230_cam_init",
+              "fields": {
+                "RES": "320x240",
+                "DISP": "VIRT"
+              },
+              "next": {
+                "block": {
+                  "type": "mp_while_true",
+                  "inputs": {
+                    "DO": {
+                      "block": {
+                        "type": "k230_cam_snapshot",
+                        "next": {
+                          "block": {
+                            "type": "k230_vision_find_color",
+                            "fields": {
+                              "COLOR": "RED"
+                            },
+                            "next": {
+                              "block": {
+                                "type": "k230_usb_stream_send",
+                                "fields": {
+                                  "QUALITY": 45,
+                                  "INTERVAL": 180
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}
+  },
+  wifi_mjpeg_stream: {
+    title: '📶 实时图传：WiFi 局域网高清 MJPEG 视频流',
+    workspace: {
+  "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+      {
+        "type": "k230_program_start",
+        "x": 36,
+        "y": 24,
+        "inputs": {
+          "SETUP": {
+            "block": {
+              "type": "k230_wifi_config",
+              "fields": {
+                "SSID": "你的WiFi名称",
+                "PWD": "你的WiFi密码"
+              },
+              "next": {
+                "block": {
+                  "type": "k230_wifi_connect",
+                  "fields": {
+                    "TIMEOUT": 15
+                  },
+                  "next": {
+                    "block": {
+                      "type": "k230_cam_init",
+                      "fields": {
+                        "RES": "640x480",
+                        "DISP": "VIRT"
+                      },
+                      "next": {
+                        "block": {
+                          "type": "k230_wifi_mjpeg_server",
+                          "fields": {
+                            "PORT": 8080,
+                            "QUALITY": 60
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}
+  }
+});

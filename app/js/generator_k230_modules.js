@@ -258,6 +258,85 @@ sensor.run()
     return 'Display.show_image(img)\n';
   };
 
+  py.forBlock['k230_usb_stream_send'] = function (block, g) {
+    addImport(g, 'time', 'import time');
+    addImport(g, 'ubinascii', 'import ubinascii');
+    const q = block.getFieldValue('QUALITY') || 45;
+    const iv = block.getFieldValue('INTERVAL') || 180;
+    g.definitions_['fn_k230_usb_stream'] =
+`_k230_usb_last_ms = 0
+def k230_usb_send_img(frame_img, quality=45, interval_ms=180):
+    global _k230_usb_last_ms
+    now = time.ticks_ms()
+    if time.ticks_diff(now, _k230_usb_last_ms) < interval_ms:
+        return
+    _k230_usb_last_ms = now
+    try:
+        jpg = frame_img.to_jpeg(quality=quality)
+        b64 = ubinascii.b2a_base64(jpg).decode().replace("\n", "")
+        print("@@K230_CAM_START@@" + b64 + "@@K230_CAM_END@@")
+    except Exception:
+        try:
+            jpg = frame_img.compress(quality=quality)
+            b64 = ubinascii.b2a_base64(jpg).decode().replace("\n", "")
+            print("@@K230_CAM_START@@" + b64 + "@@K230_CAM_END@@")
+        except Exception:
+            pass
+`;
+    return `k230_usb_send_img(img, quality=${q}, interval_ms=${iv})\n`;
+  };
+
+  py.forBlock['k230_wifi_mjpeg_server'] = function (block, g) {
+    addImport(g, 'socket', 'import socket');
+    addImport(g, 'network', 'import network');
+    addImport(g, 'time', 'import time');
+    const port = block.getFieldValue('PORT') || 8080;
+    const q = block.getFieldValue('QUALITY') || 60;
+    g.definitions_['fn_k230_wifi_mjpeg'] =
+`def k230_start_wifi_mjpeg(port=8080, quality=60):
+    sta = network.WLAN(network.STA_IF)
+    ip = sta.ifconfig()[0] if sta.isconnected() else "0.0.0.0"
+    url = "http://" + ip + ":" + str(port) + "/stream"
+    print("WiFi 视频流服务已启动，请在软件「画面」窗口切换到 WiFi 模式并连接：")
+    print(url)
+    print("@@K230_WIFI_URL@@" + url + "@@")
+    srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    srv.bind(("0.0.0.0", port))
+    srv.listen(2)
+    try:
+        while True:
+            conn, addr = srv.accept()
+            print("客户端已接入视频流:", addr)
+            try:
+                conn.recv(1024)
+                conn.send(b"HTTP/1.1 200 OK\r\nContent-Type: multipart/x-mixed-replace; boundary=frame\r\nCache-Control: no-cache\r\nConnection: close\r\n\r\n")
+                while True:
+                    frame = sensor.snapshot()
+                    try:
+                        jpg = frame.to_jpeg(quality=quality)
+                    except Exception:
+                        jpg = frame.compress(quality=quality)
+                    hdr = b"--frame\r\nContent-Type: image/jpeg\r\nContent-Length: " + str(len(jpg)).encode() + b"\r\n\r\n"
+                    conn.send(hdr)
+                    conn.send(jpg)
+                    conn.send(b"\r\n")
+            except Exception:
+                pass
+            finally:
+                try:
+                    conn.close()
+                except Exception:
+                    pass
+    finally:
+        try:
+            srv.close()
+        except Exception:
+            pass
+`;
+    return `k230_start_wifi_mjpeg(port=${port}, quality=${q})\n`;
+  };
+
   py.forBlock['k230_img_draw_text'] = function (block, g) {
     const x = g.valueToCode(block, 'X', Order.NONE) || '0';
     const y = g.valueToCode(block, 'Y', Order.NONE) || '0';

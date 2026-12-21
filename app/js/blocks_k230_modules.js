@@ -298,6 +298,32 @@
       tooltip: '将处理/标注后的图像输出到 MIPI 屏、HDMI 或 CanMV IDE。'
     },
     {
+      type: 'k230_usb_stream_send',
+      message0: '📡 USB 串口回传画面 img 到软件视觉窗：画质 %1 限帧 %2 ms',
+      args0: [
+        { type: 'field_number', name: 'QUALITY', value: 45, min: 15, max: 85, precision: 5 },
+        { type: 'field_number', name: 'INTERVAL', value: 180, min: 80, max: 2000, precision: 20 }
+      ],
+      inputsInline: true,
+      previousStatement: null,
+      nextStatement: null,
+      colour: '#06B6D4',
+      tooltip: '将当前摄像头画面 img 压缩为轻量 JPEG，通过 Type-C 串口实时回传到软件「画面」视觉窗（约 3~8 FPS）。'
+    },
+    {
+      type: 'k230_wifi_mjpeg_server',
+      message0: '📶 启动 WiFi 局域网高清视频流服务 (MJPEG)：端口 %1 画质 %2',
+      args0: [
+        { type: 'field_number', name: 'PORT', value: 8080, min: 80, max: 65535, precision: 1 },
+        { type: 'field_number', name: 'QUALITY', value: 60, min: 20, max: 90, precision: 5 }
+      ],
+      inputsInline: true,
+      previousStatement: null,
+      nextStatement: null,
+      colour: '#06B6D4',
+      tooltip: '连接 WiFi 并初始化摄像头后调用：在主板开启 HTTP MJPEG 视频流服务，并在串口自动输出访问地址给软件「画面」窗口（20~30 FPS）。'
+    },
+    {
       type: 'k230_img_draw_text',
       message0: '✏️ 在画面上写字：坐标 X %1 Y %2 字号 %3 内容 %4',
       args0: [

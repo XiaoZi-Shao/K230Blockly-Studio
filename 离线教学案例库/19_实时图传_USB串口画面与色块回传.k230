@@ -1,0 +1,52 @@
+{
+  "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+      {
+        "type": "k230_program_start",
+        "x": 36,
+        "y": 24,
+        "inputs": {
+          "SETUP": {
+            "block": {
+              "type": "k230_cam_init",
+              "fields": {
+                "RES": "320x240",
+                "DISP": "VIRT"
+              },
+              "next": {
+                "block": {
+                  "type": "mp_while_true",
+                  "inputs": {
+                    "DO": {
+                      "block": {
+                        "type": "k230_cam_snapshot",
+                        "next": {
+                          "block": {
+                            "type": "k230_vision_find_color",
+                            "fields": {
+                              "COLOR": "RED"
+                            },
+                            "next": {
+                              "block": {
+                                "type": "k230_usb_stream_send",
+                                "fields": {
+                                  "QUALITY": 45,
+                                  "INTERVAL": 180
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

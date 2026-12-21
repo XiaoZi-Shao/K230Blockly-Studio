@@ -1,6 +1,6 @@
 {
   "name": "k230blockly-studio",
-  "version": "4.3.0",
+  "version": "4.4.0",
   "description": "K230Blockly Studio — 01Studio CanMV K230 独立离线图形化编程软件",
   "author": "K230Blockly Studio",
   "main": "main.js",

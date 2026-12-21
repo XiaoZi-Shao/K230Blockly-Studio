@@ -1,0 +1,49 @@
+{
+  "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+      {
+        "type": "k230_program_start",
+        "x": 36,
+        "y": 24,
+        "inputs": {
+          "SETUP": {
+            "block": {
+              "type": "k230_wifi_config",
+              "fields": {
+                "SSID": "你的WiFi名称",
+                "PWD": "你的WiFi密码"
+              },
+              "next": {
+                "block": {
+                  "type": "k230_wifi_connect",
+                  "fields": {
+                    "TIMEOUT": 15
+                  },
+                  "next": {
+                    "block": {
+                      "type": "k230_cam_init",
+                      "fields": {
+                        "RES": "640x480",
+                        "DISP": "VIRT"
+                      },
+                      "next": {
+                        "block": {
+                          "type": "k230_wifi_mjpeg_server",
+                          "fields": {
+                            "PORT": 8080,
+                            "QUALITY": 60
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

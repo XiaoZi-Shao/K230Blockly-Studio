@@ -1282,26 +1282,50 @@
       return;
     }
     errorDoctorBox.hidden = false;
-    errorDoctorBox.innerHTML = diagnoses.map((d) => {
+    errorDoctorBox.innerHTML = diagnoses.slice(-2).map((d) => {
       const steps = String(d.tips || '').split('\n').filter(Boolean);
+      const actBtn = d.action
+        ? `<button type="button" class="doc-action-btn" data-doc-action="${escapeHtml(d.action.type)}">${escapeHtml(d.action.label)}</button>`
+        : '';
       return `
       <div class="doc-card">
         <div class="doc-card-head">
-          <span class="doc-card-title">🩺 中英报错诊断：${escapeHtml(d.zh)}</span>
+          <span class="doc-card-title">🩺 报错诊断：${escapeHtml(d.zh)}</span>
+          <button type="button" class="doc-dismiss-btn" title="关闭诊断提示">✕</button>
         </div>
-        <div class="doc-card-en">英文原文 (EN)：${escapeHtml(d.en)}</div>
-        <div style="font-weight:600;margin-bottom:2px;">排查步骤指引：</div>
-        <div style="color:var(--text-secondary);line-height:1.5;">
+        <div class="doc-card-en">${escapeHtml(d.en)}</div>
+        <div class="doc-steps">
           ${steps.map((s) => `<div>${escapeHtml(s)}</div>`).join('')}
         </div>
+        ${actBtn ? `<div class="doc-actions-row">${actBtn}</div>` : ''}
       </div>`;
     }).join('');
+
+    errorDoctorBox.querySelectorAll('.doc-dismiss-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        errorDoctorBox.hidden = true;
+        errorDoctorBox.innerHTML = '';
+        lastDiagnosedKey = '';
+      });
+    });
+    errorDoctorBox.querySelectorAll('.doc-action-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        const act = b.dataset.docAction;
+        if (act === 'deploy_libs') document.getElementById('btnFsDeployLibs')?.click();
+        else if (act === 'soft_reset') { K230Serial.sendCtrlC(); setTimeout(() => K230Serial.sendCtrlD(), 180); showToast('🔄 已发送软复位清理主板内存'); }
+        else if (act === 'kmodel_check') window.__k230OpenKmodelModal?.();
+        else if (act === 'run_checker') document.getElementById('btnCheckCode')?.click();
+      });
+    });
   }
 
   K230Serial.init({
     onLog(text) {
       serialLog.textContent += text;
       serialLog.scrollTop = serialLog.scrollHeight;
+      if (window.K230SerialPlotter && window.K230SerialPlotter.feedText) {
+        window.K230SerialPlotter.feedText(text);
+      }
       serialBuffer = (serialBuffer + text).slice(-2500);
       if (window.K230Checker && window.K230Checker.diagnoseSerialText) {
         const diags = window.K230Checker.diagnoseSerialText(serialBuffer);
@@ -2445,6 +2469,149 @@
   applyIdeSettings(loadIdeSettings());
 
   if (window.K230CameraViewer && window.K230CameraViewer.init) window.K230CameraViewer.init();
+  if (window.K230SerialPlotter && window.K230SerialPlotter.init) window.K230SerialPlotter.init();
+
+  // ==================== v5.0.0: SD 卡 .kmodel AI 模型体检与一键上传 ====================
+  (function initKmodelHealthCheck() {
+    const MODELS = [
+      { file: 'face_detection_320.kmodel', dir: '/sdcard/examples/kmodel', name: '人脸检测 (Face Det)', sizeHint: '~1.2 MB' },
+      { file: 'prior_data_320.bin',        dir: '/sdcard/examples/utils',  name: '人脸先验锚框数据',   sizeHint: '~67 KB' },
+      { file: 'yolov8n_320.kmodel',        dir: '/sdcard/examples/kmodel', name: 'YOLOv8n 万物识别',   sizeHint: '~4.5 MB' },
+      { file: 'yolov8n-pose.kmodel',       dir: '/sdcard/examples/kmodel', name: 'YOLOv8n 骨骼姿态',   sizeHint: '~4.8 MB' },
+      { file: 'yolov5n-falldown.kmodel',   dir: '/sdcard/examples/kmodel', name: '老人跌倒检测',       sizeHint: '~2.4 MB' },
+      { file: 'hand_det.kmodel',           dir: '/sdcard/examples/kmodel', name: '手掌检测交互',       sizeHint: '~1.6 MB' },
+      { file: 'LPD_640.kmodel',            dir: '/sdcard/examples/kmodel', name: '车牌定位识别',       sizeHint: '~1.5 MB' },
+      { file: 'face_mask.kmodel',          dir: '/sdcard/examples/kmodel', name: '口罩佩戴检测',       sizeHint: '~1.4 MB' },
+      { file: 'ocr_det_int16.kmodel',      dir: '/sdcard/examples/kmodel', name: 'OCR 文字检测',       sizeHint: '~2.0 MB' }
+    ];
+
+    const modal = document.getElementById('kmodelModal');
+    const bodyEl = document.getElementById('kmodelListBody');
+    const subEl = document.getElementById('kmodelModalSub');
+    const progWrap = document.getElementById('kmodelProgressWrap');
+    const progText = document.getElementById('kmodelProgressText');
+    const progPct = document.getElementById('kmodelProgressPct');
+    const progBar = document.getElementById('kmodelProgressBar');
+    const uploadInput = document.getElementById('kmodelUploadInput');
+    const btnOpenFs = document.getElementById('btnFsKmodelCheck');
+    const btnOpenMenu = document.getElementById('btnKmodelCheckMenu');
+    const btnRescan = document.getElementById('btnKmodelRescan');
+    const btnClose1 = document.getElementById('btnCloseKmodelModal');
+    const btnClose2 = document.getElementById('btnCloseKmodelModal2');
+
+    if (!modal || !bodyEl) return;
+    let pendingTarget = null;
+
+    function closeModal() {
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+    }
+
+    async function scanModels() {
+      bodyEl.innerHTML = '<div class="fs-empty">🔍 正在扫描主板 SD 卡模型目录...</div>';
+      const connected = K230Serial.isConnected() || K230Serial.isDemoMode();
+      const foundMap = new Map();
+
+      if (connected) {
+        const dirs = ['/sdcard/examples/kmodel', '/sdcard/examples/utils'];
+        for (const d of dirs) {
+          try {
+            const res = await K230Serial.fsListDir(d);
+            (res.items || []).forEach((it) => {
+              if (!it.isDir) foundMap.set(d + '/' + it.name, it.size || 0);
+            });
+          } catch (_) {}
+        }
+      }
+
+      let readyCount = 0;
+      const rowsHtml = MODELS.map((m, idx) => {
+        const fullPath = m.dir + '/' + m.file;
+        const exists = foundMap.has(fullPath);
+        if (exists) readyCount++;
+        const sz = exists ? ((foundMap.get(fullPath) / 1024).toFixed(1) + ' KB') : m.sizeHint;
+        const badge = !connected
+          ? '<span class="km-badge km-warn">未连接主板</span>'
+          : (exists ? '<span class="km-badge km-ok">✅ 已就绪</span>' : '<span class="km-badge km-miss">❌ 缺失</span>');
+        return `
+          <div class="km-row">
+            <div class="km-info">
+              <div class="km-title"><strong>${escapeHtml(m.name)}</strong> ${badge}</div>
+              <div class="km-path">${escapeHtml(fullPath)} · ${escapeHtml(sz)}</div>
+            </div>
+            <button type="button" class="mini-btn km-upload-btn" data-idx="${idx}">${exists ? '覆盖上传' : '⬆️ 上传'}</button>
+          </div>`;
+      }).join('');
+
+      if (subEl) {
+        subEl.textContent = connected
+          ? `扫描完成：${readyCount} / ${MODELS.length} 款官方 AI 模型已就绪（点击右侧按钮可直接上传本地 .kmodel）`
+          : '请先连接 CanMV K230 主板以实时扫描 SD 卡，或开启演示模式预览';
+      }
+      bodyEl.innerHTML = rowsHtml;
+
+      bodyEl.querySelectorAll('.km-upload-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (!K230Serial.isConnected() && !K230Serial.isDemoMode()) {
+            showToast('请先点击顶部「连接主板」后再上传模型');
+            return;
+          }
+          pendingTarget = MODELS[Number(btn.dataset.idx)];
+          if (uploadInput) { uploadInput.value = ''; uploadInput.click(); }
+        });
+      });
+    }
+
+    if (uploadInput) {
+      uploadInput.addEventListener('change', async () => {
+        const file = uploadInput.files && uploadInput.files[0];
+        if (!file || !pendingTarget) return;
+        const targetDir = pendingTarget.dir;
+        const remotePath = targetDir + '/' + pendingTarget.file;
+        try {
+          if (progWrap) progWrap.hidden = false;
+          if (progText) progText.textContent = `正在上传 ${pendingTarget.file} (${(file.size / 1024).toFixed(1)} KB)...`;
+          if (progPct) progPct.textContent = '10%';
+          if (progBar) progBar.style.width = '10%';
+
+          // 确保父目录存在
+          try { await K230Serial.fsMkdir('/sdcard/examples'); } catch (_) {}
+          try { await K230Serial.fsMkdir(targetDir); } catch (_) {}
+
+          const buf = await file.arrayBuffer();
+          const bytes = new Uint8Array(buf);
+          if (progPct) progPct.textContent = '45%';
+          if (progBar) progBar.style.width = '45%';
+
+          await K230Serial.fsWriteFile(remotePath, bytes);
+
+          if (progPct) progPct.textContent = '100%';
+          if (progBar) progBar.style.width = '100%';
+          if (progText) progText.textContent = `✅ ${pendingTarget.file} 上传完成！`;
+          showToast(`✅ AI 模型 ${pendingTarget.file} 已写入 SD 卡`);
+          setTimeout(() => { if (progWrap) progWrap.hidden = true; scanModels(); }, 800);
+        } catch (err) {
+          if (progWrap) progWrap.hidden = true;
+          showToast('❌ 模型上传失败：' + (err && err.message ? err.message : err));
+        }
+      });
+    }
+
+    function openModal() {
+      if (typeof closeAllDropdowns === 'function') closeAllDropdowns();
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
+      scanModels();
+    }
+
+    window.__k230OpenKmodelModal = openModal;
+    if (btnOpenFs) btnOpenFs.addEventListener('click', openModal);
+    if (btnOpenMenu) btnOpenMenu.addEventListener('click', openModal);
+    if (btnRescan) btnRescan.addEventListener('click', scanModels);
+    if (btnClose1) btnClose1.addEventListener('click', closeModal);
+    if (btnClose2) btnClose2.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+  })();
   loadExample('ai_face_detect');
   updateCheckerBadge();
 

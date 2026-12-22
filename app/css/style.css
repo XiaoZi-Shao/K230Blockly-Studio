@@ -3589,3 +3589,394 @@ html[data-theme="dark"] .stage-cam-btn.active {
   align-items: center !important;
   gap: 4px !important;
 }
+
+/* v4.6.0: 视觉工作台扩展控件（检测徽章、双引擎开关、ROI/LAB 分析条） */
+.cam-viewer-win { width: 528px !important; }
+.cam-det-pill {
+  font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px;
+  background: rgba(34, 197, 94, 0.16); color: #15803d; border: 1px solid rgba(34, 197, 94, 0.35);
+  white-space: nowrap;
+}
+.cam-det-pill[hidden] { display: none !important; }
+html[data-theme="dark"] .cam-det-pill { color: #4ade80; }
+.cam-ico-btn.active {
+  background: var(--accent) !important; color: #ffffff !important; border-color: var(--accent) !important;
+}
+.cam-tool-pills { display: inline-flex; align-items: center; gap: 4px; }
+.cam-tool-pill {
+  height: 26px; padding: 0 9px; border-radius: 99px;
+  border: 1px solid var(--glass-border); background: var(--glass-strong); color: var(--text-secondary);
+  font-size: 11.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
+  transition: all 0.15s ease;
+}
+.cam-tool-pill:hover { border-color: var(--accent); color: var(--accent); }
+.cam-tool-pill.active {
+  background: rgba(0, 122, 255, 0.14); color: var(--accent); border-color: rgba(0, 122, 255, 0.4);
+}
+.cam-roi-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 7px 14px; background: rgba(250, 204, 21, 0.12);
+  border-top: 1px solid rgba(234, 179, 8, 0.3);
+}
+.cam-roi-bar[hidden] { display: none !important; }
+.cam-roi-info {
+  font-size: 11px; font-weight: 600; font-family: ui-monospace, Consolas, monospace;
+  color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.cam-roi-actions { display: inline-flex; gap: 5px; flex-shrink: 0; }
+.cam-roi-btn {
+  height: 24px; padding: 0 8px; border-radius: 6px;
+  border: 1px solid var(--glass-border); background: var(--glass-bg); color: var(--text-primary);
+  font-size: 11px; font-weight: 600; cursor: pointer; white-space: nowrap;
+}
+.cam-roi-btn.primary { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+
+/* ==================== v5.0.0: 串口实时波形绘图器 ==================== */
+.mini-btn-plotter.active {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+.serial-plotter-wrap {
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-alt, #f8fafc);
+  padding: 8px 10px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.serial-plotter-wrap[hidden] { display: none !important; }
+.plotter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.plotter-meta {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.plotter-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.plotter-select {
+  height: 24px;
+  padding: 0 6px;
+  font-size: 11px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-primary);
+  outline: none;
+}
+.plotter-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-height: 22px;
+}
+.plotter-empty-hint {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+.plotter-ch-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-primary);
+  font-size: 11px;
+  cursor: pointer;
+}
+.plotter-ch-pill.muted { opacity: 0.45; }
+.plotter-ch-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.plotter-ch-val {
+  font-family: "Consolas", monospace;
+  font-size: 11px;
+}
+.serial-plotter-canvas {
+  width: 100%;
+  height: 156px;
+  border-radius: 10px;
+  display: block;
+  background: #0b1220;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+/* ==================== v5.0.0: 视觉窗 LAB 调参 / 录屏 / 数据集采集 ==================== */
+.cam-rec-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  background: #ef4444;
+  color: #ffffff;
+  font-family: "Consolas", monospace;
+}
+.cam-rec-pill[hidden] { display: none !important; }
+.cam-rec-btn.recording {
+  background: rgba(239, 68, 68, 0.16) !important;
+  color: #ef4444 !important;
+  border-color: rgba(239, 68, 68, 0.5) !important;
+}
+.cam-sub-panel {
+  padding: 8px 12px;
+  border-top: 1px solid var(--border);
+  background: var(--surface-alt, #f8fafc);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.cam-sub-panel[hidden] { display: none !important; }
+.cam-lab-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.cam-lab-presets, .cam-lab-right {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.cam-lab-pct {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+  font-family: "Consolas", monospace;
+}
+.cam-lab-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 12px;
+}
+.cam-lab-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+.cam-lab-row span { width: 38px; font-family: "Consolas", monospace; font-weight: 600; }
+.cam-lab-row input[type="range"] { flex: 1; accent-color: var(--accent); margin: 0; }
+.cam-lab-row b { width: 28px; text-align: right; font-family: "Consolas", monospace; color: var(--text-primary); }
+.cam-lab-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.cam-lab-code {
+  font-family: "Consolas", monospace;
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+}
+.cam-ds-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cam-ds-input {
+  flex: 1;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-primary);
+  font-size: 11.5px;
+}
+.cam-ds-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* ==================== v5.0.0: 报错诊断一键修复按钮 ==================== */
+.doc-dismiss-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 13px;
+  padding: 0 4px;
+  line-height: 1;
+}
+.doc-dismiss-btn:hover { color: var(--text-primary); }
+.doc-steps {
+  color: var(--text-secondary);
+  line-height: 1.48;
+  font-size: 11.5px;
+}
+.doc-actions-row {
+  margin-top: 6px;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.doc-action-btn {
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.doc-action-btn:hover { opacity: 0.92; }
+
+/* ==================== v5.0.0: SD 卡 AI 模型体检弹窗 ==================== */
+.kmodel-progress-wrap {
+  padding: 10px 18px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.kmodel-progress-wrap[hidden] { display: none !important; }
+.kmodel-progress-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--text-primary);
+}
+.kmodel-progress-track {
+  height: 7px;
+  border-radius: 999px;
+  background: var(--border);
+  overflow: hidden;
+}
+.kmodel-progress-bar {
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.2s ease;
+}
+.kmodel-list-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 410px;
+  overflow-y: auto;
+}
+.km-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.km-info { min-width: 0; flex: 1; }
+.km-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-primary);
+}
+.km-path {
+  font-size: 11px;
+  color: var(--text-secondary);
+  font-family: "Consolas", monospace;
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.km-badge {
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+.km-ok { background: rgba(34, 197, 94, 0.14); color: #16a34a; }
+.km-miss { background: rgba(239, 68, 68, 0.14); color: #dc2626; }
+.km-warn { background: rgba(245, 158, 11, 0.16); color: #d97706; }
+
+/* ==================== v5.0.0: 商业级电子与 AI 动画实验室控制条 ==================== */
+.elab-nav-group {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 8px 10px 3px;
+}
+.elab-nav-ico { margin-right: 4px; }
+.elab-transport-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.elab-tr-btn {
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-primary);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.elab-tr-btn.active {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+.elab-mode-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.elab-sliders-row {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.elab-slider-item {
+  flex: 1;
+  min-width: 190px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.elab-slider-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.elab-slider-head strong {
+  color: var(--accent);
+  font-family: "Consolas", monospace;
+}
+.elab-slider-item input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+}

@@ -24,6 +24,9 @@ def collect_hot_files():
                 continue
             rel = os.path.relpath(os.path.join(root, fn), ROOT).replace("\\", "/")
             result.append(rel)
+    for extra in ("vendor/pico/pico.js", "vendor/pico/facefinder.bin"):
+        if os.path.exists(os.path.join(APP_DIR, extra)):
+            result.append("app/" + extra)
     return result
 
 def main():

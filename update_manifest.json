@@ -1,9 +1,9 @@
 {
-  "appVersion": "4.5.2",
+  "appVersion": "5.0.0",
   "minEngineVersion": "3.9.1",
   "releaseDate": "2026-12-21",
   "notes": [
-    "K230Blockly Studio v4.5.2 离线积木与体验优化"
+    "K230Blockly Studio v5.0.0 离线积木与体验优化"
   ],
   "hotUpdateFiles": [
     "app/index.html",
@@ -57,6 +57,7 @@
     "app/js/option_tooltips.js",
     "app/js/pinout_diagram.js",
     "app/js/serial_k230.js",
+    "app/js/serial_plotter.js",
     "app/js/tutorial_data.js",
     "app/js/updater_ui.js",
     "app/k230_libs/bh1750.py",
@@ -68,7 +69,9 @@
     "app/k230_libs/scd4x.py",
     "app/k230_libs/ssd1306.py",
     "app/k230_libs/tts_gravity.py",
-    "app/k230_libs/umqtt_simple.py"
+    "app/k230_libs/umqtt_simple.py",
+    "app/vendor/pico/pico.js",
+    "app/vendor/pico/facefinder.bin"
   ],
-  "fullInstallerUrl": "https://github.com/XiaoZi-Shao/K230Blockly-Studio/releases/download/v4.5.2/K230Blockly_Studio_v4.5.2_Win64_Setup.exe"
+  "fullInstallerUrl": "https://github.com/XiaoZi-Shao/K230Blockly-Studio/releases/download/v5.0.0/K230Blockly_Studio_v5.0.0_Win64_Setup.exe"
 }

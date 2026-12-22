@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>K230Blockly Studio v4.5.2 — CanMV K230 桌面编程环境</title>
-  <link rel="stylesheet" href="css/style.css?v=4.5.2" />
+  <title>K230Blockly Studio v5.0.0 — CanMV K230 桌面编程环境</title>
+  <link rel="stylesheet" href="css/style.css?v=5.0.0" />
 </head>
 <body>
   <!-- Apple 2026 Liquid Glass 悬浮毛玻璃顶栏 -->
@@ -13,7 +13,7 @@
       <div class="brand-logo">K230</div>
       <div class="brand-text">
         <h1>K230Blockly</h1>
-        <span class="badge" id="appVersionBadge">v4.5.2 · 桌面版</span>
+        <span class="badge" id="appVersionBadge">v5.0.0 · 桌面版</span>
       </div>
     </div>
 
@@ -56,6 +56,7 @@
         <div class="tb-dropdown-menu" id="toolsDropdownMenu">
           <button id="btnExtensionsMenu" class="tb-menu-item"><svg class="tb-mi-ico" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M17.5 14v7M14 17.5h7"/></svg><span>元器件扩展</span></button>
           <button id="btnCheckCodeMenu" class="tb-menu-item"><svg class="tb-mi-ico" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg><span>积木体检</span></button>
+          <button id="btnKmodelCheckMenu" class="tb-menu-item"><svg class="tb-mi-ico" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 2a4 4 0 0 0-4 4v2H6a2 2 0 0 0-2 2v8a4 4 0 0 0 4 4h8a4 4 0 0 0 4-4v-8a2 2 0 0 0-2-2h-2V6a4 4 0 0 0-4-4z"/><circle cx="9" cy="14" r="1"/><circle cx="15" cy="14" r="1"/></svg><span>SD 卡 AI 模型体检</span></button>
           <button id="btnDeployLibsMenu" class="tb-menu-item"><svg class="tb-mi-ico" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg><span>部署驱动库</span></button>
           <button id="btnBoardRescueMenu" class="tb-menu-item"><svg class="tb-mi-ico" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg><span>清理主板程序 / 驱动</span></button>
           <div class="tb-menu-divider"></div>
@@ -167,10 +168,28 @@
           <div class="panel-actions">
             <span class="meta-label">115200 bps · REPL 终端</span>
             <div>
+              <button id="btnTogglePlotter" class="mini-btn mini-btn-plotter" title="打开/关闭串口实时多通道波形绘图器">波形</button>
               <button id="btnCtrlC" class="mini-btn" title="中断脚本 (Ctrl+C)">停止</button>
               <button id="btnCtrlD" class="mini-btn" title="软复位 (Ctrl+D)">复位</button>
               <button id="btnClearLog" class="mini-btn">清屏</button>
             </div>
+          </div>
+          <div id="serialPlotterWrap" class="serial-plotter-wrap" hidden>
+            <div class="plotter-bar">
+              <span id="plotterMeta" class="plotter-meta">0 通道 · 0 帧</span>
+              <div class="plotter-actions">
+                <select id="selPlotterWindow" class="plotter-select" title="波形显示窗口点数">
+                  <option value="100">100点</option>
+                  <option value="200" selected>200点</option>
+                  <option value="500">500点</option>
+                </select>
+                <button id="btnPlotterPause" type="button" class="mini-btn">暂停</button>
+                <button id="btnPlotterClear" type="button" class="mini-btn">清空</button>
+                <button id="btnPlotterExport" type="button" class="mini-btn">导出 CSV</button>
+              </div>
+            </div>
+            <div id="plotterLegend" class="plotter-legend"></div>
+            <canvas id="serialPlotterCanvas" class="serial-plotter-canvas" width="380" height="156"></canvas>
           </div>
           <div id="errorDoctorBox" class="error-doctor-box" hidden></div>
           <div id="serialLog" class="serial-log">提示：用 Type-C 线连接 CanMV K230 到电脑，点击顶部「连接主板」选择 COM 口，3D 主板 Type-C 口将自动插线并亮起翡翠绿灯！
@@ -203,6 +222,7 @@
               <input id="fsUploadInput" type="file" hidden />
               <button id="btnFsSaveBlocks" class="mini-btn" title="将当前画布生成的 Python 代码保存到当前目录">💾 存积木代码</button>
               <button id="btnFsDeployLibs" class="mini-btn" style="border-color:#0284c7;color:#0284c7;" title="一键将内置 10 个常用传感器驱动库推送到 /sdcard/lib">📚 部署10个驱动库</button>
+              <button id="btnFsKmodelCheck" class="mini-btn" style="border-color:#7c3aed;color:#7c3aed;" title="检查 SD 卡 /sdcard/examples/kmodel 下的 AI 模型并一键上传缺失模型">🧠 AI 模型体检</button>
             </div>
           </div>
           <div id="fsListContainer" class="fs-list-container">
@@ -223,7 +243,7 @@
     <div class="sb-right">
       <span class="sb-brand">Powered by <strong>Shawn &amp; Neom</strong></span>
       <span class="sb-sep">|</span>
-      <span class="sb-item" id="statusVersionLabel">v4.5.2</span>
+      <span class="sb-item" id="statusVersionLabel">v5.0.0</span>
     </div>
   </footer>
 
@@ -353,7 +373,7 @@
           <span class="checker-icon">🔄</span>
           <div>
             <h2>检查软件更新 (GitHub)</h2>
-            <p id="updateVersionMeta">当前版本 v4.5.2 · XiaoZi-Shao/K230Blockly-Studio</p>
+            <p id="updateVersionMeta">当前版本 v5.0.0 · XiaoZi-Shao/K230Blockly-Studio</p>
           </div>
         </div>
         <button id="btnCloseUpdate" class="close-modal-btn" title="关闭">✕</button>
@@ -376,7 +396,7 @@
           <svg class="ui-ico" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;color:var(--accent);" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           <div>
             <h2>软件配置与关于</h2>
-            <p id="settingsVersionSub">K230Blockly Studio v4.5.2 · 桌面版 · Powered by Shawn &amp; Neom</p>
+            <p id="settingsVersionSub">K230Blockly Studio v5.0.0 · 桌面版 · Powered by Shawn &amp; Neom</p>
           </div>
         </div>
         <button id="btnCloseSettings" class="close-modal-btn" title="关闭">✕</button>
@@ -386,7 +406,7 @@
           <img src="assets/hero_banner.jpg" alt="K230Blockly Studio 设计主视觉" class="settings-hero-img" />
           <div class="settings-hero-overlay">
             <span class="settings-hero-tag">CanMV K230 · RISC-V + KPU</span>
-            <strong id="settingsHeroVer">K230Blockly Studio v4.5.2</strong>
+            <strong id="settingsHeroVer">K230Blockly Studio v5.0.0</strong>
             <span>Powered by Shawn &amp; Neom</span>
           </div>
         </div>
@@ -513,8 +533,8 @@
     <div class="tutorial-dialog elab-dialog">
       <div class="modal-header">
         <div>
-          <h3>⚡ 电子基础动画课</h3>
-          <p class="modal-sub">用生活里的形象比喻与互动卡通动画，秒懂电压电阻、PWM、传感器、I2C、UART 与 ADC</p>
+          <h3>⚡ 电子与 AI 视觉交互动画实验室（12 节商业级课程）</h3>
+          <p class="modal-sub">高清矢量示波器与物理场交互动画 · 支持 0.5× 慢放 / 暂停 / 参数实时调节，覆盖电路、通信、电机、LAB 与 KPU AI</p>
         </div>
         <button id="btnCloseElectronics" class="modal-close" title="关闭">✕</button>
       </div>
@@ -526,7 +546,7 @@
             <span id="elabAnalogy" class="elab-analogy-pill"></span>
           </div>
           <div class="elab-canvas-wrap">
-            <canvas id="elabCanvas" width="640" height="320"></canvas>
+            <canvas id="elabCanvas" width="720" height="348"></canvas>
           </div>
           <div id="elabControls" class="elab-controls"></div>
           <div class="elab-cards">
@@ -566,7 +586,7 @@
     </div>
   </div>
 
-  <!-- v4.5.2: 统一 Apple 液态玻璃风格串口设备选择弹窗 -->
+  <!-- v5.0.0: 统一 Apple 液态玻璃风格串口设备选择弹窗 -->
   <div id="serialPortModal" class="modal-backdrop k230-dialog-backdrop" aria-hidden="true">
     <div class="serial-picker-card" role="dialog" aria-modal="true" aria-labelledby="serialPickerTitle">
       <div class="serial-picker-head">
@@ -589,7 +609,7 @@
     </div>
   </div>
 
-  <!-- v4.5.2: 关于与历代版本更新日志弹窗 -->
+  <!-- v5.0.0: 关于与历代版本更新日志弹窗 -->
   <div id="aboutModal" class="modal-backdrop" aria-hidden="true">
     <div class="checker-dialog about-dialog">
       <div class="checker-header" style="padding:14px 20px;">
@@ -597,7 +617,7 @@
           <svg class="ui-ico" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;color:var(--accent);" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
           <div>
             <h2>关于 K230Blockly Studio</h2>
-            <p id="aboutVerLine">v4.5.2 · 桌面版 · Powered by Shawn &amp; Neom</p>
+            <p id="aboutVerLine">v5.0.0 · 桌面版 · Powered by Shawn &amp; Neom</p>
           </div>
         </div>
         <button id="btnCloseAbout" class="close-modal-btn" title="关闭">✕</button>
@@ -611,9 +631,11 @@
           <p>专为 01Studio CanMV K230 双核 RISC-V AI 视觉开发板打造，开箱即用、支持完全离线教学，融合图形化积木、MicroPython 代码编写、按需硬件扩展、真实互动主板与卡通电子基础动画课。</p>
         </div>
 
-        <h4 class="about-section-title">历代版本更新日志（v1.0 → v4.5.2）</h4>
+        <h4 class="about-section-title">历代版本更新日志（v1.0 → v5.0.0）</h4>
         <div class="about-timeline">
-          <div class="about-ver-item latest"><span class="av-tag">v4.5.2</span><div class="av-desc"><strong>独立「实时视觉案例」分区 + 10 个 USB/WiFi AI 图传方案 + 硬件舞台按钮重构</strong>：在教学案例下方新增独立「📡 实时视觉案例」分类，将人脸/跌倒/手掌/车牌/YOLOv8n 万物识别全部升级为 USB 实时图传版，并拓展人体骨骼姿态(Pose)、人脸106关键点表情互动、口罩检测等衍生方案；将「实时画面」按钮从顶部执行区移至右侧主板硬件舞台标题栏，信息架构更清爽。</div></div>
+          <div class="about-ver-item latest"><span class="av-tag">v5.0.0</span><div class="av-desc"><strong>商业级全面升级：6 大专业 IDE 工程工具 + 12 节商业级动画实验室 + 翻倍知识教程库</strong>：新增可视化 LAB 颜色阈值实时二值化编辑器、串口实时多通道波形绘图器 (Serial Plotter)、SD 卡 .kmodel 模型体检与一键上传、视觉窗 WebM 录屏、AI 训练数据集连拍采集 ZIP 打包器、MicroPython 中文报错一键修复诊断条；全面重构 12 节高清矢量物理与 AI 交互动画课（支持 0.5× 慢放/暂停），资料库教程扩充 2 倍。</div></div>
+          <div class="about-ver-item"><span class="av-tag">v4.6.0</span><div class="av-desc"><strong>内嵌开源 pico.js 双引擎人脸框选 + 交互式 ROI/LAB 阈值分析工作台</strong>：在视觉窗中离线集成 MIT 开源 pico.js 实时人脸检测引擎（与 K230 硬件 KPU 形成双引擎），新增鼠标拖拽框选 ROI 自动计算推荐 LAB 阈值、一键复制与裁剪存图、水平镜像、画面定格、目标发现提示音与检测计数徽章。</div></div>
+          <div class="about-ver-item"><span class="av-tag">v4.5.2</span><div class="av-desc"><strong>独立「实时视觉案例」分区 + 10 个 USB/WiFi AI 图传方案 + 硬件舞台按钮重构</strong>：在教学案例下方新增独立「📡 实时视觉案例」分类，将人脸/跌倒/手掌/车牌/YOLOv8n 万物识别全部升级为 USB 实时图传版，并拓展人体骨骼姿态(Pose)、人脸106关键点表情互动、口罩检测等衍生方案；将「实时画面」按钮从顶部执行区移至右侧主板硬件舞台标题栏，信息架构更清爽。</div></div>
           <div class="about-ver-item"><span class="av-tag">v4.4.1</span><div class="av-desc"><strong>实时视觉窗 UI 重设计 + 统一串口选择弹窗 + USB/WiFi 图传案例</strong>：重设计浮动「K230 实时视觉窗」与主界面 Apple 液态玻璃风格统一，彻底替换原生 Win 风格串口弹窗为内置现代化设备选择卡片，并在案例库新增「USB 串口实时画面回传」与「WiFi 高清 MJPEG 视频流」两个开箱即用案例及专用积木。</div></div>
           <div class="about-ver-item"><span class="av-tag">v4.3.0</span><div class="av-desc"><strong>修复二次下发 Raw REPL 失败 + 初版实时视觉窗</strong>：参照 MicroPython mpremote 重构 Raw REPL 握手与 256B 分块下发，并新增浮动视觉监控窗口。</div></div>
           <div class="about-ver-item"><span class="av-tag">v4.2.2</span><div class="av-desc"><strong>串口设备选择与握手校验 + 关于日志</strong>：连接主板强制弹出设备列表并执行 MicroPython 握手校验，杜绝误连无效 COM 口；修复数学独立「0」与文本积木白底问题；新增关于与历代更新日志窗口。</div></div>
@@ -630,7 +652,7 @@
     </div>
   </div>
 
-  <!-- v4.5.2: 可拖拽实时摄像头与 AI 算法画面独立浮窗 -->
+  <!-- v5.0.0: 可拖拽实时摄像头与 AI 算法画面独立浮窗 -->
   <div id="cameraViewerWin" class="cam-viewer-win" aria-hidden="true">
     <div id="camViewerHeader" class="cam-viewer-header" title="按住顶部栏可拖拽移动窗口">
       <div class="cam-title-left">
@@ -638,13 +660,23 @@
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="13.5" height="12" rx="3"/><path d="m16 10.2 5.2-3a.6.6 0 0 1 .8.5v8.6a.6.6 0 0 1-.8.5L16 13.8z"/></svg>
         </div>
         <span class="cam-title-text">K230 实时视觉窗</span>
-        <span class="cam-live-dot" title="实时监控"></span>
         <span id="camFpsBadge" class="cam-meta-pill">0 FPS</span>
         <span id="camResBadge" class="cam-meta-pill">320×240</span>
+        <span id="camDetBadge" class="cam-det-pill" hidden>人脸 ×1</span>
+        <span id="camRecTimer" class="cam-rec-pill" hidden>● 00:00</span>
       </div>
       <div class="cam-header-btns">
+        <button id="btnCamMirror" type="button" class="cam-ico-btn" title="水平镜像翻转">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="m8 7-5 5 5 5V7z"/><path d="m16 7 5 5-5 5V7z"/></svg>
+        </button>
+        <button id="btnCamPause" type="button" class="cam-ico-btn" title="定格当前画面">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+        </button>
         <button id="btnCamRotate" type="button" class="cam-ico-btn" title="画面旋转 90°">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+        </button>
+        <button id="btnCamRecord" type="button" class="cam-ico-btn cam-rec-btn" title="录制当前视觉画面为 WebM 短视频（含 AI 识别框）">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4" fill="currentColor"/></svg>
         </button>
         <button id="btnCamSnapshot" type="button" class="cam-ico-btn" title="保存当前画面为 PNG">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
@@ -657,12 +689,19 @@
 
     <div class="cam-mode-bar">
       <div class="cam-seg-group">
-        <button id="btnCamModeUsb" type="button" class="cam-seg active">USB 串口图传</button>
+        <button id="btnCamModeUsb" type="button" class="cam-seg active">USB 串口</button>
         <button id="btnCamModeWifi" type="button" class="cam-seg">WiFi 视频流</button>
+      </div>
+      <div class="cam-tool-pills">
+        <button id="btnCamLocalFace" type="button" class="cam-tool-pill active" title="开启内置开源 pico.js 电脑端实时人脸框选（零外网离线运行）">人脸框</button>
+        <button id="btnCamRoiMode" type="button" class="cam-tool-pill" title="在画面上按住左键拖拽框选区域，自动计算 K230 坐标与 LAB 阈值">框选 ROI</button>
+        <button id="btnCamSound" type="button" class="cam-tool-pill" title="检测到人脸或目标时发出轻柔提示音">提示音</button>
+        <button id="btnCamLabMode" type="button" class="cam-tool-pill" title="可视化 LAB 颜色阈值实时二值化调参器">LAB 调参</button>
+        <button id="btnCamDatasetMode" type="button" class="cam-tool-pill" title="AI 训练数据集连拍采集与 ZIP 打包">采集</button>
       </div>
       <label class="cam-auto-check" title="点击「运行」时自动在视觉代码中注入轻量图传钩子">
         <input id="camAutoStreamToggle" type="checkbox" checked />
-        <span>运行时自动回传</span>
+        <span>自动回传</span>
       </label>
     </div>
 
@@ -673,8 +712,64 @@
 
     <div class="cam-stage-wrap">
       <div class="cam-stage">
-        <canvas id="camViewerCanvas" width="480" height="320" title="点击画面任意位置拾取 RGB / LAB 颜色阈值"></canvas>
+        <canvas id="camViewerCanvas" width="480" height="320" title="点击画面拾取颜色，开启「框选 ROI」后可拖拽框选区域"></canvas>
         <img id="camMjpegImg" class="cam-mjpeg-img" alt="WiFi 视频流" hidden />
+      </div>
+    </div>
+
+    <div id="camRoiBar" class="cam-roi-bar" hidden>
+      <span id="camRoiInfo" class="cam-roi-info">ROI(0,0,0,0)</span>
+      <div class="cam-roi-actions">
+        <button id="btnCamCopyLab" type="button" class="cam-roi-btn primary">复制 LAB</button>
+        <button id="btnCamCropRoi" type="button" class="cam-roi-btn">裁剪保存</button>
+        <button id="btnCamClearRoi" type="button" class="cam-roi-btn">清除</button>
+      </div>
+    </div>
+
+    <!-- v5.0.0: 可视化 LAB 颜色阈值实时二值化调参器 -->
+    <div id="camLabPanel" class="cam-sub-panel" hidden>
+      <div class="cam-lab-head">
+        <div class="cam-lab-presets">
+          <button type="button" class="cam-roi-btn cam-lab-preset" data-preset="red">红</button>
+          <button type="button" class="cam-roi-btn cam-lab-preset" data-preset="green">绿</button>
+          <button type="button" class="cam-roi-btn cam-lab-preset" data-preset="blue">蓝</button>
+          <button type="button" class="cam-roi-btn cam-lab-preset" data-preset="yellow">黄</button>
+          <button type="button" class="cam-roi-btn cam-lab-preset primary" data-preset="roi">从 ROI 填充</button>
+        </div>
+        <div class="cam-lab-right">
+          <select id="selCamLabStyle" class="plotter-select" title="二值化显示方式">
+            <option value="binary">黑白二值</option>
+            <option value="overlay">绿幕叠加</option>
+          </select>
+          <span id="camLabMatchPct" class="cam-lab-pct">命中 0%</span>
+        </div>
+      </div>
+      <div class="cam-lab-grid">
+        <label class="cam-lab-row"><span>L_min</span><input id="lab_lMin" type="range" min="0" max="100" value="20"><b id="labVal_lMin">20</b></label>
+        <label class="cam-lab-row"><span>L_max</span><input id="lab_lMax" type="range" min="0" max="100" value="85"><b id="labVal_lMax">85</b></label>
+        <label class="cam-lab-row"><span>A_min</span><input id="lab_aMin" type="range" min="-128" max="127" value="18"><b id="labVal_aMin">18</b></label>
+        <label class="cam-lab-row"><span>A_max</span><input id="lab_aMax" type="range" min="-128" max="127" value="95"><b id="labVal_aMax">95</b></label>
+        <label class="cam-lab-row"><span>B_min</span><input id="lab_bMin" type="range" min="-128" max="127" value="5"><b id="labVal_bMin">5</b></label>
+        <label class="cam-lab-row"><span>B_max</span><input id="lab_bMax" type="range" min="-128" max="127" value="80"><b id="labVal_bMax">80</b></label>
+      </div>
+      <div class="cam-lab-foot">
+        <code id="camLabTupleOut" class="cam-lab-code">(20, 85, 18, 95, 5, 80)</code>
+        <button id="btnCamLabCopyTuple" type="button" class="cam-roi-btn primary">复制 LAB 阈值</button>
+      </div>
+    </div>
+
+    <!-- v5.0.0: AI 训练数据集连拍采集与 ZIP 导出面板 -->
+    <div id="camDatasetPanel" class="cam-sub-panel" hidden>
+      <div class="cam-ds-row">
+        <input id="camDsLabel" type="text" class="cam-ds-input" value="class_1" placeholder="类别标签（如 apple / mask）" />
+        <label class="cam-auto-check" title="仅裁剪当前 ROI 框内图像保存"><input id="camDsRoiOnly" type="checkbox" /><span>仅裁 ROI</span></label>
+        <span id="camDsCount" class="cam-lab-pct">已采 0 张</span>
+      </div>
+      <div class="cam-ds-actions">
+        <button id="btnCamDsShot" type="button" class="cam-roi-btn primary">单拍</button>
+        <button id="btnCamDsBurst" type="button" class="cam-roi-btn">连拍</button>
+        <button id="btnCamDsClear" type="button" class="cam-roi-btn">清空</button>
+        <button id="btnCamDsExport" type="button" class="cam-roi-btn primary">导出 ZIP 数据集</button>
       </div>
     </div>
 
@@ -683,7 +778,7 @@
         <span id="camStatusText" class="cam-status-text">等待 K230 运行视觉/AI 程序回传画面...</span>
         <div class="cam-color-row">
           <span id="camColorSwatch" class="cam-color-swatch"></span>
-          <span id="camColorReadout" class="cam-color-readout">点击画面可拾取 RGB / LAB 颜色阈值</span>
+          <span id="camColorReadout" class="cam-color-readout">点击画面可拾取 RGB / LAB 阈值，或点「框选 ROI」拖拽选区</span>
         </div>
       </div>
       <button id="btnCamDemo" type="button" class="cam-demo-btn">模拟演示</button>
@@ -691,6 +786,36 @@
   </div>
 
   <!-- 底部浮窗提示 -->
+  
+  <!-- v5.0.0: SD 卡 .kmodel AI 模型体检与一键上传弹窗 -->
+  <div id="kmodelModal" class="modal-backdrop" aria-hidden="true">
+    <div class="checker-dialog" style="width:min(680px, 94vw);">
+      <div class="checker-header" style="padding:13px 18px;">
+        <div class="checker-title-wrap">
+          <span class="checker-icon" style="font-size:22px;">🧠</span>
+          <div>
+            <h2>SD 卡 AI 模型体检与一键上传</h2>
+            <p id="kmodelModalSub">自动扫描 /sdcard/examples/kmodel/ 与 utils/，核验 9 款官方 AI 模型就绪状态</p>
+          </div>
+        </div>
+        <button id="btnCloseKmodelModal" class="close-modal-btn" title="关闭">✕</button>
+      </div>
+      <div id="kmodelProgressWrap" class="kmodel-progress-wrap" hidden>
+        <div class="kmodel-progress-meta">
+          <span id="kmodelProgressText">正在上传模型...</span>
+          <strong id="kmodelProgressPct">0%</strong>
+        </div>
+        <div class="kmodel-progress-track"><div id="kmodelProgressBar" class="kmodel-progress-bar" style="width:0%"></div></div>
+      </div>
+      <div id="kmodelListBody" class="checker-body kmodel-list-body"></div>
+      <input id="kmodelUploadInput" type="file" accept=".kmodel,.bin" hidden />
+      <div class="checker-footer">
+        <button id="btnKmodelRescan" class="apple-btn apple-btn-ghost">🔄 重新扫描 SD 卡</button>
+        <button id="btnCloseKmodelModal2" class="apple-btn apple-btn-primary">完成</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast"></div>
 
   <!-- 离线 Blockly 13 核心引擎 -->
@@ -700,31 +825,33 @@
   <script src="vendor/blockly/msg/zh-hans.js"></script>
 
   <!-- v2.0 核心引擎：40Pin 数据 + Apple 液态玻璃渲染器/滑动器/选针脚 + 3D主板 + 排错医生 -->
-  <script src="js/k230_pinout_data.js?v=4.5.2"></script>
-  <script src="js/pinout_diagram.js?v=4.5.2"></script>
-  <script src="js/fields_apple.js?v=4.5.2"></script>
-  <script src="js/board_3d.js?v=4.5.2"></script>
-  <script src="js/demo_animator.js?v=4.5.2"></script>
-  <script src="js/k230_checker.js?v=4.5.2"></script>
+  <script src="js/k230_pinout_data.js?v=5.0.0"></script>
+  <script src="js/pinout_diagram.js?v=5.0.0"></script>
+  <script src="js/fields_apple.js?v=5.0.0"></script>
+  <script src="js/board_3d.js?v=5.0.0"></script>
+  <script src="js/demo_animator.js?v=5.0.0"></script>
+  <script src="js/k230_checker.js?v=5.0.0"></script>
 
   <!-- K230 积木、生态传感器积木、代码生成器、例程、教程、串口与应用逻辑 -->
-  <script src="js/blocks_k230.js?v=4.5.2"></script>
-  <script src="js/blocks_mp_basic.js?v=4.5.2"></script>
-  <script src="js/blocks_k230_modules.js?v=4.5.2"></script>
-  <script src="js/blocks_ecosystem.js?v=4.5.2"></script>
-  <script src="js/generator_k230.js?v=4.5.2"></script>
-  <script src="js/generator_mp_basic.js?v=4.5.2"></script>
-  <script src="js/generator_k230_modules.js?v=4.5.2"></script>
-  <script src="js/generator_ecosystem.js?v=4.5.2"></script>
-  <script src="js/examples.js?v=4.5.2"></script>
-  <script src="js/tutorial_data.js?v=4.5.2"></script>
-  <script src="js/k230_libs_bundle.js?v=4.5.2"></script>
-  <script src="js/serial_k230.js?v=4.5.2"></script>
-  <script src="js/option_tooltips.js?v=4.5.2"></script>
-  <script src="js/updater_ui.js?v=4.5.2"></script>
-  <script src="js/extensions_catalog.js?v=4.5.2"></script>
-  <script src="js/electronics_lab.js?v=4.5.2"></script>
-  <script src="js/camera_viewer.js?v=4.5.2"></script>
-  <script src="js/app.js?v=4.5.2"></script>
+  <script src="js/blocks_k230.js?v=5.0.0"></script>
+  <script src="js/blocks_mp_basic.js?v=5.0.0"></script>
+  <script src="js/blocks_k230_modules.js?v=5.0.0"></script>
+  <script src="js/blocks_ecosystem.js?v=5.0.0"></script>
+  <script src="js/generator_k230.js?v=5.0.0"></script>
+  <script src="js/generator_mp_basic.js?v=5.0.0"></script>
+  <script src="js/generator_k230_modules.js?v=5.0.0"></script>
+  <script src="js/generator_ecosystem.js?v=5.0.0"></script>
+  <script src="js/examples.js?v=5.0.0"></script>
+  <script src="js/tutorial_data.js?v=5.0.0"></script>
+  <script src="js/k230_libs_bundle.js?v=5.0.0"></script>
+  <script src="js/serial_k230.js?v=5.0.0"></script>
+  <script src="js/option_tooltips.js?v=5.0.0"></script>
+  <script src="js/updater_ui.js?v=5.0.0"></script>
+  <script src="js/extensions_catalog.js?v=5.0.0"></script>
+  <script src="js/electronics_lab.js?v=5.0.0"></script>
+  <script src="vendor/pico/pico.js?v=5.0.0"></script>
+  <script src="js/serial_plotter.js?v=5.0.0"></script>
+  <script src="js/camera_viewer.js?v=5.0.0"></script>
+  <script src="js/app.js?v=5.0.0"></script>
 </body>
 </html>

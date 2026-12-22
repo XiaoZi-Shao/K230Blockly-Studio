@@ -178,25 +178,14 @@ window.K230Serial = (function () {
       return;
     }
     camStreamBuf += chunk;
-    // 1. 解析摄像头 JPEG 帧: @@K230_CAM_START@@<b64>@@K230_CAM_END@@
     while (true) {
-      // 0. 自动识别 WiFi MJPEG 视频流地址: @@K230_WIFI_URL@@http://...@@
-      let wIdx = camStreamBuf.indexOf('@@K230_WIFI_URL@@');
-      while (wIdx !== -1) {
-        const wEnd = camStreamBuf.indexOf('@@', wIdx + 17);
-        if (wEnd === -1) break;
-        const url = camStreamBuf.slice(wIdx + 17, wEnd).trim();
-        if (url && window.K230CameraViewer && window.K230CameraViewer.setWifiUrl) {
-          window.K230CameraViewer.setWifiUrl(url, true);
-        }
-        camStreamBuf = camStreamBuf.slice(0, wIdx) + camStreamBuf.slice(wEnd + 2);
-        wIdx = camStreamBuf.indexOf('@@K230_WIFI_URL@@');
-      }
       const sIdx = camStreamBuf.indexOf('@@K230_CAM_START@@');
       const aIdx = camStreamBuf.indexOf('@@K230_AI_BOX@@');
-      const nextIdx = (sIdx === -1) ? aIdx : (aIdx === -1 ? sIdx : Math.min(sIdx, aIdx));
+      const wIdx = camStreamBuf.indexOf('@@K230_WIFI_URL@@');
+      const cands = [sIdx, aIdx, wIdx].filter((v) => v !== -1);
+      const nextIdx = cands.length ? Math.min(...cands) : -1;
+
       if (nextIdx === -1) {
-        // 保留尾部可能被截断的标记前缀（从末尾 18 字节内第一个 '@' 起保留，防 @@K230_CAM_START@ 拆包泄露）
         const tailStart = Math.max(0, camStreamBuf.length - 18);
         const keep = camStreamBuf.indexOf('@', tailStart);
         if (keep !== -1) {
@@ -216,7 +205,7 @@ window.K230Serial = (function () {
       if (camStreamBuf.startsWith('@@K230_CAM_START@@')) {
         const eIdx = camStreamBuf.indexOf('@@K230_CAM_END@@', 18);
         if (eIdx === -1) {
-          if (camStreamBuf.length > 180000) camStreamBuf = ''; // 防止异常残帧占内存
+          if (camStreamBuf.length > 180000) camStreamBuf = '';
           break;
         }
         const b64 = camStreamBuf.slice(18, eIdx);
@@ -238,6 +227,17 @@ window.K230Serial = (function () {
             window.K230CameraViewer.onAiBoxes(boxes);
           }
         } catch (_) {}
+      } else if (camStreamBuf.startsWith('@@K230_WIFI_URL@@')) {
+        const eIdx = camStreamBuf.indexOf('@@', 17);
+        if (eIdx === -1) {
+          if (camStreamBuf.length > 512) camStreamBuf = '';
+          break;
+        }
+        const url = camStreamBuf.slice(17, eIdx).trim();
+        camStreamBuf = camStreamBuf.slice(eIdx + 2).replace(/^\r?\n/, '');
+        if (url && window.K230CameraViewer && window.K230CameraViewer.setWifiUrl) {
+          window.K230CameraViewer.setWifiUrl(url, true);
+        }
       }
     }
   }

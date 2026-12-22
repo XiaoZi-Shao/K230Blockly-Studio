@@ -185,9 +185,22 @@ window.K230Checker = (function () {
   // ==================== 中英对照实时报错翻译与排查库 ====================
   const ERROR_RULES = [
     {
-      re: /ImportError:\s*no module named ['"]([^'"]+)['"]/i,
-      zh: (m) => `找不到模块 "${m[1]}"（导入失败）`,
-      tips: (m) => `1. 检查是否把库文件 ${m[1]}.py 拷贝到了 K230 的 /sdcard 根目录；\n2. 确认文件名大小写与拼写完全一致。`
+      re: /(?:kmodel|prior_data_320\.bin).*(?:ENOENT|not found|open.*fail|load.*fail)|(?:ENOENT|open.*fail).*\.kmodel/i,
+      zh: () => 'SD 卡缺少 AI 模型文件 (.kmodel)',
+      tips: () => '1. 请确认 SD 卡 /sdcard/examples/kmodel/ 目录下已放置对应的 .kmodel 文件；\n2. 点击下方「AI 模型体检」可一键扫描并上传缺失模型。',
+      action: { type: 'kmodel_check', label: '🧠 打开 AI 模型体检' }
+    },
+    {
+      re: /(?:MediaManager|vb_init|sensor_init|Display\.init).*(?:busy|fail|already|error|RuntimeError)/i,
+      zh: () => '摄像头 / 显示媒体缓冲区被占用',
+      tips: () => '1. 上一次视觉脚本异常中断未释放 MediaManager 内存；\n2. 点击下方「软复位清理内存」即可一键释放缓冲区后重新运行。',
+      action: { type: 'soft_reset', label: '🔄 软复位清理内存' }
+    },
+    {
+      re: /(?:ImportError|ModuleNotFoundError):\s*no module named ['"]([^'"]+)['"]/i,
+      zh: (m) => `找不到驱动库模块 "${m[1]}"`,
+      tips: (m) => `1. 尚未把 ${m[1]}.py 驱动库写入主板 /sdcard/lib/ 目录；\n2. 点击下方「一键部署驱动库」即可自动补齐常用外设驱动。`,
+      action: { type: 'deploy_libs', label: '📚 一键部署驱动库' }
     },
     {
       re: /OSError:\s*\[Errno 19\]\s*ENODEV/i,
@@ -217,7 +230,8 @@ window.K230Checker = (function () {
     {
       re: /NameError:\s*name ['"]([^'"]+)['"] isn'?t defined/i,
       zh: (m) => `变量或对象 "${m[1]}" 未定义`,
-      tips: (m) => `1. 使用 "${m[1]}" 前忘记先初始化对应硬件或给变量赋初值；\n2. 请点击顶部「🛡️ 积木体检」查看缺少哪块初始化积木。`
+      tips: (m) => `1. 使用 "${m[1]}" 前忘记先初始化对应硬件或给变量赋初值；\n2. 点击下方「积木体检」查看缺少哪块初始化积木。`,
+      action: { type: 'run_checker', label: '🛡️ 积木体检' }
     },
     {
       re: /SyntaxError:\s*(.*)/i,
@@ -247,7 +261,8 @@ window.K230Checker = (function () {
     {
       re: /MemoryError/i,
       zh: () => '主板运行内存不足 (MemoryError)',
-      tips: () => '1. 摄像头分辨率过高或循环中创建了太多大列表；\n2. 尝试降低分辨率或在主循环中加入「🧹 执行内存垃圾回收 gc.collect()」。'
+      tips: () => '1. 摄像头分辨率过高或循环中创建了太多大列表；\n2. 尝试降低分辨率或点击下方软复位释放内存。',
+      action: { type: 'soft_reset', label: '🔄 软复位清理内存' }
     },
     {
       re: /IndexError/i,
@@ -278,7 +293,8 @@ window.K230Checker = (function () {
           hits.push({
             en: line,
             zh: rule.zh(m),
-            tips: rule.tips(m)
+            tips: rule.tips(m),
+            action: rule.action || null
           });
           break;
         }
